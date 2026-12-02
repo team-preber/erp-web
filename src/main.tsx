@@ -4,7 +4,7 @@ import '@/shared/styles/reset.css'
 import '@/shared/styles/tokens.css'
 import '@/shared/styles/global.css'
 import { useAuthStore } from '@/shared/auth/authStore'
-import { isBranchRole, isHqRole, ROLE, type Role } from '@/shared/auth/permissions'
+import { isBranchRole, ROLE, type Role } from '@/shared/auth/permissions'
 import { TENANCY_TYPE, USER_STATUS } from '@/shared/auth/types'
 
 // TODO(지석): AuthBootstrap 연결 후 삭제
