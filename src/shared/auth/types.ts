@@ -1,4 +1,4 @@
-import type { Role } from '@/shared/auth/permissions.ts'
+import type { Role } from '@/shared/auth/permissions'
 
 export const USER_STATUS = {
   ACTIVE: 'ACTIVE',

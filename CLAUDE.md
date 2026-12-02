@@ -108,7 +108,7 @@ src/
 - 리스트 key는 비즈니스 ID, button에는 type 필수, useEffect 최소화
 - 확인 문구는 "~하시겠습니까?" 대신 결과 설명. 날짜 · 숫자 · 금액은 공통 포맷 함수
 - 임시 console.log는 develop 머지 전 삭제. 인증 정보는 로그에 출력하지 않는다
-- 커밋: {type}({scope}): {제목} — 예: feat(items): IM-01 부품 목록 검색 필터 추가
+- 커밋: {type}: {제목} (괄호 scope 없음) — 예: feat: IM-01 부품 목록 검색 필터 추가
 - 브랜치: main · develop · {type}/{화면 ID}-{설명}. main · develop 직접 push 금지
 
 ## 코드 리뷰
