@@ -1,6 +1,40 @@
 :root {
     /* Typography */
     --font-family-base: 'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif;
+    --font-size-sm: 13px;
+    --font-size-md: 14px;
+    --font-size-lg: 18px;
+    --font-size-xl: 24px;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-bold: 700;
 
-    /* Color · Spacing · Radius · Shadow — DS 확정 후 추가 */
+    /* Color — DS 확정 전 임시 값. 확정되면 값만 바꾸고 변수 이름은 유지한다 */
+    --color-bg: #f5f6f8;
+    --color-surface: #ffffff;
+    --color-border: #e3e5e8;
+    --color-text: #1a1d21;
+    --color-text-muted: #6b7280;
+    --color-primary: #002c5f;
+    --color-primary-subtle: #e8eef6;
+    --color-danger: #d93025;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+
+    /* Radius · Border */
+    --radius-md: 8px;
+    --border-width: 1px;
+
+    /* Layout */
+    --layout-header-height: 56px;
+    --layout-sidebar-width: 220px;
+    --layout-logo-height: 28px;
+    --icon-size-md: 18px;
+    --icon-size-xl: 48px;
 }
