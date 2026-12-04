@@ -1,0 +1,54 @@
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    width: var(--layout-sidebar-width);
+    background: var(--color-surface);
+    border-right: var(--border-width) solid var(--color-border);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    height: var(--layout-header-height);
+    padding: 0 var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.logo img {
+    height: var(--layout-logo-height);
+}
+
+.menuList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-2);
+}
+
+.menuLink {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-md);
+    color: var(--color-text-muted);
+}
+
+.menuLink:hover {
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+.active,
+.active:hover {
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-medium);
+}
+
+.menuIcon {
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+    flex-shrink: 0;
+}
