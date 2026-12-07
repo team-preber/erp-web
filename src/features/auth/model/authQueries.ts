@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { authRepository } from '@/features/auth/model/authRepository.ts'
-import { useAuthStore } from '@/shared/auth/authStore.ts'
-import { refreshSession } from '@/shared/auth/sessionApi.ts'
+import { authRepository } from '@/features/auth/model/authRepository'
+import { useAuthStore } from '@/shared/auth/authStore'
+import { refreshSession } from '@/shared/auth/sessionApi'
 
 /** A1 로그인 성공하면 세션을 스토어에 저장한다 */
 export function useLogin() {
