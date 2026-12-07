@@ -71,10 +71,10 @@ src/
 | users | US-01~03 | 1 |
 | items | IM-01 · IM-02, PartPicker(공개) | 1 |
 | warehouses | WH-01 | 1 |
-| vendors | PO-04 | 1 |
+| vendors | PO-04 · PO-05 | 1 |
 | inventory | IV-01~03 | 2 |
 | purchase-orders | PO-01~03 | 2 |
-| sales-orders | SO-01~06 (SO-02 상세는 본사 · 지점 공용) | 2 |
+| sales-orders | SO-01~07 (SO-02 상세는 본사 · 지점 공용, SO-07 현장 출고 등록) | 2 |
 | notifications | NT-01, 헤더 알림 드롭다운(공개) | 2 |
 | dashboard | DA-01 · DA-02 | 3 |
 | sales-report | RP-01 | 3 |
