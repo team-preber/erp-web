@@ -28,14 +28,9 @@ client.interceptors.response.use(
   async (error: unknown) => {
     if (!axios.isAxiosError(error)) throw toApiError(error)
 
-    const {config, response} = error
+    const { config, response } = error
     // 토큰ㅇ 없이 보낸 요청(로그인 실패 등)의 401과 이미 재시도한 요청은 refresh하지 않는다
-    if (
-      response?.status === 401 ||
-      !config ||
-      !config.headers.Authorization ||
-      config.hasRetried
-    ) {
+    if (response?.status !== 401 || !config || !config.headers.Authorization || config.hasRetried) {
       throw toApiError(error)
     }
 
