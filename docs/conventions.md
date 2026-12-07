@@ -190,11 +190,9 @@ export function ItemTable({ items, isLoading, onRowClick }: ItemTableProps) {
 
 ### ⑩ 커밋 메시지 (팀 합의 필요)
 
-- 형식: {type}({scope}): {제목} — Conventional Commits
-- scope는 도메인 폴더 또는 app · shared · config
+- 형식: {type}: {제목} — 괄호 scope는 쓰지 않는다
 - 제목은 한국어 50자 이내, 마침표 없이, "~ 추가 · 수정 · 삭제"처럼 끝낸다
 - 본문은 필요할 때만, 무엇을 왜 바꿨는지 쓴다
-- 예외: 저장소 초기 커밋은 `chore: 프론트엔드 프로젝트 초기 세팅`을 그대로 쓴다 (컨벤션 확정 전 커밋)
 
 | type | 용도 |
 | --- | --- |
@@ -207,10 +205,10 @@ export function ItemTable({ items, isLoading, onRowClick }: ItemTableProps) {
 | chore | 설정 · 패키지 · 빌드 |
 
 ```text
-feat(items): IM-01 부품 목록 검색 필터 추가
-fix(sales-orders): SO-02 승인 후 대시보드 갱신 안 되는 문제 수정
-refactor(shared): Table 정렬 헤더 공통화
-chore(config): Prettier 설정 추가
+feat: IM-01 부품 목록 검색 필터 추가
+fix: SO-02 승인 후 대시보드 갱신 안 되는 문제 수정
+refactor: Table 정렬 헤더 공통화
+chore: Prettier 설정 추가
 ```
 
 ### ⑪ PR · 코드 리뷰 (팀 합의 필요)

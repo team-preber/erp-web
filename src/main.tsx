@@ -1,39 +1,44 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, RouterProvider } from 'react-router'
+import { RouterProvider } from 'react-router'
 import '@/shared/styles/reset.css'
 import '@/shared/styles/tokens.css'
 import '@/shared/styles/global.css'
-import { AppLayout } from '@/app/layouts/AppLayout/AppLayout'
-import { RoleGuard } from '@/app/guards/RoleGuard/RoleGuard.tsx'
-import { HQ_ROLES, ROLES } from '@/shared/auth/permissions'
+import { router } from '@/app/router/router'
 import { useAuthStore } from '@/shared/auth/authStore'
+import { isBranchRole, ROLE, type Role } from '@/shared/auth/permissions'
+import { TENANCY_TYPE, USER_STATUS } from '@/shared/auth/types'
 
-// 가짜로그인, role: ADMIN, HQ_MANAGER, HQ_STAFF, BRANCH_MANAGER, BRANCH_STAFF, orgName: 본사, 지점
-useAuthStore.getState().setSession(
-    { name: '김윤서', role: 'HQ_MANAGER', orgName: '본사' },
-    'temp-token',
-)
+// TODO(지석): AuthBootstrap 연결 후 삭제
+function setDevAuth() {
+    if (!import.meta.env.DEV) return
+    const role: Role = ROLE.HQ_MANAGER // 메뉴 확인용으로 바꿔 가며 사용
+    useAuthStore.getState().setSession('dev-token', {
+        id: 0,
+        employeeNo: 'DEV001',
+        name: '개발자',
+        position: '',
+        role,
+        tenancy: isBranchRole(role)
+            ? { type: TENANCY_TYPE.BRANCH, id: 'BR001', name: '서울지점' }
+            : { type: TENANCY_TYPE.HQ, id: 'HQ', name: '본사' },
+        status: USER_STATUS.ACTIVE,
+        shouldChangePassword: false,
+    })
+}
 
-const router = createBrowserRouter([
-    {
-        path: '/',
-        element: <AppLayout />,
-        children: [
-            {
-                element: <RoleGuard />,   // path 없는 감싸기용 라우트
-                children: [
-                    { path: 'items', handle: { screenId: 'IM-01', title: '부품 목록', roles: HQ_ROLES }, element: <div>IM-01 본문</div> },
-                    { path: 'users', handle: { screenId: 'US-01', title: '사용자 목록', roles: [ROLES.ADMIN] }, element: <div>US-01 본문</div> },
-                    { path: '*', handle: { screenId: '404', title: '페이지 없음' }, element: <div>404</div> },
-                ],
-            },
-        ],
-    },
-])
+async function enableMocking() {
+    if (import.meta.env.VITE_USE_MOCK !== 'true') return
+    const { worker } = await import('@/mocks/browser')
+    await worker.start({ onUnhandledFrame: 'bypass' })
+}
 
-createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-        <RouterProvider router={router} />
-    </StrictMode>,
-)
+setDevAuth()
+
+enableMocking().then(() => {
+    createRoot(document.getElementById('root')!).render(
+        <StrictMode>
+            <RouterProvider router={router} />
+        </StrictMode>,
+    )
+})
