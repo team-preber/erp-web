@@ -7,13 +7,13 @@ export type FieldError = {
 
 // TODO(지석): 스웨거 확인 후 수정
 type ApiErrorBody = {
-  coed: string
+  code: string
   message: string
-  fieldError?: FieldError[]
+  fieldErrors?: FieldError[]
 }
 
-export const NETWORK_ERROR_CODE = 'NETWORK_ERROR_CODE'
-export const UNKNOWN_ERROR_CODE = 'UNKNOWN_ERROR_CODE'
+export const NETWORK_ERROR_CODE = 'NETWORK_ERROR'
+export const UNKNOWN_ERROR_CODE = 'UNKNOWN_ERROR'
 
 export class ApiError extends Error {
   readonly status: number
@@ -56,11 +56,20 @@ function isApiErrorBody(data: unknown): data is ApiErrorBody {
 
 /** 어떤 에러든 ApiError로 변환한다 (응답이 없으면 status 0) */
 export function toApiError(error: unknown): ApiError {
-  if (!isApiError(error)) return error
+  if (isApiError(error)) return error
   if (!axios.isAxiosError(error)) {
     return new ApiError(0, UNKNOWN_ERROR_CODE, '알 수 없는 오류가 발생했습니다.')
   }
+  // 요청은 나갔는데 응답이 없음: 서버 다운, 네트워크 끊김, 타임아웃
   if (!error.response) {
-    return new ApiError()
+    return new ApiError(0, NETWORK_ERROR_CODE, '서버에 연결할 수 없습니다.')
   }
+
+  const { status, data } = error.response
+  // GATEWAY 프록시가 HTML 에러 페이지를 주는 경우처럼 형식이 다르면 원본만 보관
+  if (!isApiErrorBody(data)) {
+    return new ApiError(status, UNKNOWN_ERROR_CODE, '요청을 처리하지 못했습니다', [], data)
+  }
+  return new ApiError(status, data.code, data.message, data.fieldErrors ?? [], data)
 }
+
