@@ -1,0 +1,45 @@
+import { HttpResponse } from 'msw/http'
+import type { FieldError } from '@/shared/api/apiError'
+import { findMockUser, type MockUser } from '@/mocks/data/users'
+
+export const API_URL = import.meta.env.VITE_API_BASE_URL
+
+/** 서버 공통 에러 형식으로 응답한다 */
+// TODO(지석): 스웨거 확인 후 수정 (에러 형식)
+export function errorResponse(
+  status: number,
+  code: string,
+  message: string,
+  fieldErrors: FieldError[] = [],
+) {
+  return HttpResponse.json({ code, message, fieldErrors }, { status })
+}
+
+// --- 목 세션: HttpOnly refresh 쿠키 대신 localStorage에 사번을 둔다 ---
+
+const SESSION_KEY = 'mock.session'
+
+export function saveMockSession(employeeNo: string) {
+  localStorage.setItem(SESSION_KEY, employeeNo)
+}
+
+export function readMockSession(): string | null {
+  return localStorage.getItem(SESSION_KEY)
+}
+
+export function clearMockSession() {
+  localStorage.removeItem(SESSION_KEY)
+}
+
+// --- access token: 'mock.{사번}' ---
+
+export function createMockToken(employeeNo: string) {
+  return `mock.${employeeNo}`
+}
+
+/** Authorization 헤더의 목 토큰으로 요청한 사용자를 찾는다. 없거나 틀리면 undefined */
+export function getRequestUser(request: Request): MockUser | undefined {
+  const token = request.headers.get('Authorization')?.replace('Bearer ', '')
+  if (!token?.startsWith('mock.')) return undefined
+  return findMockUser(token.slice('mock.'.length))
+}

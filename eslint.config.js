@@ -1,14 +1,14 @@
-import js from "@eslint/js";
-import globals from "globals";
-import reactHooks from "eslint-plugin-react-hooks";
-import reactRefresh from "eslint-plugin-react-refresh";
-import tseslint from "typescript-eslint";
-import { defineConfig, globalIgnores } from "eslint/config";
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(["dist", "public"]),
+  globalIgnores(['dist', 'public']),
   {
-    files: ["**/*.{ts,tsx}"],
+    files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
@@ -21,41 +21,42 @@ export default defineConfig([
   },
 
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ['src/**/*.{ts,tsx}'],
     rules: {
-      "no-restricted-imports": [
-        "error",
+      'no-restricted-imports': [
+        'error',
         {
           patterns: [
             {
-              regex: "^\\.\\./",
-              message: "상위 경로는 @/ alias로 import하세요.",
+              regex: '^\\.\\./',
+              message: '상위 경로는 @/ alias로 import하세요.',
             },
             {
-              group: ["@base-ui/react", "@base-ui/react/*"],
-              message: "@/shared/ui 래퍼를 사용하세요.",
+              group: ['@base-ui/react', '@base-ui/react/*'],
+              message: '@/shared/ui 래퍼를 사용하세요.',
             },
           ],
         },
       ],
-      "no-console": ["warn", { allow: ["warn", "error"] }],
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
     },
   },
   {
     // shared/ui 안에서만 Base UI 직접 사용 허용
-    files: ["src/shared/ui/**/*.{ts,tsx}"],
+    files: ['src/shared/ui/**/*.{ts,tsx}'],
     rules: {
-      "no-restricted-imports": [
-        "error",
+      'no-restricted-imports': [
+        'error',
         {
           patterns: [
             {
-              regex: "^\\.\\./",
-              message: "상위 경로는 @/ alias로 import하세요.",
+              regex: '^\\.\\./',
+              message: '상위 경로는 @/ alias로 import하세요.',
             },
           ],
         },
       ],
     },
   },
-]);
+])
