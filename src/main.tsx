@@ -8,6 +8,7 @@ import { router } from '@/app/router/router'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { isBranchRole, ROLE, type Role } from '@/shared/auth/permissions'
 import { TENANCY_TYPE, USER_STATUS } from '@/shared/auth/types'
+import { AppProviders } from './app/providers/AppProviders'
 
 // TODO(지석): AuthBootstrap 연결 후 삭제
 function setDevAuth() {
@@ -38,7 +39,9 @@ setDevAuth()
 enableMocking().then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <RouterProvider router={router} />
+      <AppProviders>
+        <RouterProvider router={router} />
+      </AppProviders>
     </StrictMode>,
   )
 })
