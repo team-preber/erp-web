@@ -19,6 +19,7 @@ export function AppSidebar({ menus }: AppSidebarProps) {
                         <li key={menu.path}>
                             <NavLink
                                 to={menu.path}
+                                end={menu.isExact}
                                 className={({ isActive }) => clsx(styles.menuLink, isActive && styles.active)}
                             >
                                 <menu.icon className={styles.menuIcon} aria-hidden />

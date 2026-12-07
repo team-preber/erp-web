@@ -17,14 +17,18 @@ function isRouteHandle(handle: unknown): handle is RouteHandle {
     )
 }
 
+// 일치한 라우트 중 가장 안쪽 화면의 handle. 화면 라우트가 아니면 undefined
+export function getRouteHandle(matches: UIMatch[]): RouteHandle | undefined {
+    const handles = matches.map((match) => match.handle).filter(isRouteHandle)
+    return handles.at(-1)
+}
+
 // 일치한 라우트 중 가장 안쪽 화면의 title. 없으면 빈 문자열
 export function getRouteTitle(matches: UIMatch[]): string {
-    const handles = matches.map((match) => match.handle).filter(isRouteHandle)
-    return handles.at(-1)?.title ?? ''
+    return getRouteHandle(matches)?.title ?? ''
 }
 
 // 일치한 라우트 중 가장 안쪽 화면의 허용 역할. 지정하지 않았으면 undefined (로그인만 하면 접근 가능)
 export function getRouteRoles(matches: UIMatch[]): readonly Role[] | undefined {
-    const handles = matches.map((match) => match.handle).filter(isRouteHandle)
-    return handles.at(-1)?.roles
+    return getRouteHandle(matches)?.roles
 }
