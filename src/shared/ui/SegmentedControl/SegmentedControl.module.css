@@ -1,0 +1,32 @@
+.group {
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.item {
+    flex: 1;
+    height: var(--control-height-md);
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
+    font-size: var(--font-size-md);
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.item:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+/* Base UI는 상태를 data 속성으로 알려 준다 */
+.item[data-checked] {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+}
+
+.item[data-disabled] { cursor: not-allowed; }

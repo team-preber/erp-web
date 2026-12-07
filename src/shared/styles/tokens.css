@@ -18,6 +18,15 @@
     --color-primary: #002c5f;
     --color-primary-subtle: #e8eef6;
     --color-danger: #d93025;
+    --color-primary-hover: #001f44;
+    --color-disabled-bg: #f0f1f3;
+
+    /* Control — 버튼 · 입력 높이 (와이어프레임 UI 통일 규칙) */
+    --control-height-md: 40px; /* 목록 상단 버튼, 필터 */
+    --control-height-lg: 44px; /* 모달 · 상세 · 폼 */
+
+    /* Focus — 키보드 포커스 표시 */
+    --focus-ring: 0 0 0 3px var(--color-primary-subtle);
 
     /* Spacing */
     --space-1: 4px;
