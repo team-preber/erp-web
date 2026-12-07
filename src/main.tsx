@@ -1,8 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { RouterProvider } from 'react-router'
 import '@/shared/styles/reset.css'
 import '@/shared/styles/tokens.css'
 import '@/shared/styles/global.css'
+import { router } from '@/app/router/router'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { isBranchRole, ROLE, type Role } from '@/shared/auth/permissions'
 import { TENANCY_TYPE, USER_STATUS } from '@/shared/auth/types'
@@ -36,7 +38,7 @@ setDevAuth()
 enableMocking().then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <div>HYUNDAI PartsEver</div>
+      <RouterProvider router={router} />
     </StrictMode>,
   )
 })
