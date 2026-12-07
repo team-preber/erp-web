@@ -35,7 +35,7 @@ export function AppLayout() {
                 <AppHeader
                     title={title}
                     userName={user.name}
-                    orgName={user.orgName}
+                    orgName={user.tenancy.name}
                     roleLabel={ROLE_LABEL[user.role]}
                     onLogout={handleLogout}
                 />
