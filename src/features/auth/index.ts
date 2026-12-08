@@ -1,2 +1,3 @@
 export { useLogout } from '@/features/auth/model/authQueries'
-// TODO(지석): STEP 5에서 LoginPage · ChangePasswordPage 추가
+export { LoginPage } from '@/features/auth/view/LoginPage/LoginPage'
+// TODO(지석): ChangePasswordPage 추가

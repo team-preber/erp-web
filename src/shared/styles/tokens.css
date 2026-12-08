@@ -8,18 +8,22 @@
     --font-weight-regular: 400;
     --font-weight-medium: 500;
     --font-weight-bold: 700;
+    --font-size-xs: 12px;   /* 힌트 · 에러 · 캡션 */
+    --font-size-base: 15px; /* 입력 · 버튼 */
 
-    /* Color — DS 확정 전 임시 값. 확정되면 값만 바꾸고 변수 이름은 유지한다 */
-    --color-bg: #f5f6f8;
+    /* Color — DS-01 기준 */
+    --color-bg: #f3f4f6;            /* gray.100 앱 배경 */
     --color-surface: #ffffff;
-    --color-border: #e3e5e8;
-    --color-text: #1a1d21;
-    --color-text-muted: #6b7280;
-    --color-primary: #002c5f;
-    --color-primary-subtle: #e8eef6;
-    --color-danger: #d93025;
-    --color-primary-hover: #001f44;
-    --color-disabled-bg: #f0f1f3;
+    --color-border: #e5e7eb;        /* gray.200 카드 · 구분선 */
+    --color-border-strong: #d1d5db; /* gray.300 입력 · 보조 버튼 (추가) */
+    --color-text: #111827;          /* gray.900 */
+    --color-text-secondary: #374151;/* gray.700 라벨 · 보조 버튼 (추가) */
+    --color-text-muted: #6b7280;    /* gray.500 힌트 */
+    --color-primary: #011d3f;       /* Navy */
+    --color-primary-subtle: #eef2f7;/* Navy Tint */
+    --color-primary-hover: #0a2a52; /* DS에 없음 — 임시 */
+    --color-danger: #b91c1c;
+    --color-disabled-bg: #f3f4f6;
 
     /* Control — 버튼 · 입력 높이 (와이어프레임 UI 통일 규칙) */
     --control-height-md: 40px; /* 목록 상단 버튼, 필터 */
@@ -39,6 +43,7 @@
     /* Radius · Border */
     --radius-md: 8px;
     --border-width: 1px;
+    --radius-lg: 12px; /* 카드 · 모달 */
 
     /* Layout */
     --layout-header-height: 56px;
@@ -46,4 +51,9 @@
     --layout-logo-height: 28px;
     --icon-size-md: 18px;
     --icon-size-xl: 48px;
+    /* Layout — 로그인 · 비밀번호 변경 카드 */
+    --layout-auth-card-width: 440px;
+    --layout-auth-input-height: 48px;
+    --layout-auth-button-height: 52px;
+
 }

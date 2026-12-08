@@ -1,31 +1,36 @@
 .group {
-    display: flex;
-    gap: var(--space-1);
-    padding: var(--space-1);
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    border: var(--border-width) solid var(--color-border-strong);
     border-radius: var(--radius-md);
-    background: var(--color-bg);
+    overflow: hidden;
 }
 
 .item {
-    flex: 1;
-    height: var(--control-height-md);
+    height: var(--control-height-lg);
     border: none;
-    border-radius: var(--radius-md);
-    background: transparent;
-    font-size: var(--font-size-md);
-    color: var(--color-text-muted);
+    background: var(--color-surface);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
     cursor: pointer;
+    align-content: center;
+    text-align: center;
 }
+
+/* 칸 사이 구분선 */
+.item + .item { border-left: var(--border-width) solid var(--color-border-strong); }
 
 .item:focus-visible {
+    position: relative;
     outline: none;
-    box-shadow: var(--focus-ring);
+    box-shadow: inset var(--focus-ring);
 }
 
-/* Base UI는 상태를 data 속성으로 알려 준다 */
 .item[data-checked] {
-    background: var(--color-surface);
-    color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-surface);
     font-weight: var(--font-weight-bold);
 }
 

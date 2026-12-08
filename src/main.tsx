@@ -30,11 +30,3 @@ enableMocking().then(() => {
     </StrictMode>,
   )
 })
-
-/*
- await fetch('/api/v1/auth/login', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ affiliation: 'HQ', employeeNo: 'HQ001', password: 'test1234' }),
-}).then((r) => r.json())
-* 콘솔 직접 로그인 */
