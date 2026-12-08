@@ -10,7 +10,11 @@ export function LoginPage() {
   return (
     <AuthCard>
       <div className={styles.brand}>
-        <img src="/hyundai_partsever_logo.svg" alt="HYUNDAI PartsEver" className={styles.logo} />
+        <img
+          src={`${import.meta.env.BASE_URL}hyundai_partsever_logo.svg`}
+          alt="HYUNDAI PartsEver"
+          className={styles.logo}
+        />
         <p className={styles.subtitle}>부품관리 시스템</p>
       </div>
 

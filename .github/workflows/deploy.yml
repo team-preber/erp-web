@@ -1,0 +1,46 @@
+name: Deploy develop
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 배포 도중에 끊기지 않게, 새 push가 와도 진행 중인 배포는 끝까지 둔다
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          # Pages에는 백엔드가 없으므로 MSW 목 데이터로 동작시킨다
+          VITE_USE_MOCK: 'true'
+          # https://team-preber.github.io/erp-web/ 아래에서 열린다
+          BASE_PATH: /${{ github.event.repository.name }}/
+      # 새로고침하거나 주소를 직접 입력해도 404 대신 앱을 띄운다
+      - run: cp dist/index.html dist/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
