@@ -7,14 +7,19 @@ export function RequireAuth() {
   // 1. 훅
   const location = useLocation()
   const status = useAuthStore((state) => state.status)
+  const shouldChangePassword = useAuthStore((state) => state.user?.shouldChangePassword ?? false)
 
   // 2. 계산값
   const redirect = encodeURIComponent(location.pathname + location.search)
+  const isChangePasswordPage = location.pathname === ROUTES.changePassword
 
   // 4. 조기 반환
-  // TODO(윤서): shared/ui Spinner가 생기면 전체 화면 로딩으로 교체. 지금은 refresh 확인이 짧아 빈 화면으로 둔다
   if (status === 'checking') return null
   if (status === 'guest') return <Navigate to={`${ROUTES.login}?redirect=${redirect}`} replace />
+  // 임시 비밀번호 사용자는 비밀번호를 바꾸기 전까지 AU-02만 쓸 수 있다
+  if (shouldChangePassword && !isChangePasswordPage) {
+    return <Navigate to={ROUTES.changePassword} replace />
+  }
 
   // 5. JSX
   return <Outlet />
