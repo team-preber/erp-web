@@ -7,6 +7,7 @@ import {
   History,
   LayoutDashboard,
   Package,
+  ScanBarcode,
   ShoppingCart,
   Store,
   Truck,
@@ -48,6 +49,7 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   },
   { label: '발주 요청', path: ROUTES.salesOrders, icon: Truck, roles: PERMISSIONS['so.view'] },
   { label: '내 지점 발주', path: ROUTES.branchOrders, icon: Store, roles: BRANCH_ROLES },
+  { label: '현장 출고', path: ROUTES.fieldOutbound, icon: ScanBarcode, roles: BRANCH_ROLES },
   {
     label: '지점 매출',
     path: ROUTES.salesReport,
@@ -57,7 +59,7 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   { label: '알림', path: ROUTES.notifications, icon: Bell },
 ]
 
-/** role로 볼 수 있는 메뉴만 골라낸다 */
+// 역할별로 볼 수 있는 메뉴만
 export function getMenusForRole(role: Role): MenuItem[] {
   return MENU_ITEMS.filter((menu) => !menu.roles || menu.roles.includes(role))
 }

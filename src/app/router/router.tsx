@@ -10,6 +10,7 @@ import type { RouteHandle } from '@/app/routeHandle'
 import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
 import { ChangePasswordPage, LoginPage } from '@/features/auth'
+import { ItemListPage } from '@/features/items'
 
 // handle.roles를 생략한 화면은 로그인한 모든 역할이 볼 수 있다 (부품 · 창고 · 재고 조회 등)
 // 화면을 구현하면 element의 PlaceholderPage를 해당 도메인의 Page로 바꾼다
@@ -75,7 +76,7 @@ export const router = createBrowserRouter([
                   {
                     path: ROUTES.items,
                     handle: { screenId: 'IM-01', title: '부품 마스터' } satisfies RouteHandle,
-                    element: <PlaceholderPage />,
+                    element: <ItemListPage />,
                   },
                   {
                     path: ROUTES.warehouses,
@@ -194,6 +195,15 @@ export const router = createBrowserRouter([
                       screenId: 'SO-06',
                       title: '입고 확인',
                       roles: PERMISSIONS['branchOrder.receive'],
+                    } satisfies RouteHandle,
+                    element: <PlaceholderPage />,
+                  },
+                  {
+                    path: ROUTES.fieldOutbound,
+                    handle: {
+                      screenId: 'SO-07',
+                      title: '현장 출고',
+                      roles: BRANCH_ROLES,
                     } satisfies RouteHandle,
                     element: <PlaceholderPage />,
                   },

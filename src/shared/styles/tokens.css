@@ -60,4 +60,20 @@
     --layout-auth-input-height: 48px;
     --layout-auth-button-height: 52px;
 
+    /* 목록 · 상태 */
+    --color-success: #047857;        /* green.700 활성 배지 · 활성화 */
+    --color-success-subtle: #ecfdf5; /* green.50 */
+    --color-danger-subtle: #fef2f2;  /* red.50 */
+    --color-table-header: #f9fafb;   /* gray.50 표 머리 · 비활성 행 */
+    --color-text-disabled: #9ca3af;  /* gray.400 */
+    --color-overlay: rgb(17 24 39 / 45%);
+    --shadow-popover: 0 8px 24px rgb(17 24 39 / 12%);
+    --shadow-modal: 0 24px 48px rgb(17 24 39 / 25%);
+    --z-popover: 100;
+    --z-modal: 200;
+    --table-row-height: 52px;
+    --dialog-width-sm: 440px;
+    --menu-width: 160px;
+    --radius-sm: 4px;
+
 }
