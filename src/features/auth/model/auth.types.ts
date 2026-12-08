@@ -18,3 +18,11 @@ export type Session = {
   accessToken: string
   user: AuthUser
 }
+
+// 비밀번호 규칙 체크리스트 한 줄. idle = 아직 입력 전
+export type PasswordRuleStatus = 'idle' | 'met' | 'unmet'
+export type PasswordRuleItem = {
+  id: string
+  label: string
+  status: PasswordRuleStatus
+}

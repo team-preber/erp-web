@@ -6,13 +6,20 @@ import styles from './TextField.module.css'
 type TextFieldProps = Omit<ComponentProps<'input'>, 'size'> & {
   label: string
   error?: string
+  hint?: string
+  hintTone?: 'muted' | 'success'
   size?: 'md' | 'lg'
+  /** 메시지가 없어도 한 줄 자리를 비워 둔다. 오류가 나타나도 아래 요소가 밀리지 않는다 */
+  shouldReserveMessage?: boolean
 }
 
 export function TextField({
   label,
   error,
+  hint,
+  hintTone = 'muted',
   size = 'md',
+  shouldReserveMessage = false,
   id,
   type,
   className,
@@ -24,9 +31,23 @@ export function TextField({
 
   // 2. 계산값
   const inputId = id ?? generatedId
-  const errorId = `${inputId}-error`
+  const messageId = `${inputId}-message`
+  const hasMessage = Boolean(error || hint)
   const isPassword = type === 'password'
   const inputType = isPassword && isVisible ? 'text' : type
+
+  // 에러가 있으면 에러, 없으면 안내 문구
+  const message = error ? (
+    <p id={messageId} className={styles.error} role="alert">
+      {error}
+    </p>
+  ) : (
+    hint && (
+      <p id={messageId} className={clsx(styles.hint, hintTone === 'success' && styles.hintSuccess)}>
+        {hint}
+      </p>
+    )
+  )
 
   // 5. JSX
   return (
@@ -40,7 +61,7 @@ export function TextField({
           type={inputType}
           className={clsx(styles.input, styles[size], isPassword && styles.hasToggle)}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={hasMessage ? messageId : undefined}
           {...rest}
         />
         {isPassword && (
@@ -55,11 +76,7 @@ export function TextField({
           </button>
         )}
       </div>
-      {error && (
-        <p id={errorId} className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
+      {shouldReserveMessage ? <div className={styles.messageSlot}>{message}</div> : message}
     </div>
   )
 }
