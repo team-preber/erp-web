@@ -11,7 +11,11 @@ import { refreshSession } from '@/shared/auth/sessionApi'
 async function enableMocking() {
   if (import.meta.env.VITE_USE_MOCK !== 'true') return
   const { worker } = await import('@/mocks/browser')
-  await worker.start({ onUnhandledFrame: 'bypass' })
+  await worker.start({
+    onUnhandledFrame: 'bypass',
+    // 기본값은 '/mockServiceWorker.js'라서 Pages(/erp-web/ 아래)에서는 못 찾는다
+    serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` },
+  })
 }
 
 // 새로고침하면 메모리의 access token이 사라지므로 refresh 쿠키로 세션을 복구한다
