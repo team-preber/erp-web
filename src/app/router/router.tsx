@@ -9,12 +9,8 @@ import { PlaceholderPage } from '@/app/pages/PlaceholderPage/PlaceholderPage'
 import type { RouteHandle } from '@/app/routeHandle'
 import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
-<<<<<<< HEAD
-import { LoginPage } from '@/features/auth'
-import { ItemListPage } from '@/features/items'
-=======
 import { ChangePasswordPage, LoginPage } from '@/features/auth'
->>>>>>> origin/develop
+import { ItemListPage } from '@/features/items'
 
 // handle.roles를 생략한 화면은 로그인한 모든 역할이 볼 수 있다 (부품 · 창고 · 재고 조회 등)
 // 화면을 구현하면 element의 PlaceholderPage를 해당 도메인의 Page로 바꾼다
