@@ -1,0 +1,11 @@
+import type { ItemListRequest } from '@/features/items/model/item.types'
+
+export const itemKeys = {
+  all: ['items'] as const,
+  lists: () => [...itemKeys.all, 'list'] as const,
+  list: (request: ItemListRequest) => [...itemKeys.lists(), request] as const,
+  details: () => [...itemKeys.all, 'detail'] as const,
+  detail: (itemId: number) => [...itemKeys.details(), itemId] as const,
+  categories: (parentCategoryId: number | null) =>
+    [...itemKeys.all, 'categories', parentCategoryId] as const,
+}

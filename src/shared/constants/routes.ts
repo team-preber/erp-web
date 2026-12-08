@@ -29,6 +29,7 @@ export const ROUTES = {
   branchOrderCreate: '/branch-orders/new',
   branchOrderDetail: (soNo: string) => `/branch-orders/${soNo}`,
   branchOrderReceive: (soNo: string) => `/branch-orders/${soNo}/receive`,
+  fieldOutbound: '/field-outbound',
 
   notifications: '/notifications',
   salesReport: '/sales-report',

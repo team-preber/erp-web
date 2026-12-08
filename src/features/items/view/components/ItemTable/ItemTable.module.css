@@ -1,0 +1,219 @@
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-size-md);
+}
+
+.th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-1);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-table-header);
+  text-align: left;
+}
+
+.th:first-child {
+  padding-left: var(--space-3);
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: calc(var(--control-height-md) - var(--space-1));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  background: var(--color-bg);
+}
+
+.sortButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sorted {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.sortArrow {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-disabled);
+}
+
+.sorted .sortArrow {
+  color: var(--color-primary);
+}
+
+.headLabel {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.row {
+  height: var(--table-row-height);
+}
+
+.inactive {
+  background: var(--color-table-header);
+  color: var(--color-text-muted);
+}
+
+.td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  vertical-align: middle;
+}
+
+.td:first-child {
+  padding-left: var(--space-4);
+}
+
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.th.numeric .headLabel,
+.th.numeric .sortButton {
+  justify-content: flex-end;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 부품명은 말줄임 없이 줄바꿈해서 전체를 보여준다 (화면 명세 IM-01 결정) */
+.name {
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.skuButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.skuButton:hover {
+  text-decoration: underline;
+}
+
+.skuButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.inactive .skuButton {
+  color: var(--color-text-muted);
+}
+
+.colSku {
+  width: calc(var(--space-8) * 5.5);
+}
+
+.colCategory {
+  width: calc(var(--space-8) * 4);
+}
+
+.colUnit {
+  width: calc(var(--space-8) * 2.5);
+}
+
+.colSafety {
+  width: calc(var(--space-8) * 3);
+}
+
+.colPrice {
+  width: calc(var(--space-8) * 3);
+}
+
+.colStatus {
+  width: calc(var(--space-8) * 2.5);
+}
+
+.colUpdated {
+  width: calc(var(--space-8) * 3.5);
+}
+
+.colAction {
+  width: calc(var(--space-8) * 2);
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.skeleton {
+  display: block;
+  height: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.footerMessage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.lastMessage {
+  color: var(--color-text-disabled);
+}
+
+.spinner {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
