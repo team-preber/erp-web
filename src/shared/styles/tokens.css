@@ -10,6 +10,7 @@
     --font-weight-bold: 700;
     --font-size-xs: 12px;   /* 힌트 · 에러 · 캡션 */
     --font-size-base: 15px; /* 입력 · 버튼 */
+    --line-height-base: 1.5; /* 힌트 · 에러 한 줄 높이 계산에도 사용 */
 
     /* Color — DS-01 기준 */
     --color-bg: #f3f4f6;            /* gray.100 앱 배경 */
@@ -24,6 +25,9 @@
     --color-primary-hover: #0a2a52; /* DS에 없음 — 임시 */
     --color-danger: #b91c1c;
     --color-disabled-bg: #f3f4f6;
+    --color-success: #047857;
+    --color-success-subtle: #ecfdf5;
+    --color-bg-subtle: #f9fafb; /* gray.50 표 헤더 · 규칙 박스 */
 
     /* Control — 버튼 · 입력 높이 (와이어프레임 UI 통일 규칙) */
     --control-height-md: 40px; /* 목록 상단 버튼, 필터 */
