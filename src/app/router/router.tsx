@@ -11,6 +11,7 @@ import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
 import { ChangePasswordPage, LoginPage, MyPage } from '@/features/auth'
 import { ItemListPage } from '@/features/items'
+import { WarehouseListPage } from '@/features/warehouses'
 
 // handle.roles를 생략한 화면은 로그인한 모든 역할이 볼 수 있다 (부품 · 창고 · 재고 조회 등)
 // 화면을 구현하면 element의 PlaceholderPage를 해당 도메인의 Page로 바꾼다
@@ -82,7 +83,7 @@ export const router = createBrowserRouter(
                     {
                       path: ROUTES.warehouses,
                       handle: { screenId: 'WH-01', title: '창고 관리' } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <WarehouseListPage />,
                     },
                     {
                       path: ROUTES.inventory,
