@@ -75,3 +75,23 @@ export const WAREHOUSE_LIST_DEFAULT_PARAMS = {
   page: 1,
   size: WAREHOUSE_DEFAULT_PAGE_SIZE,
 }
+
+// 권역 상세의 담당 지점 표는 10건씩 시작
+export const WAREHOUSE_BRANCH_PAGE_SIZE = 10
+
+// 서버 오류 코드
+export const WAREHOUSE_ERROR_CODE = {
+  NOT_FOUND: 'WAREHOUSE_NOT_FOUND',
+  // 소속 권역 창고 누락 · 없음 · 유형 오류(400), 비활성(409)
+  INVALID_SUPPLY: 'INVALID_SUPPLY_WAREHOUSE',
+  // 재고 · 진행 주문 · 참조 지점이 있어 유형 변경 · 비활성화 불가 (409)
+  IN_USE: 'WAREHOUSE_IN_USE',
+  // 마지막 활성 권역 창고는 비활성화 불가 (409)
+  LAST_ACTIVE_HQ: 'WAREHOUSE_LAST_ACTIVE_HQ',
+} as const
+
+export const WAREHOUSE_NAME_MAX_LENGTH = 50
+export const WAREHOUSE_ADDRESS_MAX_LENGTH = 200
+
+// 소속 권역 선택지는 활성 권역만, 10건씩 끝까지 받는다
+export const WAREHOUSE_HQ_OPTION_PAGE_SIZE = 10

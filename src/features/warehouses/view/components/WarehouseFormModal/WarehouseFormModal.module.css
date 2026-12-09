@@ -1,0 +1,114 @@
+.loading {
+  padding: var(--space-8) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* 창고코드 · 창고명은 한 줄에 두 칸 (와이어프레임 WH-01 모달) */
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* 유형: 라디오 카드 두 개. 간격 · 글자는 FormField와 맞춘다 */
+.typeField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.typeChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.typeChoice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: calc(var(--control-height-lg) + var(--space-4));
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.typeChoice:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+/* 선택된 카드는 테두리를 두껍게 (와이어프레임) */
+.typeChoiceSelected {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-primary);
+  background: var(--color-bg-subtle);
+}
+
+.radio {
+  flex-shrink: 0;
+  width: var(--space-4);
+  height: var(--space-4);
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-1) / 2);
+}
+
+.choiceLabel {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.choiceDescription {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.message {
+  min-height: calc(var(--font-size-xs) * var(--line-height-base));
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-base);
+  color: var(--color-text-muted);
+}
+
+.messageError {
+  color: var(--color-danger);
+}
+
+/* 하단 버튼은 오른쪽 정렬 */
+.footerActions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}

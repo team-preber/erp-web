@@ -1,0 +1,154 @@
+.loading {
+  padding: var(--space-8) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* 기본 정보: 두 칸 격자 */
+.info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.value {
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  word-break: keep-all;
+}
+
+/* 담당 지점 (권역만) */
+.branches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.branchTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.count {
+  color: var(--color-primary);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-size-sm);
+}
+
+.th {
+  padding: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+.colCode {
+  width: calc(var(--space-8) * 3.5);
+}
+
+.colName {
+  width: calc(var(--space-8) * 4.5);
+}
+
+.colStatus {
+  width: calc(var(--space-8) * 2);
+}
+
+.row {
+  height: var(--control-height-md);
+}
+
+.inactive {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+}
+
+.td {
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  vertical-align: middle;
+}
+
+.code {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.address {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emptyCell {
+  padding: var(--space-6) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.skeleton {
+  display: block;
+  height: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.branchFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.pageSizeLabel {
+  margin-left: auto;
+}
+
+.pageSize {
+  width: calc(var(--space-8) * 2.5);
+}
+
+/* 하단 버튼은 오른쪽 정렬 (와이어프레임 WH-01 상세) */
+.footerActions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
