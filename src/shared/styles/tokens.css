@@ -73,5 +73,10 @@
   --dialog-width-md: 600px;
   --color-warning: #c2410c; /* orange.700 입력 경고 */
   --menu-width: 160px;
+  /* 검색 드롭다운 (SearchSelect) */
+  --search-select-popup-width: 260px;
+  --search-select-list-max-height: 300px;
+  --search-select-item-height: 36px;
+  --search-select-item-radius: 6px;
   --radius-sm: 4px;
 }
