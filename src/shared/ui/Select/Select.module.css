@@ -24,6 +24,10 @@
   cursor: not-allowed;
 }
 
+.invalid {
+  border-color: var(--color-danger);
+}
+
 .md {
   height: var(--control-height-md);
 }

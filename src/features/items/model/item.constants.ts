@@ -10,6 +10,23 @@ export const ITEM_UNIT = {
 
 export type ItemUnit = (typeof ITEM_UNIT)[keyof typeof ITEM_UNIT]
 
+export const ITEM_UNIT_OPTIONS = Object.values(ITEM_UNIT).map((unit) => ({
+  value: unit,
+  label: unit,
+}))
+
+// 서버 오류 코드
+export const ITEM_ERROR_CODE = {
+  SKU_DUPLICATE: 'ITEM_SKU_DUPLICATE',
+  UNIT_IN_USE: 'ITEM_UNIT_IN_USE',
+  NOT_FOUND: 'ITEM_NOT_FOUND',
+} as const
+
+export const ITEM_SKU_MAX_LENGTH = 20
+export const ITEM_NAME_MAX_LENGTH = 100
+export const ITEM_DESCRIPTION_MAX_LENGTH = 500
+export const ITEM_PRICE_MAX_DIGITS = 15 // 단가 입력은 15자리까지만
+
 // IM 화면은 한 페이지 10건 고정
 export const ITEM_PAGE_SIZE = 10
 
@@ -60,7 +77,7 @@ export const ITEM_SORT_DROPDOWN_FIELDS: readonly ItemSortField[] = [
 
 export const ITEM_DEFAULT_SORT = 'name,asc'
 
-// 목록 URL 파라미터 기본값. category · subCategory는 분류 ID 문자열
+// 목록 URL 파라미터 기본값. category, subCategory는 분류 ID 문자열
 export const ITEM_LIST_DEFAULT_PARAMS = {
   q: '',
   category: '',

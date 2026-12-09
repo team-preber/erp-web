@@ -25,12 +25,6 @@
   color: var(--color-text);
 }
 
-.screenId {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
 .buttonIcon {
   width: var(--icon-size-md);
   height: var(--icon-size-md);

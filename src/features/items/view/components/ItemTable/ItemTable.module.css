@@ -17,7 +17,7 @@
   z-index: 1;
   padding: var(--space-1);
   border-bottom: var(--border-width) solid var(--color-border);
-  background: var(--color-table-header);
+  background: var(--color-bg-subtle);
   text-align: left;
 }
 
@@ -78,7 +78,7 @@
 }
 
 .inactive {
-  background: var(--color-table-header);
+  background: var(--color-bg-subtle);
   color: var(--color-text-muted);
 }
 

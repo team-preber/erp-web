@@ -12,7 +12,10 @@ type SelectProps<T extends string> = {
   options: readonly SelectOption<T>[]
   value: T
   onValueChange: (value: T) => void
-  'aria-label': string
+  // FormField의 label과 연결할 때 쓴다. 없으면 aria-label만
+  id?: string
+  'aria-label'?: string
+  isInvalid?: boolean
   size?: 'md' | 'lg'
   disabled?: boolean
   title?: string
@@ -24,7 +27,9 @@ export function Select<T extends string>({
   options,
   value,
   onValueChange,
+  id,
   'aria-label': ariaLabel,
+  isInvalid = false,
   size = 'md',
   disabled,
   title,
@@ -47,8 +52,10 @@ export function Select<T extends string>({
       disabled={disabled}
     >
       <BaseSelect.Trigger
-        className={clsx(styles.trigger, styles[size], className)}
+        id={id}
+        className={clsx(styles.trigger, styles[size], isInvalid && styles.invalid, className)}
         aria-label={ariaLabel}
+        aria-invalid={isInvalid}
         title={title}
       >
         <BaseSelect.Value className={styles.value} />
