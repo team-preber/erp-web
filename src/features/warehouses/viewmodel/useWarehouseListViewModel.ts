@@ -18,9 +18,15 @@ import {
   type WarehouseTypeFilter,
 } from '@/features/warehouses/model/warehouse.constants'
 import type { Warehouse, WarehouseListRequest } from '@/features/warehouses/model/warehouse.types'
-import { useWarehouseList } from '@/features/warehouses/model/warehouseQueries'
+import {
+  useChangeWarehouseStatus,
+  useWarehouseList,
+} from '@/features/warehouses/model/warehouseQueries'
+import type { WarehouseFormTarget } from '@/features/warehouses/viewmodel/useWarehouseFormViewModel'
 import { isApiError } from '@/shared/api/apiError'
+import { usePermission } from '@/shared/auth/usePermission'
 import { useListParams } from '@/shared/hooks/useListParams'
+import { toast } from '@/shared/ui'
 
 export type WarehouseListRow = {
   id: number
@@ -97,6 +103,15 @@ export function useWarehouseListViewModel() {
   const size = parsePageSize(params.size)
   // 검색어는 검색 버튼(Enter)을 누르기 전까지 입력 중인 값만 바뀐다
   const [keywordDraft, setKeywordDraft] = useState(params.q)
+  // 상세 모달로 연 창고
+  const [detailId, setDetailId] = useState<number | null>(null)
+  // 추가,수정 모달
+  const [formTarget, setFormTarget] = useState<WarehouseFormTarget | null>(null)
+  // 비활성,비활성 해제 확인창. 실패 사유는 창을 닫지 않고 안에서 보여 준다
+  const [statusTarget, setStatusTarget] = useState<Warehouse | null>(null)
+  const [statusError, setStatusError] = useState('')
+  const canWrite = usePermission('warehouse.write')
+  const changeStatus = useChangeWarehouseStatus()
 
   const request: WarehouseListRequest = {
     keyword: params.q.trim() || undefined,
@@ -111,7 +126,8 @@ export function useWarehouseListViewModel() {
   // 2. 계산값
   const totalElements = warehouseList.data?.totalElements ?? 0
   const totalPages = warehouseList.data?.totalPages ?? 0
-  const rows = (warehouseList.data?.warehouses ?? []).map(toRow)
+  const warehouses = warehouseList.data?.warehouses ?? []
+  const rows = warehouses.map(toRow)
   const sort = parseSort(params.sort)
   const isOutOfRange = !warehouseList.isPending && totalPages > 0 && params.page > totalPages
   const isEmpty = !warehouseList.isPending && !warehouseList.isError && totalElements === 0
@@ -122,7 +138,46 @@ export function useWarehouseListViewModel() {
   }, [isOutOfRange, totalPages, setParams])
 
   // 3. 동작
+  const closeStatusChange = () => {
+    if (changeStatus.isPending) return
+    setStatusTarget(null)
+    setStatusError('')
+  }
+
+  const confirmStatusChange = () => {
+    if (!statusTarget) return
+    const isDeactivating = statusTarget.isActive
+    setStatusError('')
+    changeStatus.mutate(
+      { warehouseId: statusTarget.id, isActive: !isDeactivating },
+      {
+        onSuccess: (updated) => {
+          toast.success(
+            isDeactivating
+              ? `${updated.name} 창고를 비활성 처리했습니다`
+              : `${updated.name} 창고를 다시 활성화했습니다`,
+          )
+          setStatusTarget(null)
+        },
+        onError: (error) => {
+          // 재고,진행 주문,참조 지점,마지막 권역,소속 권역 비활성 등 사유는 확인창 안에 보여 준다
+          if (isApiError(error) && (error.status === 400 || error.status === 409)) {
+            setStatusError(error.message)
+            return
+          }
+          toast.error(isApiError(error) ? error.message : '상태를 바꾸지 못했습니다')
+          setStatusTarget(null)
+        },
+      },
+    )
+  }
+
   return {
+    // 상단 (쓰기는 관리자, 본사 매니저만)
+    canWrite,
+    isReadOnly: !canWrite,
+    openCreate: () => setFormTarget({ mode: 'create' }),
+
     // 검색, 필터
     keywordDraft,
     changeKeywordDraft: setKeywordDraft,
@@ -170,5 +225,30 @@ export function useWarehouseListViewModel() {
     pageSizeOptions: WAREHOUSE_PAGE_SIZE_OPTIONS,
     // 페이지 크기를 바꾸면 1페이지부터
     changePageSize: (nextSize: string) => setParams({ size: Number(nextSize), page: 1 }),
+
+    // 상세 모달
+    detailId,
+    openDetail: (warehouseId: number) => setDetailId(warehouseId),
+    closeDetail: () => setDetailId(null),
+
+    // 추가,수정 모달 (상세에서 수정을 누르면 상세를 닫고 수정 모달을 연다)
+    formTarget,
+    openEdit: (warehouseId: number) => {
+      setDetailId(null)
+      setFormTarget({ mode: 'edit', warehouseId })
+    },
+    closeForm: () => setFormTarget(null),
+
+    // 비활성화,비활성 해제 (⋮ 메뉴 → 확인창)
+    openStatusChange: (warehouseId: number) => {
+      setStatusError('')
+      setStatusTarget(warehouses.find((warehouse) => warehouse.id === warehouseId) ?? null)
+    },
+    statusTarget,
+    isStatusTargetHq: statusTarget?.type === WAREHOUSE_TYPE.HQ,
+    statusError,
+    isChangingStatus: changeStatus.isPending,
+    closeStatusChange,
+    confirmStatusChange,
   }
 }

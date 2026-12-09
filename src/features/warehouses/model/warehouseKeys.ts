@@ -4,4 +4,7 @@ export const warehouseKeys = {
   all: ['warehouses'] as const,
   lists: () => [...warehouseKeys.all, 'list'] as const,
   list: (request: WarehouseListRequest) => [...warehouseKeys.lists(), request] as const,
+  details: () => [...warehouseKeys.all, 'detail'] as const,
+  detail: (warehouseId: number) => [...warehouseKeys.details(), warehouseId] as const,
+  activeHqs: () => [...warehouseKeys.all, 'activeHqs'] as const,
 }

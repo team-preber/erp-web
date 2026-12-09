@@ -65,10 +65,60 @@
   color: var(--color-primary);
 }
 
+.hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
 .pageSizeLabel {
   margin-left: auto;
 }
 
 .pageSize {
   width: calc(var(--space-8) * 2.5);
+}
+
+.buttonIcon {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+/* 비활성 확인창 */
+.dialogTarget {
+  color: var(--color-text);
+}
+
+.dialogCode {
+  font-family: ui-monospace, Menlo, monospace;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.dialogNotes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  list-style: disc;
+}
+
+.dialogHint {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* 서버가 막은 사유 (409 등) */
+.dialogError {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-subtle);
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
 }

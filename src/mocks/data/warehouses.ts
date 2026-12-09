@@ -153,3 +153,39 @@ export function toWarehouseSummaryDto(warehouse: MockWarehouse) {
     active: warehouse.active,
   }
 }
+
+// WarehouseDetailResponse 모양. branchCount는 HQ에만, 활성/비활성 지점 모두 센다
+export function toWarehouseDetailDto(warehouse: MockWarehouse) {
+  const supply =
+    warehouse.supplyWarehouseId === null
+      ? undefined
+      : findMockWarehouse(warehouse.supplyWarehouseId)
+  const summary = toWarehouseSummaryDto(warehouse)
+  const detail = { ...summary, supplyWarehouseCode: supply?.code ?? null }
+  if (warehouse.type !== 'HQ') return detail
+  return {
+    ...detail,
+    branchCount: mockWarehouses.filter((branch) => branch.supplyWarehouseId === warehouse.id)
+      .length,
+  }
+}
+
+// 재고(또는 진행 중인 주문)가 남아 있다고 보는 창고: 서울 창고 · 부산 창고 · 서울 강남지점
+// → 유형 변경,비활성화가 409 WAREHOUSE_IN_USE
+export const MOCK_WAREHOUSE_IDS_IN_USE = new Set([1, 2, 102])
+
+// 서버가 유형에 맞게 붙이는 다음 창고코드. 규칙은 서버쪽에서
+export function nextMockWarehouseCode(type: 'HQ' | 'BRANCH'): string {
+  const prefix = type === 'HQ' ? 'WH-HQ-' : 'WH-BR-'
+  const last = Math.max(
+    0,
+    ...mockWarehouses
+      .filter((warehouse) => warehouse.code.startsWith(prefix))
+      .map((warehouse) => Number(warehouse.code.slice(prefix.length))),
+  )
+  return `${prefix}${String(last + 1).padStart(3, '0')}`
+}
+
+export function nextMockWarehouseId(): number {
+  return Math.max(...mockWarehouses.map((warehouse) => warehouse.id)) + 1
+}

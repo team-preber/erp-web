@@ -1,9 +1,18 @@
 import type { AxiosResponse } from 'axios'
+import {
+  WAREHOUSE_DEFAULT_SORT,
+  WAREHOUSE_HQ_OPTION_PAGE_SIZE,
+  WAREHOUSE_TYPE,
+} from '@/features/warehouses/model/warehouse.constants'
 import type {
+  ChangeWarehouseStatusRequest,
   Warehouse,
+  WarehouseDetail,
+  WarehouseDetailDto,
   WarehouseListRequest,
   WarehousePage,
   WarehouseSummaryDto,
+  WarehouseWriteRequest,
 } from '@/features/warehouses/model/warehouse.types'
 import { client } from '@/shared/api/client'
 import type { ApiResponse, PageResponse } from '@/shared/api/types'
@@ -26,7 +35,15 @@ function toWarehouse(dto: WarehouseSummaryDto): Warehouse {
   }
 }
 
-// 창고 목록. HQ와 BRANCH가 같은 행 구조로 온다
+function toWarehouseDetail(dto: WarehouseDetailDto): WarehouseDetail {
+  return {
+    ...toWarehouse(dto),
+    supplyWarehouseCode: dto.supplyWarehouseCode ?? '',
+    branchCount: dto.branchCount ?? null,
+  }
+}
+
+// 창고 목록. HQ와 BRANCH가 같은 행 구조로
 async function getList(
   request: WarehouseListRequest,
   signal?: AbortSignal,
@@ -45,6 +62,69 @@ async function getList(
   }
 }
 
+// 창고 상세. 비활성 창고도 조회된다
+async function getOne(warehouseId: number, signal?: AbortSignal): Promise<WarehouseDetail> {
+  const response = await client.get<ApiResponse<WarehouseDetailDto>>(`/warehouses/${warehouseId}`, {
+    signal,
+  })
+  return toWarehouseDetail(unwrap(response))
+}
+
+// 소속 권역 선택지: 활성 권역을 hasNext가 false가 될 때까지 이어서 받는다
+async function getAllActiveHqs(signal?: AbortSignal): Promise<Warehouse[]> {
+  const hqs: Warehouse[] = []
+  let page = 0
+  let hasNext = true
+  while (hasNext) {
+    const result = await getList(
+      {
+        type: WAREHOUSE_TYPE.HQ,
+        active: true,
+        sort: WAREHOUSE_DEFAULT_SORT,
+        page,
+        size: WAREHOUSE_HQ_OPTION_PAGE_SIZE,
+      },
+      signal,
+    )
+    hqs.push(...result.warehouses)
+    hasNext = result.hasNext
+    page += 1
+  }
+  return hqs
+}
+
+// 창고 등록. 응답은 요약 DTO, 창고코드는 서버가 만든다
+async function create(request: WarehouseWriteRequest): Promise<Warehouse> {
+  const response = await client.post<ApiResponse<WarehouseSummaryDto>>('/warehouses', request)
+  return toWarehouse(unwrap(response))
+}
+
+// 창고 수정
+async function update(warehouseId: number, request: WarehouseWriteRequest): Promise<Warehouse> {
+  const response = await client.put<ApiResponse<WarehouseSummaryDto>>(
+    `/warehouses/${warehouseId}`,
+    request,
+  )
+  return toWarehouse(unwrap(response))
+}
+
+// 활성 상태 변경. 같은 상태로 다시 보내도 200
+async function changeStatus(
+  warehouseId: number,
+  request: ChangeWarehouseStatusRequest,
+): Promise<Warehouse> {
+  const response = await client.patch<ApiResponse<WarehouseSummaryDto>>(
+    `/warehouses/${warehouseId}/status`,
+    request,
+  )
+  return toWarehouse(unwrap(response))
+}
+
 export const warehouseRepository = {
   getList,
+  getOne,
+  getAllActiveHqs,
+  create,
+  update,
+  changeStatus,
 }
