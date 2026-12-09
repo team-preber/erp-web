@@ -1,0 +1,133 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    height: var(--control-height-md);
+}
+
+.title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.screenId {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.columns {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--space-4);
+    width: var(--layout-profile-width);
+}
+
+.main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.profile {
+    align-items: center;
+}
+
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--avatar-size-xl);
+    height: var(--avatar-size-xl);
+    border-radius: 50%;
+    background: var(--color-border);
+    color: var(--color-text-muted);
+}
+
+.avatar svg {
+    width: var(--icon-size-xl);
+    height: var(--icon-size-xl);
+}
+
+.name {
+    min-height: calc(var(--font-size-xl) * var(--line-height-base));
+    font-size: var(--font-size-xl);
+    line-height: var(--line-height-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.cardTitle {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.description {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-base);
+    color: var(--color-text-muted);
+}
+
+.infoGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+}
+
+.infoRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
+    border-bottom: var(--border-width) solid var(--color-bg);
+}
+
+.infoLabel {
+    flex-shrink: 0;
+    width: var(--layout-info-label-width);
+    font-size: var(--font-size-md);
+    color: var(--color-text-muted);
+}
+
+/* 불러오는 중(빈 값)에도 줄 높이를 유지한다 */
+.infoValue {
+    min-height: calc(var(--font-size-md) * var(--line-height-base));
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-base);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+}
+
+.empty {
+    padding: var(--space-8) 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    text-align: center;
+}

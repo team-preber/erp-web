@@ -12,7 +12,6 @@
   z-index: var(--z-modal);
   display: flex;
   flex-direction: column;
-  width: var(--dialog-width-md);
   max-width: calc(100vw - var(--space-8));
   max-height: calc(100vh - var(--space-8));
   border-radius: var(--radius-lg);
@@ -20,6 +19,11 @@
   box-shadow: var(--shadow-modal);
   transform: translate(-50%, -50%);
 }
+
+.sm { width: var(--modal-width-sm); }
+.md { width: var(--modal-width-md); }
+.lg { width: var(--modal-width-lg); }
+.xl { width: var(--modal-width-xl); }
 
 .header {
   display: flex;

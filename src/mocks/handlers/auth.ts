@@ -2,7 +2,7 @@ import { delay, type AnyHandler } from 'msw'
 import { http, HttpResponse } from 'msw/http'
 import { getAffiliation } from '@/shared/auth/permissions'
 import { USER_STATUS } from '@/shared/auth/types'
-import { findMockUser, toUserDto, type MockUser } from '@/mocks/data/users'
+import { findMockUser, toMyProfileDto, toUserDto, type MockUser } from '@/mocks/data/users'
 import {
   API_URL,
   clearMockSession,
@@ -79,8 +79,17 @@ export const authHandlers: AnyHandler[] = [
     }
 
     user.password = body.newPassword
+    user.passwordChangedAt = new Date().toISOString()
     user.passwordChangeRequired = false
     if (user.status === USER_STATUS.PENDING) user.status = USER_STATUS.ACTIVE
     return new HttpResponse(null, { status: 204 })
+  }),
+
+  // U1 내 정보
+  http.get(`${API_URL}/users/me`, async ({ request }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHORIZED', '로그인이 필요합니다')
+    return HttpResponse.json(toMyProfileDto(user))
   }),
 ]

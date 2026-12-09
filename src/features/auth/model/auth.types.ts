@@ -1,4 +1,4 @@
-import type { AuthUser } from '@/shared/auth/types'
+import type { AuthUser, UserDto } from '@/shared/auth/types'
 import type { Affiliation } from '@/shared/auth/permissions'
 
 // TODO(지석): 스웨거 확인 후 수정
@@ -25,4 +25,18 @@ export type PasswordRuleItem = {
   id: string
   label: string
   status: PasswordRuleStatus
+}
+
+// U1 내 정보 응답
+// TODO(지석): 스웨거 확인 후 수정 (U1 응답에 가입일 · 비밀번호 변경일이 오는지, 필드명)
+export type MyProfileDto = UserDto & {
+  createdAt: string
+  passwordChangedAt: string | null
+}
+
+// 마이페이지에 보여 줄 내 정보
+export type MyProfile = AuthUser & {
+  createdAt: string
+  // 서버 null(변경 이력 없음)을 ''로 정리
+  passwordChangedAt: string
 }
