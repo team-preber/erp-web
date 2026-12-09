@@ -3,10 +3,12 @@ import type {
   Category,
   CategoryDto,
   ChangeItemStatusRequest,
+  CreateItemRequest,
   Item,
   ItemDto,
   ItemListRequest,
   ItemPage,
+  UpdateItemRequest,
 } from '@/features/items/model/item.types'
 import { client } from '@/shared/api/client'
 import type { ApiResponse, PageResponse } from '@/shared/api/types'
@@ -67,4 +69,26 @@ async function changeStatus(itemId: number, request: ChangeItemStatusRequest): P
   return toItem(unwrap(response))
 }
 
-export const itemRepository = { getList, getCategories, changeStatus }
+async function getOne(itemId: number, signal?: AbortSignal): Promise<Item> {
+  const response = await client.get<ApiResponse<ItemDto>>(`/items/${itemId}`, { signal })
+  return toItem(unwrap(response))
+}
+
+async function create(request: CreateItemRequest): Promise<Item> {
+  const response = await client.post<ApiResponse<ItemDto>>('/items', request)
+  return toItem(unwrap(response))
+}
+
+async function update(itemId: number, request: UpdateItemRequest): Promise<Item> {
+  const response = await client.put<ApiResponse<ItemDto>>(`/items/${itemId}`, request)
+  return toItem(unwrap(response))
+}
+
+export const itemRepository = {
+  getList,
+  getOne,
+  getCategories,
+  create,
+  update,
+  changeStatus,
+}

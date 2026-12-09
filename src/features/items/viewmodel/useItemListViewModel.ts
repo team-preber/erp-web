@@ -19,6 +19,7 @@ import {
   useItemList,
   useRootCategories,
 } from '@/features/items/model/itemQueries'
+import type { ItemFormTarget } from '@/features/items/viewmodel/useItemFormViewModel'
 import { isApiError } from '@/shared/api/apiError'
 import { usePermission } from '@/shared/auth/usePermission'
 import { useListParams } from '@/shared/hooks/useListParams'
@@ -100,10 +101,8 @@ export function useItemListViewModel() {
   // 스크롤로 바뀌는 현재 페이지 표시. 조회 조건이 바뀌면 시작 페이지로 돌아가도록 조건과 함께 기억한다
   const [scrolledPage, setScrolledPage] = useState<{ listKey: string; page: number } | null>(null)
   const [statusTarget, setStatusTarget] = useState<Item | null>(null)
-  // TODO(윤서): IM-02 모달 연결 (create · view)
-  const [formTarget, setFormTarget] = useState<
-    { mode: 'create' } | { mode: 'view'; itemId: number } | null
-  >(null)
+  // 모달 안에서 편집 모드로 바뀐다
+  const [formTarget, setFormTarget] = useState<ItemFormTarget | null>(null)
 
   const appliedCategoryId = Number(params.subCategory || params.category) || undefined
   const request: ItemListRequest = {
@@ -179,6 +178,8 @@ export function useItemListViewModel() {
     openCreate: () => setFormTarget({ mode: 'create' }),
     formTarget,
     closeForm: () => setFormTarget(null),
+    // 등록 성공: 목록 1페이지부터 다시 본다
+    showFirstPage: () => setParams({ page: 1 }),
 
     // 검색 · 필터
     draft,
