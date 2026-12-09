@@ -1,59 +1,94 @@
 .header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: var(--layout-header-height);
-    padding: 0 var(--space-6);
-    background: var(--color-surface);
-    border-bottom: var(--border-width) solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--layout-header-height);
+  padding: 0 var(--space-6);
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .title {
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
 }
 
 .actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
 }
 
+/* 알림 · 사용자 · 로그아웃 사이 세로 구분선 */
+.divider {
+  width: var(--border-width);
+  height: var(--layout-header-divider-height);
+  background: var(--color-border-strong);
+}
+
+/* 사람 아이콘(또는 프로필 사진) + 이름. 누르면 마이페이지 */
 .user {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-lg);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-size-sm);
+  height: var(--avatar-size-sm);
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--color-text-secondary);
+}
+
+.avatarImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .userName {
-    font-size: var(--font-size-md);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text);
-}
-
-.userMeta {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
 }
 
 .logoutButton {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-3);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-lg);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
 }
 
+.user:hover,
 .logoutButton:hover {
-    color: var(--color-text);
-    background: var(--color-bg);
+  background: var(--color-bg);
+}
+
+.user:focus-visible,
+.logoutButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .icon {
-    width: var(--icon-size-md);
-    height: var(--icon-size-md);
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
 }

@@ -7,6 +7,8 @@ export { DropdownMenu, type DropdownMenuItem } from '@/shared/ui/DropdownMenu/Dr
 export { ErrorState } from '@/shared/ui/ErrorState/ErrorState'
 export { Pagination } from '@/shared/ui/Pagination/Pagination'
 export { Select, type SelectOption } from '@/shared/ui/Select/Select'
+export { toast } from '@/shared/ui/Toast/toast'
+export { ToastProvider } from '@/shared/ui/Toast/ToastProvider'
 export { FormField } from '@/shared/ui/FormField/FormField'
 export { InputBox } from '@/shared/ui/InputBox/InputBox'
 export { Modal } from '@/shared/ui/Modal/Modal'

@@ -9,7 +9,7 @@ import { PlaceholderPage } from '@/app/pages/PlaceholderPage/PlaceholderPage'
 import type { RouteHandle } from '@/app/routeHandle'
 import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
-import { ChangePasswordPage, LoginPage } from '@/features/auth'
+import { ChangePasswordPage, LoginPage, MyPage } from '@/features/auth'
 import { ItemListPage } from '@/features/items'
 
 // handle.roles를 생략한 화면은 로그인한 모든 역할이 볼 수 있다 (부품 · 창고 · 재고 조회 등)
@@ -50,7 +50,7 @@ export const router = createBrowserRouter(
                     {
                       path: ROUTES.myPage,
                       handle: { screenId: 'MY-01', title: '내 정보' } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <MyPage />,
                     },
 
                     // users

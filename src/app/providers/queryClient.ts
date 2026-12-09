@@ -1,5 +1,18 @@
 import { MutationCache, QueryClient } from '@tanstack/react-query'
 import { isApiError } from '@/shared/api/apiError'
+import { toast } from '@/shared/ui'
+
+// mutation마다 meta로 공통 처리를 끌 수 있게 타입을 등록한다
+declare module '@tanstack/react-query' {
+  interface Register {
+    mutationMeta: {
+      /** 실패를 폼 안에 직접 보여 주는 mutation(로그인 · 비밀번호 변경 등)은 공통 토스트를 띄우지 않는다 */
+      skipErrorToast?: boolean
+    }
+  }
+}
+
+const MUTATION_ERROR_FALLBACK = '요청을 처리하지 못했습니다. 잠시 후 다시 시도하세요'
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -13,7 +26,9 @@ export const queryClient = new QueryClient({
     },
   },
   mutationCache: new MutationCache({
-    // TODO(지석): shared/ui Toast가 생기면 변경 실패 공통 Toast 연결 (로그인처럼 폼에 표시하는 mutation은 제외)
-    onError: () => {},
+    onError: (error, _variables, _onMutateResult, mutation) => {
+      if (mutation.meta?.skipErrorToast) return
+      toast.error(isApiError(error) ? error.message : MUTATION_ERROR_FALLBACK)
+    },
   }),
 })
