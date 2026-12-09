@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { NavLink } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import type { MenuItem } from './menuConfig'
 import styles from './AppSidebar.module.css'
 
@@ -11,10 +11,12 @@ export function AppSidebar({ menus }: AppSidebarProps) {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.logo}>
-        <img
-          src={`${import.meta.env.BASE_URL}hyundai_partsever_logo.svg`}
-          alt="HYUNDAI PartsEver"
-        />
+        <Link to="/" className={styles.logo} aria-label="홈으로 이동">
+          <img
+            src={`${import.meta.env.BASE_URL}hyundai_partsever_logo.svg`}
+            alt="HYUNDAI PartsEver"
+          />
+        </Link>
       </div>
       <nav aria-label="주 메뉴">
         <ul className={styles.menuList}>

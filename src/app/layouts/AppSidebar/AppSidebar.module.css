@@ -8,14 +8,22 @@
 
 .logo {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     height: var(--layout-header-height);
-    padding: 0 var(--space-4);
+    padding: 0 var(--layout-logo-padding-x);
     border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .logo img {
-    height: var(--layout-logo-height);
+    display: block;
+    width: var(--layout-logo-width);
+    height: auto;
+}
+
+.logo:focus-visible {
+    outline: none;
+    box-shadow: inset var(--focus-ring);
 }
 
 .menuList {
