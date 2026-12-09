@@ -1,0 +1,24 @@
+.textArea {
+  min-height: calc(var(--control-height-lg) * 1.5);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-base);
+  color: var(--color-text);
+  resize: none;
+}
+
+.textArea:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.textArea:disabled {
+  background: var(--color-disabled-bg);
+}
+
+.invalid {
+  border-color: var(--color-danger);
+}

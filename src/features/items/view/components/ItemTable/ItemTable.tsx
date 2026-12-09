@@ -172,7 +172,7 @@ export function ItemTable({
                     <button
                       type="button"
                       className={styles.skuButton}
-                      title="부품 상세 (IM-02)"
+                      title="부품 상세"
                       onClick={() => onOpenDetail(row.id)}
                     >
                       {row.sku}

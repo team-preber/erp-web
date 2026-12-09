@@ -106,6 +106,9 @@ export const mockItems: MockItem[] = ITEM_SEEDS.map(
   }),
 )
 
+// 재고 · 거래 이력이 있다고 보는 부품 (단위를 바꾸면 409 ITEM_UNIT_IN_USE). 오일류 앞 3종
+export const MOCK_ITEM_IDS_IN_USE = new Set([200, 201, 202])
+
 export function findMockCategory(categoryId: number): MockCategory | undefined {
   return mockCategories.find((category) => category.id === categoryId)
 }

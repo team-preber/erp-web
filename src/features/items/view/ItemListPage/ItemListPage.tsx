@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react'
+import { ItemFormModal } from '@/features/items/view/components/ItemFormModal/ItemFormModal'
 import { ItemFilterBar } from '@/features/items/view/components/ItemFilterBar/ItemFilterBar'
 import { ItemTable } from '@/features/items/view/components/ItemTable/ItemTable'
 import { useItemListViewModel } from '@/features/items/viewmodel/useItemListViewModel'
@@ -13,7 +14,6 @@ export function ItemListPage() {
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <h1 className={styles.title}>부품 마스터</h1>
-          <span className={styles.screenId}>IM-01</span>
           <Badge tone="primary">전사 공통</Badge>
           {vm.isReadOnly && <Badge tone="outline">조회 전용</Badge>}
         </div>
@@ -51,7 +51,7 @@ export function ItemListPage() {
             검색 결과 <strong className={styles.count}>{vm.totalElements}</strong>건
           </span>
           <span className={styles.listHint}>
-            부품코드를 누르면 상세(IM-02)가 열립니다 · 아래로 스크롤하면 다음 10건을 이어 불러옵니다
+            부품코드를 누르면 상세가 열립니다 · 아래로 스크롤하면 다음 10건을 이어 불러옵니다
           </span>
         </div>
 
@@ -95,6 +95,10 @@ export function ItemListPage() {
           )}
         </div>
       </section>
+
+      {vm.formTarget && (
+        <ItemFormModal target={vm.formTarget} onClose={vm.closeForm} onCreated={vm.showFirstPage} />
+      )}
 
       <ConfirmDialog
         isOpen={vm.statusTarget !== null}

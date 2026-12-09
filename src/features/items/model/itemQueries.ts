@@ -5,8 +5,15 @@ import {
   useQuery,
   useQueryClient,
   type InfiniteData,
+  type QueryClient,
 } from '@tanstack/react-query'
-import type { Item, ItemListRequest, ItemPage } from '@/features/items/model/item.types'
+import type {
+  CreateItemRequest,
+  Item,
+  ItemListRequest,
+  ItemPage,
+  UpdateItemRequest,
+} from '@/features/items/model/item.types'
 import { itemKeys } from '@/features/items/model/itemKeys'
 import { itemRepository } from '@/features/items/model/itemRepository'
 
@@ -59,21 +66,60 @@ function replaceItemInPages(
   }
 }
 
+// 수정,상태 변경 후: 목록은 해당 행만 갱신하고 재조회하지 않는다 (스크롤 위치 유지)
+function applyUpdatedItem(queryClient: QueryClient, updated: Item) {
+  queryClient.setQueriesData<InfiniteData<ItemPage, number>>(
+    { queryKey: itemKeys.lists() },
+    (data) => replaceItemInPages(data, updated),
+  )
+  queryClient.setQueryData(itemKeys.detail(updated.id), updated)
+  // 다른 조건의 목록(예: 상태 필터)은 다음에 볼 때 새로 받도록 표시만 한다
+  void queryClient.invalidateQueries({ queryKey: itemKeys.lists(), refetchType: 'none' })
+}
+
 // 부품 활성 상태 변경
 export function useChangeItemStatus() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ itemId, isActive }: { itemId: number; isActive: boolean }) =>
       itemRepository.changeStatus(itemId, { active: isActive }),
-    onSuccess: (updated) => {
-      // 해당 행만 갱신하고 재조회하지 않는다 (스크롤 위치 유지)
-      queryClient.setQueriesData<InfiniteData<ItemPage, number>>(
-        { queryKey: itemKeys.lists() },
-        (data) => replaceItemInPages(data, updated),
-      )
-      queryClient.setQueryData(itemKeys.detail(updated.id), updated)
-      // 다른 조건의 목록(예: 상태 필터)은 다음에 볼 때 새로 받도록 표시만 한다
-      void queryClient.invalidateQueries({ queryKey: itemKeys.lists(), refetchType: 'none' })
+    onSuccess: (updated) => applyUpdatedItem(queryClient, updated),
+  })
+}
+
+// 부품 상세 -> itemId가 없으면 조회 X
+export function useItem(itemId: number | null) {
+  return useQuery({
+    queryKey: itemKeys.detail(itemId ?? 0),
+    queryFn: ({ signal }) => itemRepository.getOne(itemId ?? 0, signal),
+    enabled: itemId !== null,
+  })
+}
+
+// 부품 등록 -> 등록 후 목록은 1페이지부터 다시 받는다
+export function useCreateItem() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (request: CreateItemRequest) => itemRepository.create(request),
+    onSuccess: (created) => {
+      queryClient.setQueryData(itemKeys.detail(created.id), created)
+      void queryClient.invalidateQueries({ queryKey: itemKeys.lists() })
     },
   })
+}
+
+// 부품 수정
+export function useUpdateItem() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ itemId, request }: { itemId: number; request: UpdateItemRequest }) =>
+      itemRepository.update(itemId, request),
+    onSuccess: (updated) => applyUpdatedItem(queryClient, updated),
+  })
+}
+
+// 다른 사용자가 지운 부품을 만났을 때(404) 목록을 현재 조건으로 다시 받는다
+export function useRefreshItemLists() {
+  const queryClient = useQueryClient()
+  return () => void queryClient.invalidateQueries({ queryKey: itemKeys.lists() })
 }
