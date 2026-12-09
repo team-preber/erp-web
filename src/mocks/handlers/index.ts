@@ -1,5 +1,6 @@
 import type { AnyHandler } from 'msw'
 import { authHandlers } from '@/mocks/handlers/auth'
 import { itemHandlers } from '@/mocks/handlers/items'
+import { warehouseHandlers } from '@/mocks/handlers/warehouses'
 
-export const handlers: AnyHandler[] = [...authHandlers, ...itemHandlers]
+export const handlers: AnyHandler[] = [...authHandlers, ...itemHandlers, ...warehouseHandlers]
