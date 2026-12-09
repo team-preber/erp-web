@@ -1,0 +1,188 @@
+/* 트리거: 닫혀 있을 때는 Select와 같은 모양. 너비는 쓰는 쪽 className으로 정한다 */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* '전체'가 선택된 상태는 글자를 한 단계 흐리게 */
+.placeholder {
+  color: var(--color-text-secondary);
+}
+
+.trigger[data-popup-open] {
+  border-color: var(--color-primary);
+}
+
+.trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.trigger[data-disabled] {
+  background: var(--color-disabled-bg);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.invalid {
+  border-color: var(--color-danger);
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.icon svg {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+/* 팝업 */
+.positioner {
+  z-index: var(--z-popover);
+}
+
+.popup {
+  box-sizing: border-box;
+  width: max(var(--anchor-width), var(--search-select-popup-width));
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--search-select-item-height);
+  margin-bottom: var(--space-1);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--search-select-item-radius);
+}
+
+.searchBox:focus-within {
+  border-color: var(--color-primary);
+}
+
+.searchIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  color: var(--color-text-muted);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-muted);
+}
+
+.list {
+  max-height: min(var(--search-select-list-max-height), var(--available-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.groupLabel {
+  margin: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--search-select-item-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--search-select-item-radius);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  cursor: pointer;
+  outline: none;
+}
+
+.item[data-highlighted] {
+  background: var(--color-bg-subtle);
+}
+
+.item[data-selected] {
+  background: var(--color-primary-subtle);
+}
+
+.itemLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inactive {
+  color: var(--color-text-muted);
+}
+
+.inactiveTag {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.indicator {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.indicator svg {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+.empty:not(:empty),
+.message {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.footerNote {
+  margin: var(--space-1) var(--space-3) 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
