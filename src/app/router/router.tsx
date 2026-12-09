@@ -9,7 +9,7 @@ import { PlaceholderPage } from '@/app/pages/PlaceholderPage/PlaceholderPage'
 import type { RouteHandle } from '@/app/routeHandle'
 import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
-import { ChangePasswordPage, LoginPage } from '@/features/auth'
+import { ChangePasswordPage, LoginPage, MyPage } from '@/features/auth'
 import { ItemListPage } from '@/features/items'
 import { WarehouseListPage } from '@/features/warehouses'
 
@@ -51,7 +51,7 @@ export const router = createBrowserRouter(
                     {
                       path: ROUTES.myPage,
                       handle: { screenId: 'MY-01', title: '내 정보' } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <MyPage />,
                     },
 
                     // users
