@@ -8,6 +8,7 @@ export function useLogin() {
   const setSession = useAuthStore((state) => state.setSession)
   return useMutation({
     mutationFn: authRepository.login,
+    meta: { skipErrorToast: true },
     onSuccess: ({ accessToken, user }) => setSession(accessToken, user),
   })
 }
@@ -18,6 +19,7 @@ export function useLogout() {
   const clearSession = useAuthStore((state) => state.clearSession)
   return useMutation({
     mutationFn: authRepository.logout,
+    meta: { skipErrorToast: true },
     // 실패해도(네트워크 오류 등) 이 기기에서는 로그아웃 상태가 되어야한다
     onSettled: () => {
       clearSession()
@@ -31,6 +33,7 @@ export function useLogout() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: authRepository.changePassword,
+    meta: { skipErrorToast: true },
     // TODO(지석): A4 후 토큰 갱신 방식 백엔드 확인 (refresh 재호출 vs 재로그인)
     onSuccess: () => refreshSession(),
   })

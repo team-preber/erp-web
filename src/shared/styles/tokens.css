@@ -76,4 +76,14 @@
     --menu-width: 160px;
     --radius-sm: 4px;
 
+
+    /* Toast (UI 통일 규칙: 우측 상단 top 84 · right 32, 초록 테두리, 모서리 10) */
+    --color-success-border: #a7f3d0; /* green.200 */
+    --color-danger-border: #fecaca;  /* red.200 */
+    --radius-toast: 10px;
+    --z-toast: 300;
+    --duration-fast: 150ms;
+    --layout-toast-top: 84px;
+    --layout-toast-right: 32px;
+    --layout-toast-width: 360px;
 }

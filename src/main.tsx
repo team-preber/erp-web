@@ -7,6 +7,7 @@ import '@/shared/styles/global.css'
 import { AppProviders } from '@/app/providers/AppProviders'
 import { router } from '@/app/router/router'
 import { refreshSession } from '@/shared/auth/sessionApi'
+import { toast } from '@/shared/ui'
 
 async function enableMocking() {
   if (import.meta.env.VITE_USE_MOCK !== 'true') return
@@ -33,4 +34,5 @@ enableMocking().then(() => {
       </AppProviders>
     </StrictMode>,
   )
+  setTimeout(() => toast.success('토스트 테스트'), 1000) // TODO(지석): 확인 후 삭제
 })
