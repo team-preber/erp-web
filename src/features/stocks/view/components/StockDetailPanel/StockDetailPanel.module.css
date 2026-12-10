@@ -1,0 +1,359 @@
+.aside {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: var(--layout-detail-aside-width);
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.placeholder {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(var(--space-3) + var(--border-width) * 2);
+  min-height: 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+/* 부품 정보 */
+.itemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+}
+
+.caption {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.itemName {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+}
+
+.sku {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.category {
+  padding: calc(var(--border-width) * 2) calc(var(--space-1) + var(--border-width) * 2);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.inactiveTag {
+  padding: var(--border-width) calc(var(--space-1) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+}
+
+/* 합계 */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.totalBox {
+  padding: calc(var(--space-2) + var(--border-width) * 2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.totalValue {
+  font-size: calc(var(--font-size-lg) + var(--border-width) * 2);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+/* 섹션 제목 */
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: calc(var(--space-1) + var(--border-width) * 2);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.headToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: calc(var(--space-6));
+  padding: 0 var(--space-1) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.headToggle:hover,
+.footToggle:hover {
+  background: var(--color-bg-subtle);
+}
+
+.headToggle:focus-visible,
+.footToggle:focus-visible,
+.moreLink:focus-visible,
+.historyButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chevron {
+  width: var(--font-size-md);
+  height: var(--font-size-md);
+  transition: transform var(--duration-fast);
+}
+
+.chevronRight {
+  transform: rotate(90deg);
+}
+
+.chevronUp {
+  transform: rotate(180deg);
+}
+
+/* 창고별 재고 표 */
+.stockTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-size-xs);
+}
+
+.colQuantity {
+  width: calc(var(--space-8) * 2);
+}
+
+.colBar {
+  width: calc(var(--space-8) * 2.5);
+}
+
+.colSafety {
+  width: calc(var(--space-8) * 1.5);
+}
+
+.stockTh {
+  padding: var(--space-1) 0;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+.stockTd {
+  padding: calc(var(--space-1) + var(--border-width)) 0;
+  color: var(--color-text);
+}
+
+.right {
+  text-align: right;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stockQuantity {
+  font-weight: var(--font-weight-bold);
+}
+
+.short {
+  color: var(--color-danger);
+}
+
+.increase {
+  color: var(--color-success);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.barCell {
+  padding: 0 0 0 var(--space-2);
+}
+
+.barTrack {
+  display: block;
+  height: var(--bar-height-sm);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+}
+
+.barShort {
+  background: var(--color-danger);
+}
+
+.branchList {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: var(--border-width) dashed var(--color-border);
+}
+
+.branchHead {
+  padding: calc(var(--border-width) * 2) 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+}
+
+.footToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  height: calc(var(--space-8) - var(--border-width) * 2);
+  margin-top: var(--space-1);
+  border: 0;
+  border-top: var(--border-width) solid var(--color-bg);
+  background: transparent;
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.emptyText {
+  padding: var(--space-2) 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* 최근 이동 */
+.moreLink {
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+}
+
+.movements {
+  display: flex;
+  flex-direction: column;
+}
+
+.movement {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--space-8) - var(--border-width) * 2);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  font-size: var(--font-size-xs);
+}
+
+.movementAt {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.movementQuantity {
+  flex-shrink: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.movementWarehouse {
+  min-width: 0;
+  margin-left: auto;
+  color: var(--color-text-secondary);
+}
+
+/* 하단 버튼 */
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.historyButton {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-height-md);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.historyButton:hover {
+  background: var(--color-bg-subtle);
+}
+
+.srOnly {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skeleton {
+  display: block;
+  height: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.skeletonTitle {
+  width: 60%;
+  height: var(--space-6);
+}

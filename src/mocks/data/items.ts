@@ -13,7 +13,7 @@ export type MockItem = {
   barcode: string | null
   description: string | null
   unit: string
-  defaultSafetyQuantity: number
+  safetyQuantity: number
   unitPrice: number
   active: boolean
   createdAt: string
@@ -98,7 +98,7 @@ export const mockItems: MockItem[] = ITEM_SEEDS.map(
     barcode: null,
     description: null,
     unit,
-    defaultSafetyQuantity: safety,
+    safetyQuantity: safety,
     unitPrice: price,
     active,
     createdAt: CATEGORY_TIMESTAMP,

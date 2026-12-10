@@ -84,7 +84,8 @@ export const WAREHOUSE_ERROR_CODE = {
   NOT_FOUND: 'WAREHOUSE_NOT_FOUND',
   // 소속 권역 창고 누락 · 없음 · 유형 오류(400), 비활성(409)
   INVALID_SUPPLY: 'INVALID_SUPPLY_WAREHOUSE',
-  // 재고 · 진행 주문 · 참조 지점이 있어 유형 변경 · 비활성화 불가 (409)
+  // 진행 중인 주문 · 활성 지점이 있어 비활성화 불가 (409). 재고만 남아 있으면 비활성화할 수 있다
+  // TODO(윤서): 진행 주문으로 막힐 때의 오류 코드는 백엔드와 확정 전 (지금은 WAREHOUSE_IN_USE)
   IN_USE: 'WAREHOUSE_IN_USE',
   // 마지막 활성 권역 창고는 비활성화 불가 (409)
   LAST_ACTIVE_HQ: 'WAREHOUSE_LAST_ACTIVE_HQ',
@@ -95,3 +96,6 @@ export const WAREHOUSE_ADDRESS_MAX_LENGTH = 200
 
 // 소속 권역 선택지는 활성 권역만, 10건씩 끝까지 받는다
 export const WAREHOUSE_HQ_OPTION_PAGE_SIZE = 10
+
+// 재고 화면 창고 필터 선택지는 활성 창고 전체를 50건씩 끝까지 받는다
+export const WAREHOUSE_FILTER_OPTION_PAGE_SIZE = 50

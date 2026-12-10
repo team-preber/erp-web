@@ -1,4 +1,6 @@
 import type { WarehouseType } from '@/features/warehouses/model/warehouse.constants'
+import type { MockUser } from '@/mocks/data/users'
+import { isBranchRole } from '@/shared/auth/permissions'
 
 export type MockWarehouse = {
   id: number
@@ -136,6 +138,14 @@ export function findMockWarehouse(id: number): MockWarehouse | undefined {
   return mockWarehouses.find((warehouse) => warehouse.id === id)
 }
 
+// 지점 역할 사용자의 소속 창고 (사용자 소속명과 같은 이름의 지점). 본사 역할이면 undefined
+export function findMockMyWarehouse(user: MockUser): MockWarehouse | undefined {
+  if (!isBranchRole(user.role)) return undefined
+  return mockWarehouses.find(
+    (warehouse) => warehouse.type === 'BRANCH' && warehouse.name === user.tenancyName,
+  )
+}
+
 // WarehouseSummaryResponse 모양으로 바꾼다 (소속 권역명은 현재 권역 이름으로 채움)
 export function toWarehouseSummaryDto(warehouse: MockWarehouse) {
   const supply =
@@ -170,9 +180,9 @@ export function toWarehouseDetailDto(warehouse: MockWarehouse) {
   }
 }
 
-// 재고(또는 진행 중인 주문)가 남아 있다고 보는 창고: 서울 창고 · 부산 창고 · 서울 강남지점
-// → 유형 변경,비활성화가 409 WAREHOUSE_IN_USE
-export const MOCK_WAREHOUSE_IDS_IN_USE = new Set([1, 2, 102])
+// 진행 중인 주문이 있다고 보는 창고: 부산 창고 · 서울 강남지점 → 비활성화가 409 WAREHOUSE_IN_USE
+// 재고만 남은 창고(나머지)는 비활성화할 수 있다
+export const MOCK_WAREHOUSE_IDS_WITH_OPEN_ORDERS = new Set([2, 102])
 
 // 서버가 유형에 맞게 붙이는 다음 창고코드. 규칙은 서버쪽에서
 export function nextMockWarehouseCode(type: 'HQ' | 'BRANCH'): string {

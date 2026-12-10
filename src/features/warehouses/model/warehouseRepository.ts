@@ -1,6 +1,7 @@
 import type { AxiosResponse } from 'axios'
 import {
   WAREHOUSE_DEFAULT_SORT,
+  WAREHOUSE_FILTER_OPTION_PAGE_SIZE,
   WAREHOUSE_HQ_OPTION_PAGE_SIZE,
   WAREHOUSE_TYPE,
 } from '@/features/warehouses/model/warehouse.constants'
@@ -93,6 +94,36 @@ async function getAllActiveHqs(signal?: AbortSignal): Promise<Warehouse[]> {
   return hqs
 }
 
+// 재고 화면 창고 필터 선택지: 유형 구분 없이 활성 창고 전체
+async function getAllActive(signal?: AbortSignal): Promise<Warehouse[]> {
+  const warehouses: Warehouse[] = []
+  let page = 0
+  let hasNext = true
+  while (hasNext) {
+    const result = await getList(
+      {
+        active: true,
+        sort: WAREHOUSE_DEFAULT_SORT,
+        page,
+        size: WAREHOUSE_FILTER_OPTION_PAGE_SIZE,
+      },
+      signal,
+    )
+    warehouses.push(...result.warehouses)
+    hasNext = result.hasNext
+    page += 1
+  }
+  return warehouses
+}
+
+// WH-06 내 소속 창고 (지점 역할). 응답은 목록과 같은 요약 DTO
+async function getMine(signal?: AbortSignal): Promise<Warehouse> {
+  const response = await client.get<ApiResponse<WarehouseSummaryDto>>('/warehouses/me', {
+    signal,
+  })
+  return toWarehouse(unwrap(response))
+}
+
 // 창고 등록. 응답은 요약 DTO, 창고코드는 서버가 만든다
 async function create(request: WarehouseWriteRequest): Promise<Warehouse> {
   const response = await client.post<ApiResponse<WarehouseSummaryDto>>('/warehouses', request)
@@ -124,6 +155,8 @@ export const warehouseRepository = {
   getList,
   getOne,
   getAllActiveHqs,
+  getAllActive,
+  getMine,
   create,
   update,
   changeStatus,

@@ -101,4 +101,12 @@
     --layout-profile-width: 320px;
     --layout-info-label-width: 96px;
     --avatar-size-xl: 120px;
+
+    /* IV-01 재고 조회 */
+    --color-warning-subtle: #fff7ed; /* orange.50 부족 · 조정 배지 */
+    --color-row-selected: #f1f5fa; /* 선택된 표 행 */
+    --table-row-height-sm: 44px; /* 행이 많은 목록 + 오른쪽 패널 */
+    --layout-detail-aside-width: 330px; /* 목록 오른쪽 상세 패널 */
+    --kpi-card-height: 84px;
+    --bar-height-sm: 4px; /* 창고별 재고 비율 막대 */
 }
