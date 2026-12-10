@@ -91,7 +91,11 @@ export function WarehouseFormModal({ target, onClose }: WarehouseFormModalProps)
               </FormField>
             </div>
 
-            <fieldset className={styles.typeField} aria-describedby="wh-type-message">
+            <fieldset
+              className={styles.typeField}
+              aria-describedby="wh-type-message"
+              disabled={vm.isTypeLocked}
+            >
               <legend className={styles.legend}>
                 유형 <span className={styles.required}>*</span>
               </legend>
@@ -102,6 +106,7 @@ export function WarehouseFormModal({ target, onClose }: WarehouseFormModalProps)
                     className={clsx(
                       styles.typeChoice,
                       vm.type === choice.value && styles.typeChoiceSelected,
+                      vm.isTypeLocked && styles.typeChoiceLocked,
                     )}
                   >
                     <input

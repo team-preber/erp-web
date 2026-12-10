@@ -233,9 +233,9 @@ export function ItemFormModal({ target, onClose, onCreated }: ItemFormModalProps
               label="안전재고 기본"
               htmlFor="im02-safety"
               isRequired
-              error={vm.errors.defaultSafetyQuantity}
-              hint={vm.warnings.defaultSafetyQuantity || '0 이상 정수 · 부품 단위 기준'}
-              hintTone={vm.warnings.defaultSafetyQuantity ? 'warning' : 'muted'}
+              error={vm.errors.safetyQuantity}
+              hint={vm.warnings.safetyQuantity || '0 이상 정수 · 부품 단위 기준'}
+              hintTone={vm.warnings.safetyQuantity ? 'warning' : 'muted'}
             >
               <InputBox
                 id="im02-safety"
@@ -243,13 +243,11 @@ export function ItemFormModal({ target, onClose, onCreated }: ItemFormModalProps
                 align="right"
                 placeholder="0"
                 suffix={vm.unitLabel}
-                value={vm.values.defaultSafetyQuantity}
+                value={vm.values.safetyQuantity}
                 disabled={vm.isBusy}
-                isInvalid={Boolean(
-                  vm.errors.defaultSafetyQuantity || vm.warnings.defaultSafetyQuantity,
-                )}
+                isInvalid={Boolean(vm.errors.safetyQuantity || vm.warnings.safetyQuantity)}
                 aria-describedby="im02-safety-message"
-                onChange={(event) => vm.changeNumber('defaultSafetyQuantity', event.target.value)}
+                onChange={(event) => vm.changeNumber('safetyQuantity', event.target.value)}
               />
             </FormField>
 

@@ -7,6 +7,7 @@ import type {
   WarehouseListRequest,
   WarehouseWriteRequest,
 } from '@/features/warehouses/model/warehouse.types'
+import { stockKeys } from '@/features/stocks/model/stockKeys'
 import { warehouseKeys } from '@/features/warehouses/model/warehouseKeys'
 import { warehouseRepository } from '@/features/warehouses/model/warehouseRepository'
 
@@ -61,6 +62,24 @@ export function useActiveHqs(isEnabled: boolean) {
   })
 }
 
+// 재고 화면 창고 필터 선택지 (본사 역할: 활성 창고 전체)
+export function useActiveWarehouses(isEnabled: boolean) {
+  return useQuery({
+    queryKey: warehouseKeys.activeAll(),
+    queryFn: ({ signal }) => warehouseRepository.getAllActive(signal),
+    enabled: isEnabled,
+  })
+}
+
+// 내 소속 창고 (지점 역할)
+export function useMyWarehouse(isEnabled: boolean) {
+  return useQuery({
+    queryKey: warehouseKeys.mine(),
+    queryFn: ({ signal }) => warehouseRepository.getMine(signal),
+    enabled: isEnabled,
+  })
+}
+
 // 등록,수정,상태 변경 뒤: 목록,상세,권역 선택지를 모두 다시 받는다
 // 상세 DTO에는 소속 권역 코드,지점 수가 있어 요약 응답으로 덮어쓸 수 없다
 function useInvalidateWarehouses() {
@@ -93,12 +112,17 @@ export function useUpdateWarehouse() {
   })
 }
 
+// 재고가 남은 창고도 비활성화할 수 있어, 재고 조회(활성 창고만 보여 줌)도 다시 받게 한다
 export function useChangeWarehouseStatus() {
+  const queryClient = useQueryClient()
   const invalidate = useInvalidateWarehouses()
   return useMutation({
     mutationFn: ({ warehouseId, isActive }: { warehouseId: number; isActive: boolean }) =>
       warehouseRepository.changeStatus(warehouseId, { active: isActive }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate()
+      void queryClient.invalidateQueries({ queryKey: stockKeys.all })
+    },
     meta: { skipErrorToast: true },
   })
 }

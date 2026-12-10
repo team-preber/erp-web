@@ -29,7 +29,7 @@ function toItem(dto: ItemDto): Item {
     barcode: dto.barcode ?? '',
     description: dto.description ?? '',
     unit: dto.unit,
-    defaultSafetyQuantity: dto.defaultSafetyQuantity,
+    safetyQuantity: dto.safetyQuantity,
     unitPrice: dto.unitPrice,
     isActive: dto.active,
     createdAt: dto.createdAt,

@@ -55,6 +55,8 @@ function toFormValues(warehouse: WarehouseDetail): WarehouseFormValues {
 }
 
 // 권역은 소속 권역을 null로 보낸다. 주소는 비우면 null (PUT 전체 교체라 항상 보냄)
+// 유형은 수정 때 바꿀 수 없어 저장된 값이 그대로 간다
+// TODO(윤서): 백엔드가 수정 요청에서 type을 빼면 여기서도 뺀다
 function toWriteRequest(values: WarehouseFormValues): WarehouseWriteRequest {
   const isHq = values.type === WAREHOUSE_TYPE.HQ
   return {
@@ -141,11 +143,6 @@ export function useWarehouseFormViewModel({ target, onClose }: UseWarehouseFormV
       toast.error(WRITE_ERROR_FALLBACK)
       return
     }
-    // 유형 변경 불가 (재고,진행 주문,참조 지점 등)
-    if (error.code === WAREHOUSE_ERROR_CODE.IN_USE) {
-      setError('type', { message: error.message })
-      return
-    }
     // 소속 권역이 없거나 비활성이 됨 → 선택지를 새로 받는다
     if (error.code === WAREHOUSE_ERROR_CODE.INVALID_SUPPLY) {
       setError('supplyWarehouseId', { message: error.message }, { shouldFocus: true })
@@ -230,9 +227,12 @@ export function useWarehouseFormViewModel({ target, onClose }: UseWarehouseFormV
     type: values.type,
     typeChoices: WAREHOUSE_TYPE_CHOICES,
     typeError: errors.type?.message ?? '',
-    typeHint: isEdit ? '재고 · 진행 중인 주문 · 연결된 지점이 있으면 유형을 바꿀 수 없습니다' : '',
+    // 권역 ↔ 지점 승격 · 강등은 없다. 수정 때는 유형을 잠근다
+    isTypeLocked: isEdit,
+    typeHint: isEdit ? '창고 유형은 등록 후 바꿀 수 없습니다' : '',
     // 권역으로 바꾸면 소속 권역은 비운다
     changeType: (type: WarehouseType) => {
+      if (isEdit) return
       setValue('type', type, { shouldDirty: true })
       clearErrors('type')
       if (type === WAREHOUSE_TYPE.HQ) {
