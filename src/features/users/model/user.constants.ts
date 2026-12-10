@@ -42,7 +42,11 @@ export const USER_POSITION_OPTIONS = USER_POSITIONS.map((position) => ({
 // TODO(지석): 백엔드 확인 (본사 · ADMIN의 tenancyId 값)
 export const HQ_TENANCY = { id: 'HQ', name: '본사' } as const
 
-export const USER_PAGE_SIZE_OPTIONS = [10, 20, 50] as const
+export const USER_PAGE_SIZE_OPTIONS = [
+  { value: '10', label: '10' },
+  { value: '20', label: '20' },
+  { value: '50', label: '50' },
+] as const
 export const USER_DEFAULT_PAGE_SIZE = 20
 
 // 서버 sort 필드명을 그대로 URL에 쓴다 (sort=createdAt,desc)

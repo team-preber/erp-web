@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import styles from './Badge.module.css'
 
 type BadgeProps = {
-  tone?: 'neutral' | 'success' | 'primary' | 'outline'
+  tone?: 'neutral' | 'success' | 'primary' | 'outline' | 'warning'
   children: ReactNode
 }
 

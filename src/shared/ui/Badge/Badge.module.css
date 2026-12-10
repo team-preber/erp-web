@@ -30,3 +30,8 @@
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-medium);
 }
+
+.warning {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}

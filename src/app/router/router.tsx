@@ -13,6 +13,7 @@ import { ChangePasswordPage, LoginPage, MyPage } from '@/features/auth'
 import { ItemListPage } from '@/features/items'
 import { StockListPage } from '@/features/stocks'
 import { WarehouseListPage } from '@/features/warehouses'
+import { UserListPage } from '@/features/users'
 
 // handle.roles를 생략한 화면은 로그인한 모든 역할이 볼 수 있다 (부품 · 창고 · 재고 조회 등)
 // 화면을 구현하면 element의 PlaceholderPage를 해당 도메인의 Page로 바꾼다
@@ -63,7 +64,7 @@ export const router = createBrowserRouter(
                         title: '사용자 관리',
                         roles: PERMISSIONS['user.manage'],
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <UserListPage />,
                     },
                     {
                       path: ROUTES.userDetail(':userId'),

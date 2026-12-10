@@ -65,6 +65,11 @@
   font-weight: var(--font-weight-medium);
 }
 
+.item[data-disabled] {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
 .icon {
   width: var(--icon-size-md);
   height: var(--icon-size-md);
