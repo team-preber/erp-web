@@ -33,7 +33,7 @@ import { formatNumber, formatWon } from '@/shared/lib/format/number'
 export type ItemFormTarget = { mode: 'create' } | { mode: 'view'; itemId: number }
 type ItemFormMode = 'create' | 'view' | 'edit'
 type ItemFormDialog = 'discardClose' | 'discardEdit' | 'save' | 'status' | null
-type NumberField = 'defaultSafetyQuantity' | 'unitPrice'
+type NumberField = 'safetyQuantity' | 'unitPrice'
 // 편집 화면에서 바꿀 수 있는 칸 (부품코드 제외)
 type FormField = keyof typeof ITEM_FORM_FIELD_LABEL
 
@@ -47,17 +47,17 @@ const SERVER_FIELD_MAP: Partial<Record<string, Path<ItemFormValues>>> = {
   name: 'name',
   categoryId: 'rootCategoryId',
   unit: 'unit',
-  defaultSafetyQuantity: 'defaultSafetyQuantity',
+  safetyQuantity: 'safetyQuantity',
   unitPrice: 'unitPrice',
   description: 'description',
 }
 
 const NEGATIVE_WARNING: Record<NumberField, string> = {
-  defaultSafetyQuantity: '음수는 입력할 수 없습니다. 0 이상의 정수를 입력하세요.',
+  safetyQuantity: '음수는 입력할 수 없습니다. 0 이상의 정수를 입력하세요.',
   unitPrice: '음수는 입력할 수 없습니다.',
 }
 
-const EMPTY_WARNINGS: Record<NumberField, string> = { defaultSafetyQuantity: '', unitPrice: '' }
+const EMPTY_WARNINGS: Record<NumberField, string> = { safetyQuantity: '', unitPrice: '' }
 
 function toFormValues(item: Item): ItemFormValues {
   // 중분류 없이 등록한 부품은 categoryId가 대분류 ID와 같다
@@ -68,7 +68,7 @@ function toFormValues(item: Item): ItemFormValues {
     rootCategoryId: String(item.rootCategoryId),
     subCategoryId: hasSubCategory ? String(item.categoryId) : '',
     unit: item.unit,
-    defaultSafetyQuantity: String(item.defaultSafetyQuantity),
+    safetyQuantity: String(item.safetyQuantity),
     unitPrice: String(item.unitPrice),
     description: item.description,
   }
@@ -84,7 +84,7 @@ function toUpdateRequest(values: ItemFormValues, barcode: string): UpdateItemReq
     description: values.description.trim() || null,
     // 스키마 검증을 통과한 뒤라 단위는 빈 문자열이 아니다
     unit: values.unit as ItemUnit,
-    defaultSafetyQuantity: Number(values.defaultSafetyQuantity),
+    safetyQuantity: Number(values.safetyQuantity),
     unitPrice: Number(values.unitPrice),
   }
 }
@@ -254,7 +254,7 @@ export function useItemFormViewModel({ target, onClose, onCreated }: UseItemForm
           unit: item.unit,
           rootCategoryName: item.categoryPath[0] ?? '',
           subCategoryName: item.categoryPath[1] ?? '—',
-          safetyQuantityText: `${formatNumber(item.defaultSafetyQuantity)} ${item.unit}`,
+          safetyQuantityText: `${formatNumber(item.safetyQuantity)} ${item.unit}`,
           unitPriceText: `${formatWon(item.unitPrice)} / ${item.unit}`,
           description: item.description || '—',
           createdText: formatDateTime(item.createdAt),
@@ -270,9 +270,9 @@ export function useItemFormViewModel({ target, onClose, onCreated }: UseItemForm
       rootCategoryId: formState.errors.rootCategoryId?.message ?? '',
       unit: formState.errors.unit?.message ?? '',
       // 방금 입력을 막은 경고(음수 · 소수점)가 있으면 그쪽을 먼저 보여준다
-      defaultSafetyQuantity: warnings.defaultSafetyQuantity
+      safetyQuantity: warnings.safetyQuantity
         ? ''
-        : (formState.errors.defaultSafetyQuantity?.message ?? ''),
+        : (formState.errors.safetyQuantity?.message ?? ''),
       unitPrice: warnings.unitPrice ? '' : (formState.errors.unitPrice?.message ?? ''),
       description: formState.errors.description?.message ?? '',
     },

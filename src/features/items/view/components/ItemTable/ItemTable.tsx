@@ -21,7 +21,7 @@ type Column = {
   className?: string
 }
 
-// 헤더 정렬은 안내북 정의 컬럼만 (단가 · 수정일 제외, 화면 명세 IM-01 결정)
+// 헤더 정렬은 안내북 정의 컬럼만 (단가 · 수정일 제외)
 const COLUMNS: readonly Column[] = [
   { key: 'sku', label: '부품코드', sortField: ITEM_SORT_FIELD.SKU, className: styles.colSku },
   { key: 'name', label: '부품명', sortField: ITEM_SORT_FIELD.NAME },

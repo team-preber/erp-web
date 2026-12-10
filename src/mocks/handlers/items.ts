@@ -21,7 +21,7 @@ type ItemBody = {
   barcode: string | null
   description: string | null
   unit: string
-  defaultSafetyQuantity: number
+  safetyQuantity: number
   unitPrice: number
 }
 
@@ -36,7 +36,7 @@ function canWriteItem(role: Role): boolean {
 function validateItemBody(body: ItemBody) {
   if (!body.name?.trim() || body.name.trim().length > 100) return '부품명을 확인해 주세요'
   if (!UNITS.includes(body.unit)) return '단위를 확인해 주세요'
-  if (!Number.isInteger(body.defaultSafetyQuantity) || body.defaultSafetyQuantity < 0) {
+  if (!Number.isInteger(body.safetyQuantity) || body.safetyQuantity < 0) {
     return '안전재고는 0 이상이어야 합니다'
   }
   if (!Number.isInteger(body.unitPrice) || body.unitPrice < 0) return '단가는 0 이상이어야 합니다'
@@ -48,7 +48,7 @@ const SORTABLE_FIELDS = [
   'sku',
   'categoryName',
   'unit',
-  'defaultSafetyQuantity',
+  'safetyQuantity',
   'active',
   'createdAt',
   'updatedAt',
@@ -206,7 +206,7 @@ export const itemHandlers: AnyHandler[] = [
       barcode: body.barcode,
       description: body.description,
       unit: body.unit,
-      defaultSafetyQuantity: body.defaultSafetyQuantity,
+      safetyQuantity: body.safetyQuantity,
       unitPrice: body.unitPrice,
       active: true,
       createdAt: now,
@@ -243,7 +243,7 @@ export const itemHandlers: AnyHandler[] = [
       barcode: body.barcode,
       description: body.description,
       unit: body.unit,
-      defaultSafetyQuantity: body.defaultSafetyQuantity,
+      safetyQuantity: body.safetyQuantity,
       unitPrice: body.unitPrice,
       updatedAt: new Date().toISOString(),
     })

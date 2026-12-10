@@ -110,7 +110,8 @@ export function WarehouseListPage() {
             </p>
             {vm.statusTarget?.isActive ? (
               <ul className={styles.dialogNotes}>
-                <li>재고나 진행 중인 주문이 남아 있으면 비활성화할 수 없습니다</li>
+                <li>진행 중인 주문이 남아 있으면 비활성화할 수 없습니다</li>
+                <li>재고가 남아 있어도 비활성화할 수 있으며, 남은 재고는 재고 조회에서 빠집니다</li>
                 {vm.isStatusTargetHq && (
                   <li>활성 지점이 소속된 권역 창고는 비활성화할 수 없습니다</li>
                 )}

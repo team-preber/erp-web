@@ -2,8 +2,9 @@ import { delay, type AnyHandler } from 'msw'
 import { http, HttpResponse } from 'msw/http'
 import { ROLE, type Role } from '@/shared/auth/permissions'
 import {
+  findMockMyWarehouse,
   findMockWarehouse,
-  MOCK_WAREHOUSE_IDS_IN_USE,
+  MOCK_WAREHOUSE_IDS_WITH_OPEN_ORDERS,
   mockWarehouses,
   nextMockWarehouseCode,
   nextMockWarehouseId,
@@ -64,10 +65,8 @@ function checkSupplyWarehouse(body: WarehouseBody, selfId: number | null) {
   return null
 }
 
-function hasBranches(warehouse: MockWarehouse, onlyActive: boolean) {
-  return mockWarehouses.some(
-    (branch) => branch.supplyWarehouseId === warehouse.id && (!onlyActive || branch.active),
-  )
+function hasActiveBranches(warehouse: MockWarehouse) {
+  return mockWarehouses.some((branch) => branch.supplyWarehouseId === warehouse.id && branch.active)
 }
 
 type SummaryDto = ReturnType<typeof toWarehouseSummaryDto>
@@ -143,6 +142,16 @@ export const warehouseHandlers: AnyHandler[] = [
     })
   }),
 
+  // WH-06 내 소속 창고 (지점 역할). /warehouses/:warehouseId보다 먼저 둔다
+  http.get(`${API_URL}/warehouses/me`, async ({ request }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    const mine = findMockMyWarehouse(user)
+    if (!mine) return errorResponse(404, 'WAREHOUSE_NOT_FOUND', '소속 창고를 찾을 수 없습니다')
+    return ok(toWarehouseSummaryDto(mine))
+  }),
+
   // WH-02 창고 상세 (비활성도 조회 가능)
   http.get(`${API_URL}/warehouses/:warehouseId`, async ({ request, params }) => {
     await delay()
@@ -189,24 +198,11 @@ export const warehouseHandlers: AnyHandler[] = [
     const body = (await request.json()) as WarehouseBody
     const invalid = validateBody(body)
     if (invalid) return errorResponse(400, 'INVALID_INPUT_VALUE', invalid)
-    const type = body.type === 'HQ' ? 'HQ' : 'BRANCH'
-    // 유형 변경: 재고 · 진행 주문이 없고, 권역 → 지점은 담당 지점이 없어야 한다
-    if (type !== warehouse.type) {
-      if (MOCK_WAREHOUSE_IDS_IN_USE.has(warehouse.id)) {
-        return errorResponse(
-          409,
-          'WAREHOUSE_IN_USE',
-          '재고 또는 진행 중인 주문이 있어 유형을 바꿀 수 없습니다',
-        )
-      }
-      if (warehouse.type === 'HQ' && hasBranches(warehouse, false)) {
-        return errorResponse(
-          409,
-          'WAREHOUSE_IN_USE',
-          '담당 지점이 있는 권역 창고는 지점으로 바꿀 수 없습니다',
-        )
-      }
+    // 유형(권역 ↔ 지점)은 등록 후 바꿀 수 없다
+    if (body.type !== warehouse.type) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '창고 유형은 바꿀 수 없습니다')
     }
+    const type = warehouse.type
     const supplyError = checkSupplyWarehouse(body, warehouse.id)
     if (supplyError) return supplyError
     warehouse.name = body.name?.trim() ?? warehouse.name
@@ -228,14 +224,16 @@ export const warehouseHandlers: AnyHandler[] = [
     if (active === warehouse.active) return ok(toWarehouseSummaryDto(warehouse))
 
     if (!active) {
-      if (MOCK_WAREHOUSE_IDS_IN_USE.has(warehouse.id)) {
+      // 재고가 남아 있어도 비활성화할 수 있다. 진행 중인 주문이 있으면 막는다
+      // TODO(윤서): 오류 코드는 백엔드와 확정 전
+      if (MOCK_WAREHOUSE_IDS_WITH_OPEN_ORDERS.has(warehouse.id)) {
         return errorResponse(
           409,
           'WAREHOUSE_IN_USE',
-          '재고 또는 진행 중인 주문이 존재하는 창고는 비활성화할 수 없습니다.',
+          '진행 중인 주문이 존재하는 창고는 비활성화할 수 없습니다.',
         )
       }
-      if (warehouse.type === 'HQ' && hasBranches(warehouse, true)) {
+      if (warehouse.type === 'HQ' && hasActiveBranches(warehouse)) {
         return errorResponse(
           409,
           'WAREHOUSE_IN_USE',

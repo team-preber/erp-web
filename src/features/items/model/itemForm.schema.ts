@@ -31,7 +31,7 @@ export const itemFormSchema = z.object({
   unit: z.union([z.enum(ITEM_UNIT), z.literal('')]).refine((unit) => unit !== '', {
     error: '단위를 선택하세요.',
   }),
-  defaultSafetyQuantity: z
+  safetyQuantity: z
     .string()
     .min(1, '안전재고를 입력하세요.')
     .regex(digitsOnly, '0 이상의 정수를 입력하세요.'),
@@ -53,7 +53,7 @@ export const ITEM_FORM_DEFAULT_VALUES: ItemFormValues = {
   rootCategoryId: '',
   subCategoryId: '',
   unit: '',
-  defaultSafetyQuantity: '',
+  safetyQuantity: '',
   unitPrice: '',
   description: '',
 }
@@ -64,7 +64,7 @@ export const ITEM_FORM_FIELD_LABEL: Record<Exclude<keyof ItemFormValues, 'code'>
   rootCategoryId: '대분류',
   subCategoryId: '중분류',
   unit: '단위',
-  defaultSafetyQuantity: '안전재고',
+  safetyQuantity: '안전재고',
   unitPrice: '단가',
   description: '설명/메모',
 }

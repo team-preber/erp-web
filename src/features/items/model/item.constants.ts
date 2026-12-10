@@ -1,4 +1,4 @@
-// 부품 단위: EA · BOX · SET · KG · M · L
+// 부품 단위 총 6개
 export const ITEM_UNIT = {
   EA: 'EA',
   BOX: 'BOX',
@@ -50,7 +50,7 @@ export const ITEM_SORT_FIELD = {
   SKU: 'sku',
   CATEGORY: 'categoryName',
   UNIT: 'unit',
-  SAFETY_QUANTITY: 'defaultSafetyQuantity',
+  SAFETY_QUANTITY: 'safetyQuantity',
   ACTIVE: 'active',
   UPDATED_AT: 'updatedAt',
 } as const
@@ -63,7 +63,7 @@ export const ITEM_SORT_FIELD_LABEL: Record<ItemSortField, string> = {
   sku: '부품코드',
   categoryName: '분류',
   unit: '단위',
-  defaultSafetyQuantity: '안전재고',
+  safetyQuantity: '안전재고',
   active: '상태',
   updatedAt: '최근 수정일',
 }

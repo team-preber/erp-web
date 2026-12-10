@@ -78,7 +78,7 @@ function toRow(item: Item, pageNumber: number): ItemListRow {
     name: item.name,
     categoryText: item.categoryPath.join(' › '),
     unit: item.unit,
-    safetyQuantityText: formatNumber(item.defaultSafetyQuantity),
+    safetyQuantityText: formatNumber(item.safetyQuantity),
     unitPriceText: formatNumber(item.unitPrice),
     isActive: item.isActive,
     statusLabel: item.isActive ? '활성' : '비활성',

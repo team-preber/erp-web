@@ -16,7 +16,7 @@ export type ItemDto = {
   barcode: string | null
   description: string | null
   unit: ItemUnit
-  defaultSafetyQuantity: number
+  safetyQuantity: number
   unitPrice: number
   active: boolean
   createdAt: string
@@ -54,7 +54,7 @@ export type UpdateItemRequest = {
   barcode: string | null
   description: string | null
   unit: ItemUnit
-  defaultSafetyQuantity: number
+  safetyQuantity: number
   unitPrice: number
 }
 
@@ -75,7 +75,7 @@ export type Item = {
   barcode: string
   description: string
   unit: ItemUnit
-  defaultSafetyQuantity: number
+  safetyQuantity: number
   unitPrice: number
   isActive: boolean
   createdAt: string
