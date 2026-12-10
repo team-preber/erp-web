@@ -1,0 +1,141 @@
+.scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: var(--font-size-md);
+}
+
+.th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-border);
+    background: var(--color-bg-subtle);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.th:first-child,
+.td:first-child {
+    padding-left: var(--space-4);
+}
+
+.row {
+    height: var(--table-row-height);
+}
+
+.td {
+    padding: 0 var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-bg);
+    vertical-align: middle;
+}
+
+.clickable {
+    cursor: pointer;
+}
+
+.clickable:hover {
+    background: var(--color-bg-subtle);
+}
+
+/* 비활성 사용자는 행 전체를 흐리게 */
+.inactive {
+    color: var(--color-text-muted);
+}
+
+.employeeNoButton {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.employeeNoButton:hover {
+    text-decoration: underline;
+}
+
+.employeeNoButton:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.name {
+    overflow: hidden;
+    font-weight: var(--font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ellipsis {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.secondary {
+    color: var(--color-text-secondary);
+}
+
+.inactive .secondary,
+.inactive .employeeNoButton {
+    color: var(--color-text-muted);
+}
+
+/* 디자인 폭: 사번 110 · 소속 140 · 권한 150 · 직급 90 · 상태 80 · 가입일 110 */
+.colEmployeeNo {
+    width: calc(var(--space-8) * 3.5);
+}
+
+.colTenancy {
+    width: calc(var(--space-8) * 4.5);
+}
+
+.colRole {
+    width: calc(var(--space-8) * 4.75);
+}
+
+.colPosition {
+    width: calc(var(--space-8) * 3);
+}
+
+.colStatus {
+    width: calc(var(--space-8) * 2.5);
+}
+
+.colDate {
+    width: calc(var(--space-8) * 3.5);
+}
+
+.colAction {
+    width: calc(var(--space-8) * 2);
+    text-align: center;
+}
+
+.skeleton {
+    display: block;
+    height: var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

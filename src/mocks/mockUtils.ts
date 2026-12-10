@@ -43,3 +43,8 @@ export function getRequestUser(request: Request): MockUser | undefined {
   if (!token?.startsWith('mock.')) return undefined
   return findMockUser(token.slice('mock.'.length))
 }
+
+/** 공통 성공 응답 래퍼 { status, data } */
+export function ok(data: unknown, status = 200) {
+  return HttpResponse.json({ status, data }, { status })
+}

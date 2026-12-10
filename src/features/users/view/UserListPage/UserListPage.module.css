@@ -1,0 +1,125 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    height: 100%;
+    min-height: 0;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--control-height-md);
+}
+
+.titleGroup {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.screenId {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.buttonIcon {
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+}
+
+.listCard {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+/* "검색 결과 N명" */
+.listHeader {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-1);
+    height: calc(var(--control-height-lg) + var(--space-1));
+    padding: 0 var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-border);
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+}
+
+.count {
+    color: var(--color-primary);
+}
+
+.empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-8) 0;
+    font-size: var(--font-size-base);
+    color: var(--color-text-muted);
+}
+
+/* 총 인원 · 페이지당 · 페이지 번호 */
+.listFooter {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
+    height: calc(var(--control-height-lg) + var(--space-2));
+    padding: 0 var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.pageSizeLabel {
+    margin-left: auto;
+}
+
+.pageSize {
+    width: calc(var(--space-8) * 2.5);
+}
+
+/* 확인창 */
+.dialogTarget {
+    color: var(--color-text);
+}
+
+.dialogCode {
+    font-family: ui-monospace, Menlo, monospace;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+}
+
+.dialogHint {
+    margin-top: var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+/* 서버가 막은 사유 (본인 계정 등) */
+.dialogError {
+    margin-top: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-danger-subtle);
+    font-size: var(--font-size-sm);
+    color: var(--color-danger);
+}

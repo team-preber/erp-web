@@ -39,7 +39,7 @@ export const authHandlers: AnyHandler[] = [
     if (user.status === USER_STATUS.SUSPENDED) {
       return errorResponse(403, 'ACCOUNT_SUSPENDED', '비활성화된 계정입니다. 관리자에게 문의하세요')
     }
-
+    user.lastLoginAt = new Date().toISOString()
     saveMockSession(user.employeeNo)
     return sessionResponse(user)
   }),
