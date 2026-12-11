@@ -4,7 +4,7 @@ import { findMockCategory, mockItems, type MockItem } from '@/mocks/data/items'
 import { mockMovements, mockStocks, type MockStock } from '@/mocks/data/stocks'
 import { findMockMyWarehouse, findMockWarehouse, type MockWarehouse } from '@/mocks/data/warehouses'
 import { API_URL, errorResponse, getRequestUser } from '@/mocks/mockUtils'
-import { isBranchRole } from '@/shared/auth/permissions'
+import { isBranchRole, ROLE } from '@/shared/auth/permissions'
 import type { MockUser } from '@/mocks/data/users'
 
 type StockStatus = 'OUT_OF_STOCK' | 'LOW' | 'NORMAL' | 'OVERSTOCK'
@@ -161,6 +161,42 @@ function categoryPath(item: MockItem): string[] {
   return [parent?.name, category?.name].filter((name): name is string => Boolean(name))
 }
 
+const ADJUSTMENT_TYPES = ['INCREASE', 'DECREASE', 'SET'] as const
+const ADJUSTMENT_REASONS = ['MISSING_RECEIPT', 'DAMAGE', 'STOCKTAKE', 'RETURN', 'OTHER'] as const
+const ADJUSTMENT_QUANTITY_MAX = 1_000_000
+
+type AdjustmentBody = {
+  itemId?: unknown
+  warehouseId?: unknown
+  adjustmentType?: unknown
+  quantity?: unknown
+  reason?: unknown
+  memo?: unknown
+  version?: unknown
+}
+
+// 멱등 키 -> 처음 처리한 조정 (같은 키로 다시 오면 다시 조정하지 않는다)
+const processedAdjustments = new Map<string, { signature: string; stockId: number }>()
+
+function isPositiveInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0
+}
+
+// 지금 시각 (KST) → "2026-12-11T10:42:00+09:00"
+function nowKst(): string {
+  return `${new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 19)}+09:00`
+}
+
+function toSummaryDtoByStock(stock: MockStock, item: MockItem, warehouse: MockWarehouse) {
+  return toSummaryDto({
+    stock,
+    item,
+    warehouse,
+    status: toStatus(stock.quantity, item.safetyQuantity),
+    lastAdjustedAt: lastAdjustedAt(stock.id),
+  })
+}
+
 export const stockHandlers: AnyHandler[] = [
   // API IV-01 재고 목록
   http.get(`${API_URL}/stocks`, async ({ request }) => {
@@ -300,5 +336,158 @@ export const stockHandlers: AnyHandler[] = [
       })),
       recentMovements,
     })
+  }),
+
+  // 재고 조정 모달의 현재고,version. 재고 행이 없으면 0, null
+  http.get(`${API_URL}/stocks/current-quantity`, async ({ request }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    const params = new URL(request.url).searchParams
+    const itemId = Number(params.get('itemId'))
+    const warehouseId = Number(params.get('warehouseId'))
+    if (!isPositiveInteger(itemId) || !isPositiveInteger(warehouseId)) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '부품과 창고를 지정해 주세요')
+    }
+    const warehouse = findMockWarehouse(warehouseId)
+    const scope = getScopeWarehouseIds(user)
+    if (!warehouse || (scope !== null && !scope.has(warehouseId))) {
+      return errorResponse(404, 'WAREHOUSE_NOT_FOUND', '창고를 찾을 수 없습니다')
+    }
+    const stock = mockStocks.find(
+      (candidate) => candidate.itemId === itemId && candidate.warehouseId === warehouseId,
+    )
+    return ok({ currentQuantity: stock?.quantity ?? 0, version: stock?.version ?? null })
+  }),
+
+  // 재고 조정 (관리자,본사 매니저)
+  http.post(`${API_URL}/stocks/adjustments`, async ({ request }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (user.role !== ROLE.ADMIN && user.role !== ROLE.HQ_MANAGER) {
+      return errorResponse(403, 'FORBIDDEN', '재고를 조정할 권한이 없습니다')
+    }
+    const idempotencyKey = request.headers.get('Idempotency-Key') ?? ''
+    if (!idempotencyKey || idempotencyKey.length > 120) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', 'Idempotency-Key 헤더가 필요합니다')
+    }
+
+    const body = (await request.json()) as AdjustmentBody
+    const { itemId, warehouseId, adjustmentType, quantity, reason, version } = body
+    const memo = typeof body.memo === 'string' ? body.memo : null
+    const fieldErrors: { field: string; message: string }[] = []
+    if (!ADJUSTMENT_TYPES.some((type) => type === adjustmentType)) {
+      fieldErrors.push({ field: 'adjustmentType', message: '조정 유형이 올바르지 않습니다' })
+    }
+    const minQuantity = adjustmentType === 'SET' ? 0 : 1
+    if (
+      typeof quantity !== 'number' ||
+      !Number.isInteger(quantity) ||
+      quantity < minQuantity ||
+      quantity > ADJUSTMENT_QUANTITY_MAX
+    ) {
+      fieldErrors.push({ field: 'quantity', message: '수량이 올바르지 않습니다' })
+    }
+    if (!ADJUSTMENT_REASONS.some((code) => code === reason)) {
+      fieldErrors.push({ field: 'reason', message: '사유를 선택하세요' })
+    }
+    if ((memo?.length ?? 0) > 500) {
+      fieldErrors.push({ field: 'memo', message: '메모는 500자 이내로 입력하세요' })
+    }
+    if (reason === 'OTHER' && !memo?.trim()) {
+      fieldErrors.push({ field: 'memo', message: '사유가 기타이면 메모를 입력하세요' })
+    }
+    if (!isPositiveInteger(itemId) || !isPositiveInteger(warehouseId)) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '부품과 창고를 지정해 주세요')
+    }
+    if (version !== null && typeof version !== 'number') {
+      fieldErrors.push({ field: 'version', message: '버전이 올바르지 않습니다' })
+    }
+    if (fieldErrors.length > 0) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '입력값을 확인해 주세요', fieldErrors)
+    }
+
+    const item = mockItems.find((candidate) => candidate.id === itemId)
+    if (!item) return errorResponse(404, 'ITEM_NOT_FOUND', '부품을 찾을 수 없습니다')
+    const warehouse = findMockWarehouse(warehouseId)
+    if (!warehouse) return errorResponse(404, 'WAREHOUSE_NOT_FOUND', '창고를 찾을 수 없습니다')
+    if (!item.active || !warehouse.active) {
+      return errorResponse(
+        400,
+        'INACTIVE_ITEM_OR_WAREHOUSE',
+        '비활성 부품 또는 창고는 재고를 조정할 수 없습니다',
+      )
+    }
+
+    // 같은 키 재시도: 같은 조정이면 다시 조정하지 않고 최신 재고를, 다른 조정이면 409
+    const signature = JSON.stringify([
+      user.id,
+      itemId,
+      warehouseId,
+      adjustmentType,
+      quantity,
+      reason,
+      memo,
+    ])
+    const processed = processedAdjustments.get(idempotencyKey)
+    if (processed) {
+      if (processed.signature !== signature) {
+        return errorResponse(
+          409,
+          'IDEMPOTENCY_KEY_CONFLICT',
+          '같은 요청 키로 다른 조정이 이미 처리되었습니다. 다시 시도해 주세요.',
+        )
+      }
+      const stock = mockStocks.find((candidate) => candidate.id === processed.stockId)
+      if (stock) return ok(toSummaryDtoByStock(stock, item, warehouse), 201)
+    }
+
+    const existing = mockStocks.find(
+      (candidate) => candidate.itemId === itemId && candidate.warehouseId === warehouseId,
+    )
+    if ((existing?.version ?? null) !== version) {
+      return errorResponse(
+        409,
+        'STOCK_VERSION_CONFLICT',
+        '다른 사용자가 먼저 재고를 조정했습니다. 현재고를 다시 조회해 주세요.',
+      )
+    }
+    const previous = existing?.quantity ?? 0
+    const amount = quantity as number
+    const next =
+      adjustmentType === 'INCREASE'
+        ? previous + amount
+        : adjustmentType === 'DECREASE'
+          ? previous - amount
+          : amount
+    if (next < 0) {
+      return errorResponse(400, 'NEGATIVE_STOCK', '조정 결과 재고가 음수가 됩니다')
+    }
+    if (next === previous) {
+      return errorResponse(400, 'NO_STOCK_CHANGE', '현재고와 같아 바뀌는 수량이 없습니다')
+    }
+
+    const stock: MockStock = existing ?? {
+      id: Math.max(...mockStocks.map((candidate) => candidate.id)) + 1,
+      itemId,
+      warehouseId,
+      quantity: 0,
+      version: 0,
+    }
+    if (!existing) mockStocks.push(stock)
+    stock.quantity = next
+    stock.version += 1
+    mockMovements.push({
+      id: Math.max(...mockMovements.map((movement) => movement.id)) + 1,
+      stockId: stock.id,
+      itemId,
+      warehouseId,
+      movementType: 'ADJUST',
+      deltaQuantity: next - previous,
+      createdAt: nowKst(),
+    })
+    processedAdjustments.set(idempotencyKey, { signature, stockId: stock.id })
+    return ok(toSummaryDtoByStock(stock, item, warehouse), 201)
   }),
 ]

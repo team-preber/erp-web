@@ -18,6 +18,7 @@ import {
 } from '@/features/stocks/model/stock.constants'
 import type { Stock, StockListRequest } from '@/features/stocks/model/stock.types'
 import { useStockList, useStockOverview } from '@/features/stocks/model/stockQueries'
+import type { StockAdjustTarget } from '@/features/stocks/viewmodel/useStockAdjustModalViewModel'
 import {
   WAREHOUSE_TYPE,
   WAREHOUSE_TYPE_LABEL,
@@ -27,6 +28,7 @@ import { useActiveWarehouses, useMyWarehouse } from '@/features/warehouses/model
 import { isApiError } from '@/shared/api/apiError'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { isBranchRole } from '@/shared/auth/permissions'
+import { usePermission } from '@/shared/auth/usePermission'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { formatNumber } from '@/shared/lib/format/number'
@@ -37,6 +39,7 @@ export type StockListRow = {
   itemId: number
   itemSku: string
   itemName: string
+  warehouseId: number
   warehouseName: string
   quantityText: string
   safetyText: string
@@ -89,6 +92,7 @@ function toRow(stock: Stock): StockListRow {
     itemId: stock.itemId,
     itemSku: stock.itemSku,
     itemName: stock.itemName,
+    warehouseId: stock.warehouseId,
     warehouseName: stock.warehouseName,
     quantityText: formatNumber(stock.currentQuantity),
     safetyText: formatNumber(stock.safetyQuantity),
@@ -124,6 +128,9 @@ export function useStockListViewModel() {
   const [keywordDraft, setKeywordDraft] = useState(params.q)
   // 사용자가 누른 행. 없거나 현재 페이지에 없으면 첫 행을 보여 준다
   const [pickedStockId, setPickedStockId] = useState<number | null>(null)
+  // 재고 조정 모달 대상 (선택한 행의 부품,창고)
+  const [adjustTarget, setAdjustTarget] = useState<StockAdjustTarget | null>(null)
+  const canAdjust = usePermission('inventory.adjust')
 
   // 본사 역할은 활성 창고 전체, 지점 역할은 내 소속 창고만 선택지로
   const activeWarehouses = useActiveWarehouses(user !== null && !isBranch)
@@ -286,5 +293,20 @@ export function useStockListViewModel() {
     selectedStockId: selectedRow?.id ?? null,
     selectedItemId: selectedRow?.itemId ?? null,
     selectRow: setPickedStockId,
+
+    // 재고 조정 (상세 패널 버튼으로만 연다)
+    canAdjust,
+    adjustTarget,
+    openAdjust: () => {
+      if (!selectedRow) return
+      setAdjustTarget({
+        itemId: selectedRow.itemId,
+        itemSku: selectedRow.itemSku,
+        itemName: selectedRow.itemName,
+        warehouseId: selectedRow.warehouseId,
+        warehouseName: selectedRow.warehouseName,
+      })
+    },
+    closeAdjust: () => setAdjustTarget(null),
   }
 }

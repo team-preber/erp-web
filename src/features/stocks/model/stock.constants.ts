@@ -90,3 +90,56 @@ export const STOCK_MOVEMENT_TYPE_LABEL: Record<StockMovementType, string> = {
   FIELD_OUTBOUND: '현장 출고',
   ADJUST: '조정',
 }
+
+// 재고 조정 유형
+export const STOCK_ADJUSTMENT_TYPE = {
+  INCREASE: 'INCREASE',
+  DECREASE: 'DECREASE',
+  SET: 'SET',
+} as const
+
+export type StockAdjustmentType = (typeof STOCK_ADJUSTMENT_TYPE)[keyof typeof STOCK_ADJUSTMENT_TYPE]
+
+export const STOCK_ADJUSTMENT_TYPE_CHOICES = [
+  { value: STOCK_ADJUSTMENT_TYPE.INCREASE, label: '증가 (+)' },
+  { value: STOCK_ADJUSTMENT_TYPE.DECREASE, label: '감소 (−)' },
+  { value: STOCK_ADJUSTMENT_TYPE.SET, label: '실사 보정' },
+] as const
+
+// 재고 조정 사유
+export const STOCK_ADJUSTMENT_REASON = {
+  MISSING_RECEIPT: 'MISSING_RECEIPT',
+  DAMAGE: 'DAMAGE',
+  STOCKTAKE: 'STOCKTAKE',
+  RETURN: 'RETURN',
+  OTHER: 'OTHER',
+} as const
+
+export type StockAdjustmentReason =
+  (typeof STOCK_ADJUSTMENT_REASON)[keyof typeof STOCK_ADJUSTMENT_REASON]
+
+export const STOCK_ADJUSTMENT_REASON_OPTIONS = [
+  { value: STOCK_ADJUSTMENT_REASON.MISSING_RECEIPT, label: '입고 누락' },
+  { value: STOCK_ADJUSTMENT_REASON.DAMAGE, label: '파손' },
+  { value: STOCK_ADJUSTMENT_REASON.STOCKTAKE, label: '실사 보정' },
+  { value: STOCK_ADJUSTMENT_REASON.RETURN, label: '반품' },
+  { value: STOCK_ADJUSTMENT_REASON.OTHER, label: '기타' },
+] as const
+
+// 수량 빠른 입력 (증가,감소만)
+export const STOCK_ADJUSTMENT_QUICK_ADDS = [10, 50, 100] as const
+
+export const STOCK_ADJUSTMENT_QUANTITY_MAX = 1_000_000
+export const STOCK_ADJUSTMENT_MEMO_MAX_LENGTH = 500
+
+// 재고 조정 서버 오류 코드
+export const STOCK_ERROR_CODE = {
+  NEGATIVE_STOCK: 'NEGATIVE_STOCK',
+  INACTIVE_ITEM_OR_WAREHOUSE: 'INACTIVE_ITEM_OR_WAREHOUSE',
+  NO_STOCK_CHANGE: 'NO_STOCK_CHANGE',
+  ITEM_NOT_FOUND: 'ITEM_NOT_FOUND',
+  WAREHOUSE_NOT_FOUND: 'WAREHOUSE_NOT_FOUND',
+  VERSION_CONFLICT: 'STOCK_VERSION_CONFLICT',
+  RESERVED_STOCK_CONFLICT: 'RESERVED_STOCK_CONFLICT',
+  IDEMPOTENCY_KEY_CONFLICT: 'IDEMPOTENCY_KEY_CONFLICT',
+} as const

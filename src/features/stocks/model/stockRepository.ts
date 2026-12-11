@@ -1,22 +1,20 @@
-import type { AxiosResponse } from 'axios'
 import type {
+  CurrentStock,
+  CurrentStockDto,
   ItemStockDetail,
   ItemStockDetailDto,
   Stock,
   StockListRequest,
   StockOverview,
   StockOverviewDto,
+  StockAdjustmentRequest,
   StockPage,
   StockSummaryDto,
 } from '@/features/stocks/model/stock.types'
 import { WAREHOUSE_TYPE } from '@/features/warehouses/model/warehouse.constants'
 import { client } from '@/shared/api/client'
 import type { ApiResponse, PageResponse } from '@/shared/api/types'
-
-// TODO(윤서): 성공 응답 래퍼({ status, data })를 client에서 공통으로 벗기기로 정하면 이 함수를 지운다
-function unwrap<T>(response: AxiosResponse<ApiResponse<T>>): T {
-  return response.data.data
-}
+import { unwrap } from '@/shared/api/unwrap'
 
 function toStock(dto: StockSummaryDto): Stock {
   return {
@@ -85,8 +83,31 @@ async function getItemDetail(itemId: number, signal?: AbortSignal): Promise<Item
   return toItemStockDetail(unwrap(response))
 }
 
+// 조정 모달을 열 때 현재고와 version(조정 저장 때 그대로 보냄)
+async function getCurrentQuantity(
+  itemId: number,
+  warehouseId: number,
+  signal?: AbortSignal,
+): Promise<CurrentStock> {
+  const response = await client.get<ApiResponse<CurrentStockDto>>('/stocks/current-quantity', {
+    params: { itemId, warehouseId },
+    signal,
+  })
+  return { ...unwrap(response) }
+}
+
+// 재고 조정. 같은 제출의 재시도는 같은 Idempotency-Key로 보내 두 번 조정되지 않게 한다
+async function adjust(request: StockAdjustmentRequest, idempotencyKey: string): Promise<Stock> {
+  const response = await client.post<ApiResponse<StockSummaryDto>>('/stocks/adjustments', request, {
+    headers: { 'Idempotency-Key': idempotencyKey },
+  })
+  return toStock(unwrap(response))
+}
+
 export const stockRepository = {
   getList,
   getOverview,
   getItemDetail,
+  getCurrentQuantity,
+  adjust,
 }

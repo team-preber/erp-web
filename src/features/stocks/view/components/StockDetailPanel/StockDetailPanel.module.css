@@ -337,6 +337,10 @@
   background: var(--color-bg-subtle);
 }
 
+.adjustButton {
+  flex: 1;
+}
+
 .srOnly {
   position: absolute;
   width: var(--border-width);
