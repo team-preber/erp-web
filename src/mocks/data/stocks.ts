@@ -7,6 +7,8 @@ export type MockStock = {
   itemId: number
   warehouseId: number
   quantity: number
+  // 낙관적 락 버전 (조정할 때마다 1 증가)
+  version: number
 }
 
 // 화면 응답용 이동 유형 (원장 movement_type + reference_type을 서버가 계산한 값)
@@ -636,7 +638,7 @@ export const mockStocks: MockStock[] = STOCK_SEEDS.flatMap(([warehouseName, rows
     }),
 )
   .filter((stock) => stock.itemId > 0 && stock.warehouseId > 0)
-  .map((stock, index) => ({ id: 1001 + index, ...stock }))
+  .map((stock, index) => ({ id: 1001 + index, ...stock, version: 0 }))
 
 // 이동 이력: 재고 행마다 고정된 난수로 (새로고침해도 같은 이력)
 

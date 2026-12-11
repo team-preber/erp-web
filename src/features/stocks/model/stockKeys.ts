@@ -7,4 +7,6 @@ export const stockKeys = {
   overview: () => [...stockKeys.all, 'overview'] as const,
   itemDetails: () => [...stockKeys.all, 'itemDetail'] as const,
   itemDetail: (itemId: number) => [...stockKeys.itemDetails(), itemId] as const,
+  currentQuantity: (itemId: number, warehouseId: number) =>
+    [...stockKeys.all, 'currentQuantity', itemId, warehouseId] as const,
 }

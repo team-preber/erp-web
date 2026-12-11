@@ -6,13 +6,16 @@ import {
   useStockDetailPanelViewModel,
   type WarehouseStockRow,
 } from '@/features/stocks/viewmodel/useStockDetailPanelViewModel'
-import { ErrorState } from '@/shared/ui'
+import { Button, ErrorState } from '@/shared/ui'
 import styles from './StockDetailPanel.module.css'
 
 const BRANCH_LIST_ID = 'stock-detail-branches'
 
 type StockDetailPanelProps = {
   itemId: number | null
+  // 재고 조정 버튼 (관리자,본사 매니저만)
+  canAdjust: boolean
+  onAdjust: () => void
 }
 
 // 창고별 재고 표 한 묶음
@@ -82,7 +85,7 @@ function WarehouseStockTable({
 }
 
 // 오른쪽 상세 패널. 목록의 검색/필터와 관계없이 권한 범위 전체 창고
-export function StockDetailPanel({ itemId }: StockDetailPanelProps) {
+export function StockDetailPanel({ itemId, canAdjust, onAdjust }: StockDetailPanelProps) {
   const vm = useStockDetailPanelViewModel(itemId)
 
   if (vm.isEmpty) {
@@ -233,6 +236,18 @@ export function StockDetailPanel({ itemId }: StockDetailPanelProps) {
         <Link to={vm.historyHref} className={styles.historyButton}>
           전체 이력 보기
         </Link>
+        {canAdjust && (
+          // 목록에서 선택한 행의 부품,창고를 조정한다. 비활성 부품은 조정할 수 없다
+          <Button
+            type="button"
+            className={styles.adjustButton}
+            disabled={vm.isItemInactive}
+            title={vm.isItemInactive ? '비활성 부품은 재고를 조정할 수 없습니다' : undefined}
+            onClick={onAdjust}
+          >
+            재고 조정
+          </Button>
+        )}
       </div>
     </aside>
   )

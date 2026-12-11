@@ -1,4 +1,9 @@
-import type { StockMovementType, StockStatus } from '@/features/stocks/model/stock.constants'
+import type {
+  StockAdjustmentReason,
+  StockAdjustmentType,
+  StockMovementType,
+  StockStatus,
+} from '@/features/stocks/model/stock.constants'
 import type { WarehouseType } from '@/features/warehouses/model/warehouse.constants'
 
 // 서버 DTO
@@ -68,6 +73,23 @@ export type ItemStockDetailDto = {
   recentMovements: StockMovementSummaryDto[]
 }
 
+// CurrentStockResponse. 재고 행이 없으면 0, version null
+export type CurrentStockDto = {
+  currentQuantity: number
+  version: number | null
+}
+
+// 재고 조정 요청 (처리자는 서버가 로그인 사용자로 정한다)
+export type StockAdjustmentRequest = {
+  itemId: number
+  warehouseId: number
+  adjustmentType: StockAdjustmentType
+  quantity: number
+  reason: StockAdjustmentReason
+  memo: string | null
+  version: number | null
+}
+
 // 화면 모델
 
 export type Stock = {
@@ -126,4 +148,9 @@ export type ItemStockDetail = {
   totalSafetyQuantity: number
   warehouses: WarehouseStock[]
   recentMovements: StockMovementSummary[]
+}
+
+export type CurrentStock = {
+  currentQuantity: number
+  version: number | null
 }

@@ -1,3 +1,4 @@
+import { StockAdjustModal } from '@/features/stocks/view/components/StockAdjustModal/StockAdjustModal'
 import { StockDetailPanel } from '@/features/stocks/view/components/StockDetailPanel/StockDetailPanel'
 import { StockFilterBar } from '@/features/stocks/view/components/StockFilterBar/StockFilterBar'
 import { StockKpiCards } from '@/features/stocks/view/components/StockKpiCards/StockKpiCards'
@@ -82,8 +83,15 @@ export function StockListPage() {
         </section>
 
         {/* 부품이 바뀌면 새로 그려 지점 펼침 상태를 처음(접힘)으로 */}
-        <StockDetailPanel key={vm.selectedItemId ?? 'none'} itemId={vm.selectedItemId} />
+        <StockDetailPanel
+          key={vm.selectedItemId ?? 'none'}
+          itemId={vm.selectedItemId}
+          canAdjust={vm.canAdjust}
+          onAdjust={vm.openAdjust}
+        />
       </div>
+
+      {vm.adjustTarget && <StockAdjustModal target={vm.adjustTarget} onClose={vm.closeAdjust} />}
     </div>
   )
 }
