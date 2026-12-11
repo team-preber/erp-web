@@ -1,7 +1,7 @@
 /*
  * erp-web(프론트엔드) CI 파이프라인
  * - 브랜치(main, develop), PR: 의존성 설치 → lint -> 타입 체크 + 빌드
- * - Node는 Jenkins NodeJS 플러그인에 등록한 node23.5 도구를 사용
+ * - Node는 Jenkins NodeJS 플러그인에 등록한 node24.24 도구를 사용
  * - 정적 파일 이미지 빌드/ECR 푸시/배포 단계는 ERP-110에서 추가 예정
  * 체크아웃은 Organization Folder가 자동으로 하므로 별도 단계 불필요.
  */
@@ -10,7 +10,7 @@ pipeline {
     agent any
 
     tools {
-        nodejs 'node23'
+        nodejs 'node24'
     }
 
     options {
