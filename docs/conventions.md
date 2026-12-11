@@ -184,13 +184,25 @@ export function ItemTable({ items, isLoading, onRowClick }: ItemTableProps) {
 | feat/ · fix/ · refactor/ · chore/ · docs/ | 작업 브랜치. develop에서 분기 | PR 후 삭제 |
 
 - main · develop에는 직접 push하지 않는다. 모든 변경은 PR로 병합한다
-- 브랜치 이름: {type}/{화면 ID 또는 범위}-{설명} (kebab-case)
-  - feat/IM-01-item-list, feat/SO-02-approve, fix/PO-03-receive-qty, chore/prettier-setup, refactor/shared-table
-- 프론트와 백엔드가 같은 저장소면 범위 앞에 fe- · be-를 붙인다 (feat/fe-IM-01-item-list)
+- 브랜치 이름: {type}/ERP-{지라 작업번호}-{화면 ID 또는 범위}-{설명} (kebab-case)
+  - feat/ERP-162-US-02-user-create, feat/ERP-120-SO-02-approve, fix/ERP-135-PO-03-receive-qty, chore/ERP-101-prettier-setup, refactor/ERP-140-shared-table
+- 지라 작업번호는 브랜치 맨 앞(type/ 바로 뒤)에 둔다. 커밋 hook이 여기서 번호를 읽는다
+- 프론트와 백엔드가 같은 저장소면 범위 앞에 fe- · be-를 붙인다 (feat/ERP-162-fe-US-02-user-create)
+
+**지라 커밋 hook**
+
+- 커밋하면 브랜치의 지라 번호를 메시지 앞에 자동으로 붙인다 (feat: US-02 사용자 등록 폼 추가 → [ERP-162] feat: US-02 사용자 등록 폼 추가)
+- 브랜치에 ERP-숫자가 없으면(develop · main 등) 아무것도 붙이지 않는다. 메시지에 이미 ERP-숫자가 있으면 다시 붙이지 않는다
+- 화면 ID(US-02 등)를 지라 번호로 잘못 읽지 않도록 ERP- 접두어만 인식한다
+- hook은 git에 올라가지 않으므로 저장소를 받은 뒤 루트에서 한 번 설치한다
+
+```bash
+sh tools/git/install-jira-hook.sh
+```
 
 ### ⑩ 커밋 메시지 (팀 합의 필요)
 
-- 형식: {type}: {제목} — 괄호 scope는 쓰지 않는다
+- 형식: {type}: {제목} — 괄호 scope는 쓰지 않는다. 앞의 [ERP-번호]는 hook이 붙이므로 직접 쓰지 않는다
 - 제목은 한국어 50자 이내, 마침표 없이, "~ 추가 · 수정 · 삭제"처럼 끝낸다
 - 본문은 필요할 때만, 무엇을 왜 바꿨는지 쓴다
 

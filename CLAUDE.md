@@ -109,7 +109,8 @@ src/
 - 확인 문구는 "~하시겠습니까?" 대신 결과 설명. 날짜 · 숫자 · 금액은 공통 포맷 함수
 - 임시 console.log는 develop 머지 전 삭제. 인증 정보는 로그에 출력하지 않는다
 - 커밋: {type}: {제목} (괄호 scope 없음) — 예: feat: IM-01 부품 목록 검색 필터 추가
-- 브랜치: main · develop · {type}/{화면 ID}-{설명}. main · develop 직접 push 금지
+- 브랜치: main · develop · {type}/ERP-{지라 번호}-{화면 ID}-{설명} (예: feat/ERP-162-US-02-user-create). main · develop 직접 push 금지
+- 지라 hook(`sh tools/git/install-jira-hook.sh`로 설치)이 커밋 메시지 앞에 [ERP-번호]를 자동으로 붙인다
 
 ## 코드 리뷰
 
