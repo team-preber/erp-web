@@ -58,6 +58,8 @@
     --avatar-size-sm: 32px;               /* 상단바 사람 아이콘 · 프로필 사진 */
     --icon-size-md: 18px;
     --icon-size-xl: 48px;
+    --result-icon-box-size: 56px; /* 등록 완료 원형 아이콘 */
+    --result-icon-size: 28px;
     /* Layout — 로그인 · 비밀번호 변경 카드 */
     --layout-auth-card-width: 440px;
     --layout-auth-input-height: 48px;

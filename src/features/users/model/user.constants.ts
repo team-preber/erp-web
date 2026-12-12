@@ -77,3 +77,7 @@ export const USER_ERROR_CODE = {
   NOT_FOUND: 'USER_NOT_FOUND',
   CANNOT_SUSPEND_SELF: 'CANNOT_SUSPEND_SELF',
 } as const
+
+// TODO(지석): 스웨거 확인 후 수정 (사번 · 이름 길이 제한)
+export const USER_EMPLOYEE_NO_MAX_LENGTH = 20
+export const USER_NAME_MAX_LENGTH = 50
