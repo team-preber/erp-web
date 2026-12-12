@@ -57,25 +57,7 @@ function toFormErrorMessage(error: Error | null): string {
   if (isApiError(error)) return error.fieldErrors.length > 0 ? '' : error.message
   return '사용자를 등록하지 못했습니다. 잠시 후 다시 시도하세요'
 }
-// 제목 "사용자 추가" | "등록 완료"
 
-// 텍스트 입력 필드 사번*, 이름*
-
-// 드롭다운 선택 소속*, 권한*, 직급
-
-// 버튼 등록, 취소
-
-// 안내 문구
-
-// 폼 아래 오류메시지
-
-// 완료화면 정보 6개, 복사 밑 확인
-
-// 폼값 사번, 이름, 소속, 권한, 직급 -> React Hook Form
-// 서버 데이터: 지점 목록, 등록 요청 -> TanStackQuery (useBranches, useCreateUser)
-// 화면 상태: 등록 결과, 작성 취소 확인창 열림 -> useState
-
-// 임시 비밀번호는 1회 표시 항목이기 때문에 Query 캐시가 아닌 useState
 type UseUserCreateModalViewModelOptions = {
   onClose: () => void
 }
@@ -193,16 +175,3 @@ export function useUserCreateModalViewModel({ onClose }: UseUserCreateModalViewM
     discard: onClose,
   }
 }
-
-// 만료 액세스 토큰 만료되면 리프레쉬 무조건 찌르기
-// 리프레쉬 로테이션 구조를 사용한다면 여러 탭이 동시에 갱신 요청을 보낼때 경합이 발생할 수 있음
-// WebLocks 으로 같은 출처의 요청을 직렬로 보낼 수 있음
-// 기존 리프레쉬 로테이션을 안하면 사실 문제가 발생하지 않지만 보안 요쇼 강화함에 따라 프론트에 로직이 추가되어야함
-// 직렬화 시킨 경우 두번쨰 요청이 첫번쨰 요청을 기다리느라 갱신이 늦어지면 그 두번쨰 요청한 탭에서 사용자가 호출 등의 요청을 하면
-// 토큰이 만료되어 권한 없음 402가 뜰 수 있음
-// 그렇게 됐을떄 프론트에서는 권한없음이 온다고 해서 바로 띄우는게 아니라 몇번/몇초 정도 유예기간, 반복 호출을 해서 시도를 함
-// 그 동안에 사용자한테 보여줄 화면 (로딩 화면을 보여준다던가 그런 대안이 필요함)
-// 끝내 리프레쉬를 못하는 경우 그떄 에러 페이지를 띄운다
-// 우리의 결정은 실제 운영 환경에서 이런식으로 요청 시간이 만료되어 권한없음이 뜨기보다
-// 실제 물리적으로 건물의 전원이 나가던 네트워크가 다운되는 상황이 발생할 확률이 더 크다고 판단
-// 줄건 줘 마인드 이정도면 충분히 대응했다 마인드

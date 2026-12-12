@@ -78,7 +78,7 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
             error={vm.errors.employeeNo?.message}
           >
             <InputBox
-              id={'us02-employee-no'}
+              id={'us-02-employee-no'}
               isMonospace
               maxLength={vm.employeeNoMaxLength}
               placeholder={'예: HQ001, BR001'}
@@ -96,7 +96,7 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
               placeholder={'이름 입력'}
               autoComplete="off"
               isInvalid={Boolean(vm.errors.name)}
-              aria-describedby={'us-02-name'}
+              aria-describedby={'us-02-name-message'}
               {...vm.register('name')}
             ></InputBox>
           </FormField>
@@ -114,6 +114,7 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
               value={vm.tenancyId}
               isInvalid={Boolean(vm.errors.tenancyId)}
               onValueChange={vm.changeTenancy}
+              aria-describedby={'us-02-tenancy-message'}
             ></Select>
           </FormField>
 
@@ -126,6 +127,8 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
               value={vm.role}
               isInvalid={Boolean(vm.errors.role)}
               onValueChange={vm.changeRole}
+              aria-describedby={'us-02-role-message'}
+              disabled={vm.isRoleDisabled}
             ></Select>
           </FormField>
 
