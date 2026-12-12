@@ -39,7 +39,7 @@ function wonText(value: number | null): string {
   return value === null ? EMPTY : `₩${formatNumber(value)}`
 }
 
-// 원천 주문 화면 (새 탭, 주문 PK). 지점 역할은 지점 발주 상세로
+// 원천 주문 화면 (같은 탭, 주문 PK). 지점 역할은 지점 발주 상세로
 function referenceHref(detail: StockMovementDetail, isBranch: boolean): string | null {
   if (detail.referenceId === null) return null
   const id = String(detail.referenceId)

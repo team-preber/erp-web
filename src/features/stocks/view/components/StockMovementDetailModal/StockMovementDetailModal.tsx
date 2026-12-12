@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ExternalLink } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { StockToneBadge } from '@/features/stocks/view/components/StockToneBadge/StockToneBadge'
@@ -22,7 +22,7 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-// 재고 이동 상세. 현장 출고 / 재고 조정 / 입고,출고
+// 재고 이동 상세. 현장 출고 / 재고 조정 / 일반 입고,출고 세 가지로 나뉜다
 export function StockMovementDetailModal({ movementId, onClose }: StockMovementDetailModalProps) {
   const vm = useStockMovementDetailViewModel(movementId)
 
@@ -125,14 +125,10 @@ export function StockMovementDetailModal({ movementId, onClose }: StockMovementD
               <InfoRow label="사유">{vm.reasonLabel}</InfoRow>
               <InfoRow label="작업번호">
                 {vm.referenceHref ? (
-                  <Link
-                    to={vm.referenceHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={clsx(styles.mono, styles.referenceLink)}
-                  >
+                  // 원천 주문 화면으로 이동 (뒤로 가기로 목록 복귀)
+                  <Link to={vm.referenceHref} className={clsx(styles.mono, styles.referenceLink)}>
                     {vm.referenceText}
-                    <ExternalLink className={styles.linkIcon} aria-hidden />
+                    <ChevronRight className={styles.linkIcon} aria-hidden />
                   </Link>
                 ) : (
                   <span className={styles.mono}>{vm.referenceText}</span>
