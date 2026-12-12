@@ -1,0 +1,110 @@
+.screenId {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+/* 입력 폼: 2열 */
+.form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+    row-gap: var(--space-2);
+}
+
+.span2 {
+    grid-column: span 2;
+}
+
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-base);
+    color: var(--color-text-secondary);
+}
+
+.noticeIcon {
+    flex-shrink: 0;
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+}
+
+.formError {
+    min-height: calc(var(--font-size-sm) * var(--line-height-base));
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-base);
+    color: var(--color-danger);
+}
+
+/* 등록 완료 */
+.done {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.doneIcon {
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--result-icon-box-size);
+    height: var(--result-icon-box-size);
+    border-radius: 50%;
+    background: var(--color-success-subtle);
+    color: var(--color-success);
+}
+
+.doneIcon svg {
+    width: var(--result-icon-size);
+    height: var(--result-icon-size);
+}
+
+.doneTitle {
+    text-align: center;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+}
+
+.infoItem {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.infoLabel {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+.infoValue {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+
+.infoValue.mono {
+    font-family: ui-monospace, Menlo, monospace;
+}
+
+.infoValue.warning {
+    color: var(--color-warning);
+}

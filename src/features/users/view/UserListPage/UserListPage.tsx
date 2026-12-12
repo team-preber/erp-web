@@ -5,6 +5,7 @@ import { UserTable } from '@/features/users/view/components/UserTable/UserTable'
 import { useUserListViewModel } from '@/features/users/viewmodel/useUserListViewModel'
 import { Button, ConfirmDialog, ErrorState, Pagination, Select } from '@/shared/ui'
 import styles from './UserListPage.module.css'
+import { UserCreateModal } from '@/features/users/view/components/UserCreateModal/UserCreateModal'
 
 export function UserListPage() {
   const vm = useUserListViewModel()
@@ -85,7 +86,7 @@ export function UserListPage() {
         </div>
       </section>
 
-      {/* TODO(지석): 7-5에서 vm.isCreateOpen이면 UserCreateModal 연결 */}
+      {vm.isCreateOpen && <UserCreateModal onClose={vm.closeCreate} />}
 
       <ConfirmDialog
         isOpen={vm.statusTarget !== null}
