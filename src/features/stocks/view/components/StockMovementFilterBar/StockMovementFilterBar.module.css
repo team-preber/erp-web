@@ -1,0 +1,159 @@
+.filterBar {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.searchBox {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: calc(var(--space-8) * 5);
+  height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.searchBox:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+.searchIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  color: var(--color-text-muted);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+.warehouse {
+  flex-shrink: 0;
+  width: calc(var(--space-8) * 5.5);
+}
+
+.type {
+  flex-shrink: 0;
+  width: calc(var(--space-8) * 4.25);
+}
+
+/* 기간 */
+.period {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+}
+
+.periodLabel,
+.tilde {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.date {
+  box-sizing: border-box;
+  height: var(--control-height-md);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.date:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.dateInvalid {
+  border-color: var(--color-danger);
+}
+
+.resetIcon {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+/* 부품 코드 필터, 기간 안내 */
+.subRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.skuChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: calc(var(--space-6) + var(--space-1));
+  padding: 0 var(--space-1) 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-subtle);
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+}
+
+.skuCode {
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+.skuClear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-4) + var(--space-1));
+  height: calc(var(--space-4) + var(--space-1));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.skuClear svg {
+  width: var(--font-size-sm);
+  height: var(--font-size-sm);
+}
+
+.skuClear:hover {
+  background: var(--color-surface);
+}
+
+.skuClear:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.notice {
+  font-size: var(--font-size-xs);
+  color: var(--color-warning);
+}
+
+.noticeDanger {
+  color: var(--color-danger);
+}

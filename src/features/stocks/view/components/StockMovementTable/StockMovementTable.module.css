@@ -1,0 +1,203 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-size-sm);
+}
+
+.th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-1);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.th:first-child {
+  padding-left: var(--space-3);
+}
+
+.plainHead {
+  padding: 0 calc(var(--space-1) + var(--border-width) * 2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: calc(var(--control-height-md) - var(--space-2) - var(--border-width) * 2);
+  padding: 0 calc(var(--space-1) + var(--border-width) * 2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  background: var(--color-bg);
+}
+
+.sortButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sorted {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.sortArrow {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-disabled);
+}
+
+.sorted .sortArrow {
+  color: var(--color-primary);
+}
+
+.numeric {
+  text-align: right;
+}
+
+/* 날짜 묶음 줄 */
+.dayRow {
+  background: var(--color-bg-subtle);
+}
+
+.dayCell {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.dayCount {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+.row {
+  height: var(--table-row-height-sm);
+}
+
+.td {
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  vertical-align: middle;
+}
+
+.td:first-child {
+  padding-left: var(--space-4);
+}
+
+.td:last-child {
+  padding-right: var(--space-4);
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover {
+  background: var(--color-bg-subtle);
+}
+
+.clickable:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 calc(var(--border-width) * 2) var(--color-primary-subtle);
+}
+
+.time {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.itemName {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.itemSku {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.quantity {
+  padding-right: var(--space-3);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.increase {
+  color: var(--color-success);
+}
+
+.decrease {
+  color: var(--color-danger);
+}
+
+.reference {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.action {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.colTime {
+  width: calc(var(--space-8) * 3.75);
+}
+
+.colWarehouse {
+  width: calc(var(--space-8) * 3.75);
+}
+
+.colType {
+  width: calc(var(--space-8) * 2.75);
+}
+
+.colQuantity {
+  width: calc(var(--space-8) * 2.75);
+}
+
+.colReference {
+  width: calc(var(--space-8) * 5.25);
+}
+
+.colAction {
+  width: calc(var(--space-8) * 2.25);
+}
+
+.skeleton {
+  display: block;
+  height: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}

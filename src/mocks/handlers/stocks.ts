@@ -485,6 +485,16 @@ export const stockHandlers: AnyHandler[] = [
       warehouseId,
       movementType: 'ADJUST',
       deltaQuantity: next - previous,
+      previousQuantity: previous,
+      newQuantity: next,
+      referenceType: 'MANUAL_ADJUSTMENT',
+      referenceId: null,
+      referenceNumber: null,
+      reason: reason as string,
+      memo: memo?.trim() || null,
+      actorUserId: user.id,
+      inputMethod: null,
+      unitPrice: null,
       createdAt: nowKst(),
     })
     processedAdjustments.set(idempotencyKey, { signature, stockId: stock.id })

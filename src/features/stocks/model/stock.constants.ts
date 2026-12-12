@@ -103,7 +103,7 @@ export type StockAdjustmentType = (typeof STOCK_ADJUSTMENT_TYPE)[keyof typeof ST
 export const STOCK_ADJUSTMENT_TYPE_CHOICES = [
   { value: STOCK_ADJUSTMENT_TYPE.INCREASE, label: '증가 (+)' },
   { value: STOCK_ADJUSTMENT_TYPE.DECREASE, label: '감소 (−)' },
-  { value: STOCK_ADJUSTMENT_TYPE.SET, label: '실사 보정' },
+  { value: STOCK_ADJUSTMENT_TYPE.SET, label: '직접 입력' },
 ] as const
 
 // 재고 조정 사유

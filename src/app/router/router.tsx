@@ -11,7 +11,7 @@ import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
 import { ChangePasswordPage, LoginPage, MyPage } from '@/features/auth'
 import { ItemListPage } from '@/features/items'
-import { StockListPage } from '@/features/stocks'
+import { StockListPage, StockMovementListPage } from '@/features/stocks'
 import { WarehouseListPage } from '@/features/warehouses'
 import { UserListPage } from '@/features/users'
 
@@ -95,7 +95,7 @@ export const router = createBrowserRouter(
                     {
                       path: ROUTES.inventoryMovements,
                       handle: { screenId: 'IV-03', title: '재고 이력' } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <StockMovementListPage />,
                     },
 
                     // purchase-orders · vendors

@@ -111,4 +111,9 @@
     --layout-detail-aside-width: 330px; /* 목록 오른쪽 상세 패널 */
     --kpi-card-height: 84px;
     --bar-height-sm: 4px; /* 창고별 재고 비율 막대 */
+
+    /* IV-03 재고 이력 */
+    --color-violet: #6d28d9; /* violet.700 현장 출고 배지 */
+    --color-violet-subtle: #f5f3ff; /* violet.50 */
+    --layout-memo-box-height: 88px; /* 상세 모달 사유 메모 칸 */
 }
