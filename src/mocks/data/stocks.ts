@@ -14,6 +14,9 @@ export type MockStock = {
 // 화면 응답용 이동 유형 (원장 movement_type + reference_type을 서버가 계산한 값)
 export type MockMovementType = 'INBOUND' | 'OUTBOUND' | 'FIELD_OUTBOUND' | 'ADJUST'
 
+export type MockReferenceType =
+  'PURCHASE_ORDER' | 'SALES_ORDER' | 'FIELD_OUTBOUND' | 'MANUAL_ADJUSTMENT'
+
 export type MockMovement = {
   id: number
   stockId: number
@@ -21,6 +24,17 @@ export type MockMovement = {
   warehouseId: number
   movementType: MockMovementType
   deltaQuantity: number
+  previousQuantity: number
+  newQuantity: number
+  referenceType: MockReferenceType
+  referenceId: number | null
+  referenceNumber: string | null
+  // 조정,현장 출고는 코드(DAMAGE, REPAIR 등), 입고,출고는 표시 문구
+  reason: string
+  memo: string | null
+  actorUserId: number
+  inputMethod: 'BARCODE_SCAN' | 'MANUAL' | null
+  unitPrice: number | null
   createdAt: string
 }
 
@@ -659,11 +673,11 @@ function kstDateTime(daysAgo: number, hour: number, minute: number): string {
     Date.UTC(todayKst.getUTCFullYear(), todayKst.getUTCMonth(), todayKst.getUTCDate() - daysAgo),
   )
   const pad = (value: number) => String(value).padStart(2, '0')
-  return `${date.toISOString().slice(0, 10)}T${pad(hour)}:${pad(minute)}:00+09:00`
+  return `${date.toISOString().slice(0, 10)}T${pad(hour)}:${pad(minute)}:${pad((hour * 7 + minute * 13) % 60)}+09:00`
 }
 
 function buildMovements(): MockMovement[] {
-  const movements: MockMovement[] = []
+  const movements: BaseMovement[] = []
   mockStocks.forEach((stock) => {
     const random = seededRandom(stock.id)
     const isBranch = findMockWarehouse(stock.warehouseId)?.type === 'BRANCH'
@@ -695,10 +709,130 @@ function buildMovements(): MockMovement[] {
       })
     }
   })
-  // 일시 순서대로 id를 매긴다
+  // 일시 순서대로 id를 매기고 작업번호,사유,처리자,변경 전후 수량을 채운다
+  return withRunningQuantity(
+    movements
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.stockId - b.stockId)
+      .map((movement, index) => enrichMovement({ ...movement, id: 50001 + index }, index)),
+  )
+}
+
+// 처리자 (mocks/data/users의 id). 999는 사용자 정보가 없는 과거 이력 예시
+const ACTOR = {
+  HQ_MANAGER: 2,
+  HQ_STAFF: 3,
+  BRANCH_MANAGER: 4,
+  BRANCH_STAFF: 5,
+  BRANCH_MECHANIC: 6,
+  UNKNOWN: 999,
+} as const
+
+const FIELD_REASONS = ['REPLACEMENT', 'REPAIR', 'REPLACEMENT', 'INSPECTION', 'OTHER'] as const
+const ADJUST_REASONS = ['STOCKTAKE', 'DAMAGE', 'MISSING_RECEIPT', 'RETURN', 'OTHER'] as const
+const ADJUST_MEMOS: Record<string, string | null> = {
+  STOCKTAKE: '월말 실사 결과 반영',
+  DAMAGE: '하역 중 외박스 파손, 폐기 처리',
+  MISSING_RECEIPT: '입고 누락분 보정',
+  RETURN: null,
+  OTHER: '전산 오입력 정정 (전표 확인 완료)',
+}
+
+let poSequence = 0
+let soSequence = 0
+let woSequence = 0
+
+type BaseMovement = Pick<
+  MockMovement,
+  'id' | 'stockId' | 'itemId' | 'warehouseId' | 'movementType' | 'deltaQuantity' | 'createdAt'
+>
+
+function enrichMovement(base: BaseMovement, index: number): MockMovement {
+  const isBranch = findMockWarehouse(base.warehouseId)?.type === 'BRANCH'
+  const common = {
+    ...base,
+    previousQuantity: 0,
+    newQuantity: 0,
+    memo: null,
+    inputMethod: null,
+    unitPrice: null,
+  }
+  if (base.movementType === 'INBOUND') {
+    // 권역 창고는 발주(PO) 입고, 지점은 발주 요청(SO) 도착 입고
+    if (isBranch) {
+      soSequence += 1
+      return {
+        ...common,
+        referenceType: 'SALES_ORDER',
+        referenceId: soSequence,
+        referenceNumber: `SO-2026-${String(soSequence).padStart(4, '0')}`,
+        reason: '지점 도착 입고',
+        actorUserId: ACTOR.BRANCH_STAFF,
+      }
+    }
+    poSequence += 1
+    return {
+      ...common,
+      referenceType: 'PURCHASE_ORDER',
+      referenceId: poSequence,
+      referenceNumber: `PO-2026-${String(poSequence).padStart(4, '0')}`,
+      reason: '발주 입고',
+      actorUserId: ACTOR.HQ_STAFF,
+    }
+  }
+  if (base.movementType === 'OUTBOUND') {
+    soSequence += 1
+    return {
+      ...common,
+      referenceType: 'SALES_ORDER',
+      referenceId: soSequence,
+      referenceNumber: `SO-2026-${String(soSequence).padStart(4, '0')}`,
+      reason: '지점 출고',
+      actorUserId: ACTOR.HQ_MANAGER,
+    }
+  }
+  if (base.movementType === 'FIELD_OUTBOUND') {
+    woSequence += 1
+    const reason = FIELD_REASONS[index % FIELD_REASONS.length] ?? 'REPLACEMENT'
+    const monthDay = base.createdAt.slice(5, 10).replace('-', '')
+    const item = mockItems.find((candidate) => candidate.id === base.itemId)
+    return {
+      ...common,
+      referenceType: 'FIELD_OUTBOUND',
+      referenceId: null,
+      // 사유 기타는 작업번호 없이 (과거 누락 예시)
+      referenceNumber:
+        reason === 'OTHER' ? null : `WO-${monthDay}-${String(woSequence).padStart(4, '0')}`,
+      reason,
+      memo: reason === 'OTHER' ? '고객 차량 워셔액 보충 서비스' : null,
+      actorUserId: index % 4 === 0 ? ACTOR.BRANCH_MANAGER : ACTOR.BRANCH_MECHANIC,
+      inputMethod: index % 6 === 4 ? 'MANUAL' : 'BARCODE_SCAN',
+      unitPrice: item?.unitPrice ?? null,
+    }
+  }
+  const reason = ADJUST_REASONS[index % ADJUST_REASONS.length] ?? 'STOCKTAKE'
+  return {
+    ...common,
+    referenceType: 'MANUAL_ADJUSTMENT',
+    referenceId: null,
+    referenceNumber: null,
+    reason,
+    memo: ADJUST_MEMOS[reason] ?? null,
+    actorUserId: index % 13 === 0 ? ACTOR.UNKNOWN : ACTOR.HQ_MANAGER,
+  }
+}
+
+// 현재고에서 거꾸로 더듬어 변경 전후 수량을 채운다
+function withRunningQuantity(movements: MockMovement[]): MockMovement[] {
+  const running = new Map(mockStocks.map((stock) => [stock.id, stock.quantity]))
+  for (let index = movements.length - 1; index >= 0; index -= 1) {
+    const movement = movements[index]
+    if (!movement) continue
+    const after = running.get(movement.stockId) ?? 0
+    movement.newQuantity = after
+    movement.previousQuantity = after - movement.deltaQuantity
+    running.set(movement.stockId, movement.previousQuantity)
+  }
   return movements
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.stockId - b.stockId)
-    .map((movement, index) => ({ ...movement, id: 50001 + index }))
 }
 
 export const mockMovements: MockMovement[] = buildMovements()

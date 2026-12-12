@@ -71,6 +71,15 @@ export function useActiveWarehouses(isEnabled: boolean) {
   })
 }
 
+// 재고 이력 창고 필터 선택지 (본사 역할: 비활성 포함 전체)
+export function useAllWarehouses(isEnabled: boolean) {
+  return useQuery({
+    queryKey: warehouseKeys.allWithInactive(),
+    queryFn: ({ signal }) => warehouseRepository.getAll(signal),
+    enabled: isEnabled,
+  })
+}
+
 // 내 소속 창고 (지점 역할)
 export function useMyWarehouse(isEnabled: boolean) {
   return useQuery({

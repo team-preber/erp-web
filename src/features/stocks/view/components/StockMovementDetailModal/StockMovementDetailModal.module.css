@@ -1,0 +1,160 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-3) + var(--border-width) * 2);
+}
+
+.subtitle {
+  margin-top: calc(var(--space-2) * -1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* 부품 + 증감 수량 */
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) calc(var(--space-3) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--border-width) * 2);
+  min-width: 0;
+}
+
+.itemName {
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+}
+
+.itemSku {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.quantity {
+  margin-left: auto;
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.increase {
+  color: var(--color-success);
+}
+
+.decrease {
+  color: var(--color-danger);
+}
+
+.unit {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+/* 이름표 + 값 */
+.info {
+  display: grid;
+  grid-template-columns: calc(var(--space-8) * 3.5) minmax(0, 1fr);
+  gap: calc(var(--space-2) + var(--border-width) * 2) var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-base);
+}
+
+.label {
+  color: var(--color-text-muted);
+}
+
+.value {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+}
+
+.mono {
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+.numberText {
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.memoText {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* 사유 메모: 높이 고정, 넘치면 칸 안에서 스크롤 */
+.memoBox {
+  box-sizing: border-box;
+  height: var(--layout-memo-box-height);
+  padding: var(--space-2) calc(var(--space-2) + var(--border-width) * 2);
+  overflow-y: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-base);
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.memoBox:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.referenceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+}
+
+.referenceLink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.linkIcon {
+  width: var(--font-size-sm);
+  height: var(--font-size-sm);
+}
+
+.notice {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-base);
+  color: var(--color-text-muted);
+}
+
+.footerActions {
+  display: flex;
+  margin-left: auto;
+}
+
+.skeleton {
+  display: block;
+  height: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.skeletonBox {
+  height: calc(var(--space-8) * 2);
+}

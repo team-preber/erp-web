@@ -94,15 +94,28 @@ async function getAllActiveHqs(signal?: AbortSignal): Promise<Warehouse[]> {
   return hqs
 }
 
-// 재고 화면 창고 필터 선택지: 유형 구분 없이 활성 창고 전체
+// 재고 화면 창고 필터 선택지 (활성 창고 전체)
 async function getAllActive(signal?: AbortSignal): Promise<Warehouse[]> {
+  return getAllPages(true, signal)
+}
+
+// 재고 이력 창고 필터 선택지 (비활성 창고까지 전체)
+async function getAll(signal?: AbortSignal): Promise<Warehouse[]> {
+  return getAllPages(undefined, signal)
+}
+
+// 활성 여부 조건으로 50건씩 끝까지
+async function getAllPages(
+  active: boolean | undefined,
+  signal?: AbortSignal,
+): Promise<Warehouse[]> {
   const warehouses: Warehouse[] = []
   let page = 0
   let hasNext = true
   while (hasNext) {
     const result = await getList(
       {
-        active: true,
+        active,
         sort: WAREHOUSE_DEFAULT_SORT,
         page,
         size: WAREHOUSE_FILTER_OPTION_PAGE_SIZE,
@@ -156,6 +169,7 @@ export const warehouseRepository = {
   getOne,
   getAllActiveHqs,
   getAllActive,
+  getAll,
   getMine,
   create,
   update,

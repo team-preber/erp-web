@@ -28,3 +28,13 @@
   background: var(--color-danger-subtle);
   color: var(--color-danger);
 }
+
+.success {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.violet {
+  background: var(--color-violet-subtle);
+  color: var(--color-violet);
+}
