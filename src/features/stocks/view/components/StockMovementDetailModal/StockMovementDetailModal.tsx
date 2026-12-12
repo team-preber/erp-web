@@ -105,6 +105,10 @@ export function StockMovementDetailModal({ movementId, onClose }: StockMovementD
               <InfoRow label="사유">
                 <StockToneBadge kind="tone" tone="warning" label={vm.reasonLabel} />
               </InfoRow>
+              {/* 조정 작업번호는 텍스트로만 */}
+              <InfoRow label="작업번호">
+                <span className={styles.mono}>{vm.referenceText}</span>
+              </InfoRow>
               <InfoRow label="사유 메모">
                 {/* 높이 고정, 넘치면 칸 안에서 스크롤 */}
                 <div className={styles.memoBox} tabIndex={0} aria-label="사유 메모">
