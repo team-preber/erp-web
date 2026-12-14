@@ -2,6 +2,7 @@ import { TriangleAlert } from 'lucide-react'
 import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { NotFoundPage } from '@/app/pages/NotFoundPage/NotFoundPage'
 import { StatusMessage } from '@/app/pages/StatusMessage/StatusMessage'
+import { isApiError } from '@/shared/api/apiError.ts'
 
 // 화면 렌더링 중 예상하지 못한 오류가 나면 React Router 기본 화면 대신 보여준다
 export function ErrorPage() {
@@ -12,7 +13,9 @@ export function ErrorPage() {
   const handleReload = () => window.location.reload()
 
   // 4. 조기 반환
-  if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />
+  if ((isRouteErrorResponse(error) || isApiError(error)) && error.status === 404) {
+    return <NotFoundPage />
+  }
 
   // 5. JSX
   return (

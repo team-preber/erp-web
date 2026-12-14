@@ -1,0 +1,300 @@
+import { ApiError, isApiError } from '@/shared/api/apiError.ts'
+import {
+  HQ_TENANCY,
+  USER_ERROR_CODE,
+  USER_NAME_MAX_LENGTH,
+  USER_POSITION_OPTIONS,
+  USER_ROLE_OPTIONS,
+  USER_STATUS_LABEL,
+  USER_STATUS_TONE,
+} from '@/features/users/model/user.constants.ts'
+import { useParams } from 'react-router'
+import { useAuthStore } from '@/shared/auth/authStore.ts'
+import { useState } from 'react'
+import {
+  useBranches,
+  useChangeUserStatus,
+  useResetUserPassword,
+  useUpdateUser,
+  useUser,
+} from '@/features/users/model/userQueries.ts'
+import { useForm, useWatch } from 'react-hook-form'
+import {
+  isRoleAllowed,
+  isUserFormField,
+  toUpdateUserRequest,
+  toUserFormValues,
+  USER_FORM_DEFAULT_VALUES,
+  userFormSchema,
+  type UserFormValues,
+} from '@/features/users/model/userForm.schema.ts'
+import { zodResolver } from '@hookform/resolvers/zod'
+import type { User } from '@/features/users/model/user.types.ts'
+import { formatDate, formatDateTime } from '@/shared/lib/format/date.ts'
+import { ROUTES } from '@/shared/constants/routes.ts'
+import { type Role, ROLE_LABEL } from '@/shared/auth/permissions.ts'
+import { USER_STATUS } from '@/shared/auth/types.ts'
+import { type SelectOption, toast } from '@/shared/ui'
+
+function parseUserId(value: string | undefined): number {
+  const userId = Number(value)
+  // /users/abc 같은 잘못된 주소도 API 404와 같은 본문 404로 보낸다 (굳이 서버에 요청할 필요가 없음)
+  if (!Number.isInteger(userId) || userId <= 0) {
+    throw new ApiError(404, USER_ERROR_CODE.NOT_FOUND, '사용자를 찾을 수 없습니다')
+  }
+  return userId
+}
+
+const EMPTY_VALUE = '—'
+
+export type UserInfoItem = {
+  label: string
+  value: string
+  isMonospace?: boolean // 사번만 고정폭 글꼴
+}
+
+function toInfoItems(user: User): UserInfoItem[] {
+  return [
+    { label: '사번', value: user.employeeNo, isMonospace: true },
+    { label: '이름', value: user.name },
+    { label: '소속', value: user.tenancy.name },
+    { label: '권한', value: ROLE_LABEL[user.role] },
+    { label: '직급', value: user.position || EMPTY_VALUE },
+    { label: '상태', value: USER_STATUS_LABEL[user.status] },
+    { label: '가입일', value: formatDate(user.createdAt) },
+  ]
+}
+
+function toProfileMeta(user: User): UserInfoItem[] {
+  return [
+    { label: '마지막 로그인', value: formatDateTime(user.lastLoginAt) || EMPTY_VALUE },
+    { label: '최종 수정일', value: formatDate(user.updatedAt) || EMPTY_VALUE },
+    { label: '비밀번호 변경일', value: formatDate(user.passwordChangedAt) || EMPTY_VALUE },
+  ]
+}
+
+function toPositionOptions(current: string): SelectOption<string>[] {
+  const options = [{ value: '', label: '직급 선택' }, ...USER_POSITION_OPTIONS]
+  if (!current || options.some((option) => option.value === current)) return options
+  return [...options, { value: current, label: current }]
+}
+
+/** 칸에 붙일 수 있는 오류는 칸에, 나머지만 폼 아래 한 줄에 */
+function toFormErrorMessage(error: Error | null): string {
+  if (!error) return ''
+  if (isApiError(error)) return error.fieldErrors.length > 0 ? '' : error.message
+  return '사용자 정보를 저장하지 못했습니다. 잠시 후 다시 시도하세요'
+}
+
+export function useUserDetailViewModel() {
+  // 1. 훅
+  const params = useParams()
+  const userId = parseUserId(params.userId)
+  const myId = useAuthStore((state) => state.user?.id)
+  const [isEditing, setIsEditing] = useState(false)
+  const detail = useUser(userId)
+  const branches = useBranches()
+  const updateUser = useUpdateUser()
+  const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false)
+  const [isStatusConfirmOpen, setIsStatusConfirmOpen] = useState(false)
+  const [statusError, setStatusError] = useState('')
+  const changeStatus = useChangeUserStatus()
+  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false)
+  const [temporaryPassword, setTemporaryPassword] = useState('')
+  const resetPassword = useResetUserPassword()
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    setError,
+    formState: { errors, isDirty, isSubmitted },
+  } = useForm<UserFormValues>({
+    resolver: zodResolver(userFormSchema),
+    defaultValues: USER_FORM_DEFAULT_VALUES,
+  })
+  const [tenancyId, role, position] = useWatch({
+    control,
+    name: ['tenancyId', 'role', 'position'],
+  })
+
+  // 2. 계산값
+  const user = detail.data
+  const isSelf = user !== undefined && user.id === myId
+  const isSuspended = user?.status === USER_STATUS.SUSPENDED
+
+  const tenancyOptions = [
+    { value: HQ_TENANCY.id, label: HQ_TENANCY.name },
+    ...(branches.data ?? []).map((branch) => ({ value: branch.id, label: branch.name })),
+  ]
+  const roleOptions: SelectOption<Role | ''>[] = [
+    { value: '', label: '권한 선택' },
+    ...USER_ROLE_OPTIONS.filter((option) => isRoleAllowed(option.value, tenancyId)),
+  ]
+  // Select는 register를 못 써서 setValue로 넣는다. 한 번 제출한 뒤부터는 바꿀 때마다 다시 검증
+  const setOptions = { shouldDirty: true, shouldValidate: isSubmitted }
+
+  // 3. 동작
+  const startEdit = () => {
+    if (!user) return
+    reset(toUserFormValues(user)) // 이 값이 "처음 값"이 되어 isDirty의 기준이 된다
+    updateUser.reset() // 지난번 저장 실패 메시지를 지운다
+    setIsEditing(true)
+  }
+
+  const cancelEdit = () => {
+    if (updateUser.isPending) return
+    if (isDirty) {
+      setIsDiscardConfirmOpen(true)
+      return
+    }
+    setIsEditing(false)
+  }
+
+  const changeTenancy = (next: string) => {
+    setValue('tenancyId', next, setOptions)
+    // 본사 ↔ 지점으로 바뀌어 지금 권한이 맞지 않으면 비운다
+    if (role !== '' && !isRoleAllowed(role, next)) setValue('role', '', setOptions)
+  }
+
+  const save = (values: UserFormValues) => {
+    // 바뀐 게 없으면 요청 없이 보기 모드로
+    if (!isDirty) {
+      setIsEditing(false)
+      return
+    }
+    const request = toUpdateUserRequest(values)
+    if (!request) return
+    updateUser.mutate(
+      { userId, request },
+      {
+        onSuccess: (updated) => {
+          toast.success(`${updated.name} 사용자 정보를 저장했습니다`)
+          setIsEditing(false)
+        },
+        onError: (error) => {
+          if (!isApiError(error)) return
+          for (const { field, message } of error.fieldErrors) {
+            if (isUserFormField(field)) setError(field, { message }, { shouldFocus: true })
+          }
+        },
+      },
+    )
+  }
+
+  // isActive = "활성화할 것인가". 지금 정지 상태면 활성화, 아니면 정지
+  const confirmStatusChange = () => {
+    changeStatus.mutate(
+      { userId, isActive: isSuspended },
+      {
+        onSuccess: (updated) => {
+          toast.success(
+            isSuspended
+              ? `${updated.name} 사용자를 다시 활성화했습니다`
+              : `${updated.name} 사용자를 비활성화했습니다`,
+          )
+          setIsStatusConfirmOpen(false)
+        },
+        // 409(본인 계정 등)는 확인창 안에, 나머지는 공통 실패 토스트가 띄운다
+        onError: (error) => {
+          if (isApiError(error) && error.status === 409) {
+            setStatusError(error.message)
+            return
+          }
+          setIsStatusConfirmOpen(false)
+        },
+      },
+    )
+  }
+
+  const confirmReset = () => {
+    resetPassword.mutate(userId, {
+      onSuccess: (password) => {
+        setIsResetConfirmOpen(false)
+        setTemporaryPassword(password)
+      },
+      // 실패 사유는 공통 실패 토스트
+      onError: () => setIsResetConfirmOpen(false),
+    })
+  }
+
+  return {
+    // 상단
+    listPath: ROUTES.users,
+    title: isEditing ? '사용자 정보 수정' : '사용자 상세',
+    isEditing,
+
+    // 조회
+    retry: () => void detail.refetch(),
+    isLoading: detail.isPending,
+    isError: detail.isError,
+    errorMessage: isApiError(detail.error)
+      ? detail.error.message
+      : '사용자 정보를 불러오지 못했습니다.',
+
+    // 프로필 카드 기본 정보
+    name: user?.name ?? '',
+    employeeNo: user?.employeeNo ?? '',
+    statusLabel: user ? USER_STATUS_LABEL[user.status] : '',
+    statusTone: user ? USER_STATUS_TONE[user.status] : 'neutral',
+    joinedAt: user ? formatDate(user.createdAt) : '',
+    profileMeta: user ? toProfileMeta(user) : [],
+    infoItems: user ? toInfoItems(user) : [],
+
+    // 수정 폼
+    startEdit,
+    register,
+    errors,
+    nameMaxLength: USER_NAME_MAX_LENGTH,
+    tenancyId,
+    tenancyOptions,
+    tenancyLoadError: branches.isError ? '지점 목록을 불러오지 못했습니다' : '',
+    changeTenancy,
+    role,
+    roleOptions,
+    changeRole: (next: Role | '') => setValue('role', next, setOptions),
+    position,
+    positionOptions: toPositionOptions(position),
+    changePosition: (next: string) => setValue('position', next, setOptions),
+    formErrorMessage: toFormErrorMessage(updateUser.error),
+    isSaving: updateUser.isPending,
+    save: handleSubmit(save),
+    cancelEdit,
+    isDiscardConfirmOpen,
+    keepEditing: () => setIsDiscardConfirmOpen(false),
+    discard: () => {
+      setIsDiscardConfirmOpen(false)
+      setIsEditing(false)
+    },
+
+    // 비활성화 · 활성화
+    statusActionLabel: isSuspended ? '활성화' : '비활성화',
+    isStatusActionDisabled: isSelf,
+    statusActionTitle: isSelf ? '본인 계정은 비활성화할 수 없습니다' : '',
+    isSuspendAction: !isSuspended,
+    openStatusChange: () => {
+      setStatusError('')
+      setIsStatusConfirmOpen(true)
+    },
+    isStatusConfirmOpen,
+    statusError,
+    isChangingStatus: changeStatus.isPending,
+    closeStatusChange: () => {
+      if (!changeStatus.isPending) setIsStatusConfirmOpen(false)
+    },
+    confirmStatusChange,
+
+    // 비밀번호 초기화
+    openReset: () => setIsResetConfirmOpen(true),
+    isResetConfirmOpen,
+    isResetting: resetPassword.isPending,
+    closeReset: () => {
+      if (!resetPassword.isPending) setIsResetConfirmOpen(false)
+    },
+    confirmReset,
+    temporaryPassword,
+    closeTemporaryPassword: () => setTemporaryPassword(''),
+  }
+}

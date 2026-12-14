@@ -14,6 +14,7 @@ import {
 } from '@tanstack/react-query'
 import { userKeys } from '@/features/users/model/userKeys.ts'
 import { userRepository } from '@/features/users/model/userRepository.ts'
+import { isApiError } from '@/shared/api/apiError.ts'
 
 const BRANCH_STALE_TIME = 10 * 60 * 1000 // 10분
 
@@ -32,6 +33,8 @@ export function useUser(userId: number) {
   return useQuery({
     queryKey: userKeys.detail(userId),
     queryFn: ({ signal }) => userRepository.getOne(userId, signal),
+    // 없는 사용자(404)는 화면 안 오류가 아니라 라우트 오류 화면(본문 404)으로 보낸다
+    throwOnError: (error) => isApiError(error) && error.status === 404,
   })
 }
 

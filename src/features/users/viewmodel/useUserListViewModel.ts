@@ -8,6 +8,7 @@ import {
   USER_ROLE_FILTER_OPTIONS,
   USER_STATUS_FILTER_OPTIONS,
   USER_STATUS_LABEL,
+  USER_STATUS_TONE,
 } from '@/features/users/model/user.constants'
 import type { User, UserListRequest } from '@/features/users/model/user.types'
 import {
@@ -26,12 +27,6 @@ import { formatDate } from '@/shared/lib/format/date'
 import { toast } from '@/shared/ui'
 
 const EMPTY_VALUE = '—'
-
-const STATUS_TONE: Record<UserStatus, 'success' | 'neutral' | 'warning'> = {
-  ACTIVE: 'success',
-  SUSPENDED: 'neutral',
-  PENDING: 'warning',
-}
 
 export type UserListRow = {
   id: number
@@ -89,7 +84,7 @@ function toRow(user: User, myId: number | undefined): UserListRow {
     roleLabel: ROLE_LABEL[user.role],
     positionText: user.position || EMPTY_VALUE,
     statusLabel: USER_STATUS_LABEL[user.status],
-    statusTone: STATUS_TONE[user.status],
+    statusTone: USER_STATUS_TONE[user.status],
     joinedAt: formatDate(user.createdAt),
     isSuspended,
     statusActionLabel: isSuspended ? '활성화' : '비활성화',
