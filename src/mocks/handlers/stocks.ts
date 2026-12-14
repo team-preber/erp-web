@@ -1,7 +1,7 @@
 import { delay, type AnyHandler } from 'msw'
 import { http, HttpResponse } from 'msw/http'
 import { findMockCategory, mockItems, type MockItem } from '@/mocks/data/items'
-import { mockMovements, mockStocks, type MockStock } from '@/mocks/data/stocks'
+import { mockMovements, mockStocks, toAdjustmentNumber, type MockStock } from '@/mocks/data/stocks'
 import { findMockMyWarehouse, findMockWarehouse, type MockWarehouse } from '@/mocks/data/warehouses'
 import { API_URL, errorResponse, getRequestUser } from '@/mocks/mockUtils'
 import { isBranchRole, ROLE } from '@/shared/auth/permissions'
@@ -478,6 +478,7 @@ export const stockHandlers: AnyHandler[] = [
     if (!existing) mockStocks.push(stock)
     stock.quantity = next
     stock.version += 1
+    const createdAt = nowKst()
     mockMovements.push({
       id: Math.max(...mockMovements.map((movement) => movement.id)) + 1,
       stockId: stock.id,
@@ -489,13 +490,17 @@ export const stockHandlers: AnyHandler[] = [
       newQuantity: next,
       referenceType: 'MANUAL_ADJUSTMENT',
       referenceId: null,
-      referenceNumber: null,
+      referenceNumber: toAdjustmentNumber(
+        createdAt,
+        mockMovements.filter((movement) => movement.referenceType === 'MANUAL_ADJUSTMENT').length +
+          1,
+      ),
       reason: reason as string,
       memo: memo?.trim() || null,
       actorUserId: user.id,
       inputMethod: null,
       unitPrice: null,
-      createdAt: nowKst(),
+      createdAt,
     })
     processedAdjustments.set(idempotencyKey, { signature, stockId: stock.id })
     return ok(toSummaryDtoByStock(stock, item, warehouse), 201)

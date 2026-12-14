@@ -50,7 +50,6 @@ export type StockMovementListItem =
       typeLabel: string
       quantityText: string
       isDecrease: boolean
-      // 작업번호는 목록에서 링크 없이 텍스트로 (조정은 비움)
       referenceText: string
     }
 
