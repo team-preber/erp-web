@@ -116,4 +116,9 @@
     --color-violet: #6d28d9; /* violet.700 현장 출고 배지 */
     --color-violet-subtle: #f5f3ff; /* violet.50 */
     --layout-memo-box-height: 88px; /* 상세 모달 사유 메모 칸 */
+
+    /* 구매 주문 */
+    --color-info: #1d4ed8; /* blue.700 CONFIRMED 배지 */
+    --color-info-subtle: #eff6ff; /* blue.50 */
+    --color-warning-border: #fdba74; /* orange.300 확인 필요 KPI 카드 */
 }

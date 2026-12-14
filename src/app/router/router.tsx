@@ -11,6 +11,7 @@ import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
 import { ChangePasswordPage, LoginPage, MyPage } from '@/features/auth'
 import { ItemListPage } from '@/features/items'
+import { PurchaseOrderListPage } from '@/features/purchaseOrders'
 import { StockListPage, StockMovementListPage } from '@/features/stocks'
 import { WarehouseListPage } from '@/features/warehouses'
 import { UserListPage } from '@/features/users'
@@ -106,7 +107,7 @@ export const router = createBrowserRouter(
                         title: '구매 주문',
                         roles: PERMISSIONS['po.view'],
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <PurchaseOrderListPage />,
                     },
                     {
                       path: ROUTES.poCreate,
@@ -118,7 +119,7 @@ export const router = createBrowserRouter(
                       element: <PlaceholderPage />,
                     },
                     {
-                      path: ROUTES.poDetail(':poNo'),
+                      path: ROUTES.poDetail(':purchaseOrderId'),
                       handle: {
                         screenId: 'PO-03',
                         title: '구매 주문 상세',

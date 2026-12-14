@@ -1,0 +1,13 @@
+import type {
+  PurchaseOrderListRequest,
+  PurchaseOrderOverviewRequest,
+} from '@/features/purchaseOrders/model/purchaseOrder.types'
+
+export const purchaseOrderKeys = {
+  all: ['purchaseOrders'] as const,
+  lists: () => [...purchaseOrderKeys.all, 'list'] as const,
+  list: (request: PurchaseOrderListRequest) => [...purchaseOrderKeys.lists(), request] as const,
+  overviews: () => [...purchaseOrderKeys.all, 'overview'] as const,
+  overview: (request: PurchaseOrderOverviewRequest) =>
+    [...purchaseOrderKeys.overviews(), request] as const,
+}

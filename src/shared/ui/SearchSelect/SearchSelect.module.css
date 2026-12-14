@@ -152,6 +152,13 @@
   white-space: nowrap;
 }
 
+.subLabel {
+  flex-shrink: 0;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
 .inactive {
   color: var(--color-text-muted);
 }

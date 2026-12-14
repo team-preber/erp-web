@@ -738,6 +738,20 @@ const ADJUST_MEMOS: Record<string, string | null> = {
 }
 
 let poSequence = 0
+// 같은 날 같은 권역 창고에 들어온 입고는 한 구매 주문의 품목으로 묶는다 (같은 부품이 또 오면 새 주문)
+const openPurchaseOrders = new Map<string, { id: number; itemIds: Set<number> }>()
+
+function toPurchaseOrderId(base: BaseMovement): number {
+  const key = `${base.warehouseId}-${base.createdAt.slice(0, 10)}`
+  const current = openPurchaseOrders.get(key)
+  if (current && !current.itemIds.has(base.itemId)) {
+    current.itemIds.add(base.itemId)
+    return current.id
+  }
+  poSequence += 1
+  openPurchaseOrders.set(key, { id: poSequence, itemIds: new Set([base.itemId]) })
+  return poSequence
+}
 let soSequence = 0
 let woSequence = 0
 let adjSequence = 0
@@ -770,12 +784,12 @@ function enrichMovement(base: BaseMovement, index: number): MockMovement {
         actorUserId: ACTOR.BRANCH_STAFF,
       }
     }
-    poSequence += 1
+    const poId = toPurchaseOrderId(base)
     return {
       ...common,
       referenceType: 'PURCHASE_ORDER',
-      referenceId: poSequence,
-      referenceNumber: `PO-2026-${String(poSequence).padStart(4, '0')}`,
+      referenceId: poId,
+      referenceNumber: `PO-2026-${String(poId).padStart(4, '0')}`,
       reason: '발주 입고',
       actorUserId: ACTOR.HQ_STAFF,
     }

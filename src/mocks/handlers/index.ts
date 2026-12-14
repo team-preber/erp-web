@@ -1,9 +1,11 @@
 import type { AnyHandler } from 'msw'
 import { authHandlers } from '@/mocks/handlers/auth'
 import { itemHandlers } from '@/mocks/handlers/items'
+import { purchaseOrderHandlers } from '@/mocks/handlers/purchaseOrders'
 import { stockMovementHandlers } from '@/mocks/handlers/stockMovements'
 import { stockHandlers } from '@/mocks/handlers/stocks'
 import { userHandlers } from '@/mocks/handlers/users'
+import { vendorHandlers } from '@/mocks/handlers/vendors'
 import { warehouseHandlers } from '@/mocks/handlers/warehouses'
 
 export const handlers: AnyHandler[] = [
@@ -13,4 +15,6 @@ export const handlers: AnyHandler[] = [
   ...stockHandlers,
   ...stockMovementHandlers,
   ...userHandlers,
+  ...vendorHandlers,
+  ...purchaseOrderHandlers,
 ]
