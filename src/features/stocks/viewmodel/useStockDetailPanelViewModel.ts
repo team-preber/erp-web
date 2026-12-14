@@ -112,9 +112,9 @@ export function useStockDetailPanelViewModel(itemId: number | null) {
     // 최근 이동 5건
     movementRows: (data?.recentMovements ?? []).map(toMovementRow),
 
-    // 재고 이력 화면으로 (이 부품 SKU로 걸러서)
+    // 재고 이력 화면으로 (부품 id로 거르고, 부품 코드는 칩 표시용)
     historyHref: data
-      ? `${ROUTES.inventoryMovements}?${new URLSearchParams({ itemSku: data.itemSku }).toString()}`
+      ? `${ROUTES.inventoryMovements}?${new URLSearchParams({ itemId: String(data.itemId), itemSku: data.itemSku }).toString()}`
       : ROUTES.inventoryMovements,
   }
 }

@@ -1,19 +1,27 @@
 import type { StockMovementType } from '@/features/stocks/model/stock.constants'
-import type { WarehouseType } from '@/features/warehouses/model/warehouse.constants'
 
 // 서버 DTO
 
-// StockMovementResponse
+// StockMovementSummaryResponse (목록)
 export type StockMovementDto = {
   id: number
-  stockId: number
+  itemSku: string
+  itemName: string
+  warehouseName: string
+  movementType: StockMovementType
+  deltaQuantity: number
+  referenceNumber: string | null
+  createdAt: string
+  dayMovementCount: number | null
+}
+
+// StockMovementResponse (상세). 지점 직원은 unitPrice,totalAmount 키 X
+export type StockMovementDetailDto = {
+  id: number
   itemSku: string
   itemName: string
   unit: string
-  warehouseId: number
-  warehouseCode: string
   warehouseName: string
-  warehouseType: WarehouseType
   movementType: StockMovementType
   deltaQuantity: number
   referenceType: string
@@ -21,17 +29,9 @@ export type StockMovementDto = {
   referenceNumber: string | null
   reason: string
   memo: string | null
+  actorEmployeeNumber: string | null
   actorName: string | null
   createdAt: string
-  dayMovementCount: number | null
-}
-
-// StockMovementDetailResponse
-export type StockMovementDetailDto = Omit<StockMovementDto, 'dayMovementCount'> & {
-  previousQuantity: number
-  newQuantity: number
-  actorUserId: number
-  actorEmployeeNumber: string | null
   inputMethod: string | null
   unitPrice?: number | null
   totalAmount?: number | null
@@ -40,7 +40,8 @@ export type StockMovementDetailDto = Omit<StockMovementDto, 'dayMovementCount'> 
 // 목록 요청
 export type StockMovementListRequest = {
   keyword?: string
-  itemSku?: string
+  // 재고 조회 상세 패널에서 들어올 때 부품 정확 일치
+  itemId?: number
   warehouseId?: number
   movementTypes?: StockMovementType
   startDate: string
@@ -56,11 +57,9 @@ export type StockMovement = {
   id: number
   itemSku: string
   itemName: string
-  unit: string
   warehouseName: string
   movementType: StockMovementType
   deltaQuantity: number
-  referenceType: string
   referenceNumber: string | null
   createdAt: string
   dayMovementCount: number | null
@@ -79,12 +78,9 @@ export type StockMovementDetail = {
   itemSku: string
   itemName: string
   unit: string
-  warehouseCode: string
   warehouseName: string
   movementType: StockMovementType
   deltaQuantity: number
-  previousQuantity: number
-  newQuantity: number
   referenceType: string
   referenceId: number | null
   referenceNumber: string | null

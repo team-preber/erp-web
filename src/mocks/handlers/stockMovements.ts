@@ -19,7 +19,6 @@ const SORTABLE_FIELDS = [
   'warehouseName',
   'movementType',
   'deltaQuantity',
-  'actorName',
 ] as const
 type SortField = (typeof SORTABLE_FIELDS)[number]
 const PAGE_SIZES = [10, 20, 50]
@@ -49,28 +48,17 @@ function canSee(user: MockUser, movement: MockMovement): boolean {
   return findMockMyWarehouse(user)?.id === movement.warehouseId
 }
 
+// StockMovementSummaryResponse (목록)
 function toDto(movement: MockMovement) {
   const item = mockItems.find((candidate) => candidate.id === movement.itemId)
-  const warehouse = findMockWarehouse(movement.warehouseId)
-  const actor = findMockUserById(movement.actorUserId)
   return {
     id: movement.id,
-    stockId: movement.stockId,
     itemSku: item?.sku ?? 'unknown',
     itemName: item?.name ?? 'unknown',
-    unit: item?.unit ?? 'EA',
-    warehouseId: movement.warehouseId,
-    warehouseCode: warehouse?.code ?? 'unknown',
-    warehouseName: warehouse?.name ?? 'unknown',
-    warehouseType: warehouse?.type ?? 'BRANCH',
+    warehouseName: findMockWarehouse(movement.warehouseId)?.name ?? 'unknown',
     movementType: movement.movementType,
     deltaQuantity: movement.deltaQuantity,
-    referenceType: movement.referenceType,
-    referenceId: movement.referenceId,
     referenceNumber: movement.referenceNumber,
-    reason: movement.reason,
-    memo: movement.memo,
-    actorName: actor?.name ?? null,
     createdAt: movement.createdAt,
   }
 }
@@ -91,8 +79,6 @@ function compareMovements(field: SortField, direction: 'asc' | 'desc') {
         return sign * a.movementType.localeCompare(b.movementType) || byId
       case 'deltaQuantity':
         return sign * (a.deltaQuantity - b.deltaQuantity) || byId
-      case 'actorName':
-        return sign * (a.actorName ?? '').localeCompare(b.actorName ?? '', 'ko') || byId
     }
   }
 }
@@ -105,7 +91,7 @@ export const stockMovementHandlers: AnyHandler[] = [
     if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
     const params = new URL(request.url).searchParams
     const keyword = (params.get('keyword') ?? '').trim().toLowerCase()
-    const itemSku = params.get('itemSku')
+    const itemId = params.get('itemId')
     const warehouseId = params.get('warehouseId')
     const warehouseType = params.get('warehouseType')
     const movementTypes = params.getAll('movementTypes')
@@ -126,6 +112,9 @@ export const stockMovementHandlers: AnyHandler[] = [
     }
     if (!isSortField(sortField) || (sortDirection !== 'asc' && sortDirection !== 'desc')) {
       return errorResponse(400, 'SORT_NOT_ALLOWED', '정렬 조건이 올바르지 않습니다')
+    }
+    if (itemId !== null && !/^[1-9]\d*$/.test(itemId)) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '부품 조건이 올바르지 않습니다')
     }
     if (warehouseType !== null && isBranchRole(user.role)) {
       return errorResponse(400, 'INVALID_INPUT_VALUE', '창고 구분은 지정할 수 없습니다')
@@ -161,6 +150,7 @@ export const stockMovementHandlers: AnyHandler[] = [
         if (!canSee(user, movement)) return false
         const day = dayOf(movement)
         if (day < startDate || day > endDate) return false
+        if (itemId !== null && movement.itemId !== Number(itemId)) return false
         if (warehouseId !== null && movement.warehouseId !== Number(warehouseId)) return false
         if (
           warehouseType !== null &&
@@ -184,10 +174,9 @@ export const stockMovementHandlers: AnyHandler[] = [
       .map(toDto)
       .filter(
         (dto) =>
-          (!itemSku || dto.itemSku === itemSku) &&
-          (!keyword ||
-            dto.itemSku.toLowerCase().includes(keyword) ||
-            dto.itemName.toLowerCase().includes(keyword)),
+          !keyword ||
+          dto.itemSku.toLowerCase().includes(keyword) ||
+          dto.itemName.toLowerCase().includes(keyword),
       )
       .sort(compareMovements(sortField, sortDirection))
 
@@ -221,6 +210,7 @@ export const stockMovementHandlers: AnyHandler[] = [
     if (!movement || !canSee(user, movement)) {
       return errorResponse(404, 'STOCK_MOVEMENT_NOT_FOUND', '재고 이동 이력을 찾을 수 없습니다')
     }
+    const item = mockItems.find((candidate) => candidate.id === movement.itemId)
     const actor = findMockUserById(movement.actorUserId)
     const isFieldOutbound = movement.movementType === 'FIELD_OUTBOUND'
     const amount = {
@@ -230,12 +220,23 @@ export const stockMovementHandlers: AnyHandler[] = [
           ? Math.abs(movement.deltaQuantity) * movement.unitPrice
           : null,
     }
+    // StockMovementResponse (작업자 id는 응답에 넣지 않는다)
     return ok({
-      ...toDto(movement),
-      previousQuantity: movement.previousQuantity,
-      newQuantity: movement.newQuantity,
-      actorUserId: movement.actorUserId,
+      id: movement.id,
+      itemSku: item?.sku ?? 'unknown',
+      itemName: item?.name ?? 'unknown',
+      unit: item?.unit ?? 'EA',
+      warehouseName: findMockWarehouse(movement.warehouseId)?.name ?? 'unknown',
+      movementType: movement.movementType,
+      deltaQuantity: movement.deltaQuantity,
+      referenceType: movement.referenceType,
+      referenceId: movement.referenceId,
+      referenceNumber: movement.referenceNumber,
+      reason: movement.reason,
+      memo: movement.memo,
       actorEmployeeNumber: actor?.employeeNo ?? null,
+      actorName: actor?.name ?? null,
+      createdAt: movement.createdAt,
       inputMethod: movement.inputMethod,
       ...(user.role === ROLE.BRANCH_STAFF ? {} : amount),
     })

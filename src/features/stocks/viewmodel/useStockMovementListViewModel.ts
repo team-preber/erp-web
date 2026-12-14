@@ -158,7 +158,8 @@ export function useStockMovementListViewModel() {
   const range = defaultRange()
   const { params, setParams, resetParams } = useListParams({
     q: '',
-    // 재고 조회 상세 패널에서 들어오면 부품 코드 정확 일치로 거른다
+    // 재고 조회 상세 패널에서 들어오면 부품 id로 거른다. itemSku는 칩 표시용 (요청에는 안 보냄)
+    itemId: '',
     itemSku: '',
     warehouse: ALL_WAREHOUSES,
     type: STOCK_MOVEMENT_TYPE_FILTER.ALL as string,
@@ -194,6 +195,7 @@ export function useStockMovementListViewModel() {
     ? params.size
     : STOCK_MOVEMENT_DEFAULT_PAGE_SIZE
   const warehouseId = /^\d+$/.test(params.warehouse) ? Number(params.warehouse) : undefined
+  const itemId = /^[1-9]\d*$/.test(params.itemId) ? Number(params.itemId) : undefined
   const to = isDate(params.to) ? params.to : range.to
   const from = isDate(params.from) ? clampFrom(params.from, to) : range.from
   // 시작일이 종료일보다 늦으면 조회 x
@@ -201,7 +203,7 @@ export function useStockMovementListViewModel() {
 
   const request: StockMovementListRequest = {
     keyword: params.q.trim() || undefined,
-    itemSku: params.itemSku || undefined,
+    itemId,
     warehouseId,
     movementTypes: type === STOCK_MOVEMENT_TYPE_FILTER.ALL ? undefined : type,
     startDate: from,
@@ -244,9 +246,9 @@ export function useStockMovementListViewModel() {
     keywordDraft,
     changeKeywordDraft: setKeywordDraft,
     search: () => setParams({ q: keywordDraft.trim(), page: 1 }),
-    // 재고 조회에서 들어온 부품 코드 필터 (x로 해제)
-    itemSku: params.itemSku,
-    clearItemSku: () => setParams({ itemSku: '', page: 1 }),
+    // 재고 조회에서 들어온 부품 필터 (x로 해제). 부품 코드가 없으면 대신 문구로
+    itemSku: itemId === undefined ? '' : params.itemSku || '선택한 부품',
+    clearItemSku: () => setParams({ itemId: '', itemSku: '', page: 1 }),
 
     // 창고 (하나만, 창고명 검색)
     warehouse: warehouseId === undefined ? ALL_WAREHOUSES : String(warehouseId),
