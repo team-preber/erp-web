@@ -10,6 +10,8 @@ export type SearchSelectOption = {
   group?: string
   // 고를 수는 있지만 흐리게 + 비활성으로 표시하고 묶음 맨 아래로 보낸다 (예: 거래 중단 공급사)
   isInactive?: boolean
+  // 이름 옆에 작게 보이고 검색에도 쓰인다 (예: 공급사 코드)
+  subLabel?: string
 }
 
 type OptionGroup = {
@@ -38,11 +40,12 @@ type SearchSelectProps = {
 
 const NO_GROUP = ''
 
-// 이름 부분 검색
+// 이름 부분 검색 (subLabel이 있으면 함께)
 const matchesQuery = (option: SearchSelectOption, query: string) => {
   const keyword = query.trim().toLowerCase()
   if (!keyword) return true
-  return option.value !== '' && option.label.toLowerCase().includes(keyword)
+  const text = `${option.label} ${option.subLabel ?? ''}`.toLowerCase()
+  return option.value !== '' && text.includes(keyword)
 }
 
 // 제목 없는 묶음('전체' 등)을 맨 앞에, 그 뒤로 group이 처음 나온 순서대로. 묶음 안에서는 활성 → 비활성
@@ -152,6 +155,9 @@ export function SearchSelect({
                             className={clsx(styles.item, option.isInactive && styles.inactive)}
                           >
                             <span className={styles.itemLabel}>{option.label}</span>
+                            {option.subLabel && (
+                              <span className={styles.subLabel}>{option.subLabel}</span>
+                            )}
                             {option.isInactive && (
                               <span className={styles.inactiveTag}>비활성</span>
                             )}

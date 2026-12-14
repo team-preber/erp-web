@@ -1,0 +1,195 @@
+import { delay, type AnyHandler } from 'msw'
+import { http } from 'msw/http'
+import {
+  addDays,
+  isOverdue,
+  mockPurchaseOrders,
+  todayKst,
+  toPurchaseOrderSummaryDto,
+  type MockPurchaseOrder,
+  type MockPurchaseOrderStatus,
+} from '@/mocks/data/purchaseOrders'
+import { findMockVendor } from '@/mocks/data/vendors'
+import { API_URL, errorResponse, getRequestUser, ok } from '@/mocks/mockUtils'
+import { isBranchRole } from '@/shared/auth/permissions'
+
+const STATUSES: readonly MockPurchaseOrderStatus[] = ['DRAFT', 'CONFIRMED', 'RECEIVED', 'CANCELED']
+const DEFAULT_STATUSES: readonly MockPurchaseOrderStatus[] = ['DRAFT', 'CONFIRMED', 'RECEIVED']
+const SORTABLE_FIELDS = [
+  'orderNumber',
+  'vendorName',
+  'createdAt',
+  'expectedArrivalDate',
+  'lineCount',
+  'totalQuantity',
+  'totalAmount',
+  'status',
+] as const
+type SortField = (typeof SORTABLE_FIELDS)[number]
+type SummaryDto = ReturnType<typeof toPurchaseOrderSummaryDto>
+// 주문 번호 단독 조회 여부를 가르는 검색 조건 (페이지,정렬 제외)
+const FILTER_KEYS = ['keyword', 'status', 'vendorId', 'warehouseId', 'from', 'to', 'overdue']
+const PAGE_SIZES = [10, 20, 50]
+const DEFAULT_DAYS = 90
+const MAX_DAYS = 365
+const DAY_MS = 24 * 60 * 60 * 1000
+
+function isStatus(value: string): value is MockPurchaseOrderStatus {
+  return STATUSES.some((status) => status === value)
+}
+
+function isSortField(value: string): value is SortField {
+  return SORTABLE_FIELDS.some((field) => field === value)
+}
+
+function isDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value)
+}
+
+// 등록일 기간: 둘 다 생략하면 오늘 포함 90일, 하나만 주면 400, 역전,365일 초과 400
+function parseRange(params: URLSearchParams) {
+  const from = params.get('from')
+  const to = params.get('to')
+  if (from === null && to === null) {
+    const today = todayKst()
+    return { from: addDays(today, -(DEFAULT_DAYS - 1)), to: today }
+  }
+  if (from === null || to === null || !isDate(from) || !isDate(to)) return null
+  const days = (Date.parse(to) - Date.parse(from)) / DAY_MS + 1
+  if (days < 1 || days > MAX_DAYS) return null
+  return { from, to }
+}
+
+function inRange(order: MockPurchaseOrder, range: { from: string; to: string }): boolean {
+  const day = order.createdAt.slice(0, 10)
+  return day >= range.from && day <= range.to
+}
+
+function matchesId(value: string | null, id: number): boolean {
+  return value === null || value === '' || Number(value) === id
+}
+
+// NULL은 방향과 관계없이 마지막, 동률은 id DESC
+function compareOrders(field: SortField, direction: 'asc' | 'desc') {
+  const sign = direction === 'asc' ? 1 : -1
+  return (a: SummaryDto, b: SummaryDto): number => {
+    const byId = b.id - a.id
+    switch (field) {
+      case 'orderNumber':
+        return sign * a.orderNumber.localeCompare(b.orderNumber) || byId
+      case 'vendorName':
+        return sign * a.vendorName.localeCompare(b.vendorName, 'ko') || byId
+      case 'createdAt':
+        return sign * a.createdAt.localeCompare(b.createdAt) || byId
+      case 'expectedArrivalDate':
+        return sign * a.expectedArrivalDate.localeCompare(b.expectedArrivalDate) || byId
+      case 'lineCount':
+        return sign * (a.lineCount - b.lineCount) || byId
+      case 'totalQuantity':
+        if (a.totalQuantity === null || b.totalQuantity === null) {
+          return (a.totalQuantity === null ? 1 : 0) - (b.totalQuantity === null ? 1 : 0) || byId
+        }
+        return sign * (a.totalQuantity - b.totalQuantity) || byId
+      case 'totalAmount':
+        return sign * (a.totalAmount - b.totalAmount) || byId
+      case 'status':
+        return sign * (STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status)) || byId
+    }
+  }
+}
+
+export const purchaseOrderHandlers: AnyHandler[] = [
+  // 구매 주문 KPI (상태,overdue,페이지,정렬과 무관하게 집계)
+  http.get(`${API_URL}/purchase-orders/overview`, async ({ request }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (isBranchRole(user.role)) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
+    const params = new URL(request.url).searchParams
+    const range = parseRange(params)
+    if (!range) return errorResponse(400, 'INVALID_DATE_RANGE', '조회 기간이 올바르지 않습니다')
+
+    const orders = mockPurchaseOrders.filter(
+      (order) =>
+        matchesId(params.get('vendorId'), order.vendorId) &&
+        matchesId(params.get('warehouseId'), order.warehouseId) &&
+        inRange(order, range),
+    )
+    return ok({
+      totalCount: orders.filter((order) => order.status !== 'CANCELED').length,
+      draftCount: orders.filter((order) => order.status === 'DRAFT').length,
+      confirmedCount: orders.filter((order) => order.status === 'CONFIRMED').length,
+      overdueCount: orders.filter(isOverdue).length,
+    })
+  }),
+
+  // 구매 주문 목록
+  http.get(`${API_URL}/purchase-orders`, async ({ request }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (isBranchRole(user.role)) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
+    const params = new URL(request.url).searchParams
+    const keyword = (params.get('keyword') ?? '').trim().toLowerCase()
+    const statusParams = params.getAll('status')
+    const orderNumber = params.get('orderNumber')
+    const page = Number(params.get('page') ?? 0)
+    const size = Number(params.get('size') ?? 10)
+    const [sortField = 'createdAt', sortDirection = 'desc'] = (
+      params.get('sort') ?? 'createdAt,desc'
+    ).split(',')
+
+    if (statusParams.some((status) => !isStatus(status))) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '주문 상태가 올바르지 않습니다')
+    }
+    if (!PAGE_SIZES.includes(size) || !Number.isInteger(page) || page < 0) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '페이지 조건이 올바르지 않습니다')
+    }
+    if (!isSortField(sortField) || (sortDirection !== 'asc' && sortDirection !== 'desc')) {
+      return errorResponse(400, 'SORT_NOT_ALLOWED', '정렬 조건이 올바르지 않습니다')
+    }
+    const vendorId = params.get('vendorId')
+    if (vendorId && !findMockVendor(Number(vendorId))) {
+      return errorResponse(404, 'VENDOR_NOT_FOUND', '공급사를 찾을 수 없습니다')
+    }
+
+    let orders: MockPurchaseOrder[]
+    // 주문 번호만 주면 기간,상태 기본값 없이 정확히 일치하는 0~1건
+    if (orderNumber && !FILTER_KEYS.some((key) => params.has(key))) {
+      orders = mockPurchaseOrders.filter((order) => order.orderNumber === orderNumber)
+    } else {
+      const range = parseRange(params)
+      if (!range) return errorResponse(400, 'INVALID_DATE_RANGE', '조회 기간이 올바르지 않습니다')
+      const statuses = statusParams.length > 0 ? statusParams : DEFAULT_STATUSES
+      const overdue = params.get('overdue')
+      orders = mockPurchaseOrders.filter((order) => {
+        const vendorName = findMockVendor(order.vendorId)?.name.toLowerCase() ?? ''
+        return (
+          (!keyword ||
+            order.orderNumber.toLowerCase().includes(keyword) ||
+            vendorName.includes(keyword)) &&
+          statuses.some((status) => status === order.status) &&
+          matchesId(vendorId, order.vendorId) &&
+          matchesId(params.get('warehouseId'), order.warehouseId) &&
+          (!orderNumber || order.orderNumber === orderNumber) &&
+          (overdue === null || String(isOverdue(order)) === overdue) &&
+          inRange(order, range)
+        )
+      })
+    }
+
+    const sorted = orders
+      .map(toPurchaseOrderSummaryDto)
+      .sort(compareOrders(sortField, sortDirection))
+    const content = sorted.slice(page * size, page * size + size)
+    const totalPages = Math.ceil(sorted.length / size)
+    return ok({
+      content,
+      page,
+      size,
+      totalElements: sorted.length,
+      totalPages,
+      hasNext: page + 1 < totalPages,
+    })
+  }),
+]
