@@ -48,6 +48,14 @@ function parseUserId(value: string | undefined): number {
   return userId
 }
 
+// 비활성화 · 활성화 확인창을 열 때 고정하는 의도
+const STATUS_INTENT = {
+  DEACTIVATE: 'DEACTIVATE',
+  ACTIVATE: 'ACTIVATE',
+} as const
+
+type StatusIntent = (typeof STATUS_INTENT)[keyof typeof STATUS_INTENT]
+
 // 비밀번호 초기화 결과. 요청할 때의 대상 계정과 발급된 비밀번호를 묶어 둔다
 type IssuedPassword = {
   name: string
@@ -106,7 +114,7 @@ export function useUserDetailViewModel() {
   const branches = useBranches()
   const updateUser = useUpdateUser()
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false)
-  const [isStatusConfirmOpen, setIsStatusConfirmOpen] = useState(false)
+  const [statusIntent, setStatusIntent] = useState<StatusIntent | null>(null)
   const [statusError, setStatusError] = useState('')
   const changeStatus = useChangeUserStatus()
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false)
@@ -194,26 +202,28 @@ export function useUserDetailViewModel() {
     )
   }
 
-  // isActive = "활성화할 것인가". 지금 정지 상태면 활성화, 아니면 정지
+  // 요청은 확인창을 열 때 고정한 의도로 보낸다. 창이 열린 동안 상태가 다시 조회돼도 반대 동작이 나가지 않는다
   const confirmStatusChange = () => {
+    if (!statusIntent) return
+    const isActivating = statusIntent === STATUS_INTENT.ACTIVATE
     changeStatus.mutate(
-      { userId, isActive: isSuspended },
+      { userId, isActive: isActivating },
       {
         onSuccess: (updated) => {
           toast.success(
-            isSuspended
+            isActivating
               ? `${updated.name} 사용자를 다시 활성화했습니다`
               : `${updated.name} 사용자를 비활성화했습니다`,
           )
-          setIsStatusConfirmOpen(false)
+          setStatusIntent(null)
         },
-        // 409(본인 계정 등)는 확인창 안에, 나머지는 공통 실패 토스트가 띄운다
+        // 409(본인 계정 · 이미 바뀐 상태 등)는 확인창 안에, 나머지는 공통 실패 토스트가 띄운다
         onError: (error) => {
           if (isApiError(error) && error.status === 409) {
             setStatusError(error.message)
             return
           }
-          setIsStatusConfirmOpen(false)
+          setStatusIntent(null)
         },
       },
     )
@@ -282,20 +292,23 @@ export function useUserDetailViewModel() {
       setIsEditing(false)
     },
 
-    // 비활성화 · 활성화
+    // 비활성화 · 활성화 버튼 (지금 상태 기준)
     statusActionLabel: isSuspended ? '활성화' : '비활성화',
     isStatusActionDisabled: isSelf,
     statusActionTitle: isSelf ? '본인 계정은 비활성화할 수 없습니다' : '',
     isSuspendAction: !isSuspended,
     openStatusChange: () => {
       setStatusError('')
-      setIsStatusConfirmOpen(true)
+      setStatusIntent(isSuspended ? STATUS_INTENT.ACTIVATE : STATUS_INTENT.DEACTIVATE)
     },
-    isStatusConfirmOpen,
+    // 확인창 (열 때 고정한 의도 기준)
+    isStatusConfirmOpen: statusIntent !== null,
+    isDeactivateConfirm: statusIntent === STATUS_INTENT.DEACTIVATE,
+    statusConfirmLabel: statusIntent === STATUS_INTENT.ACTIVATE ? '활성화' : '비활성화',
     statusError,
     isChangingStatus: changeStatus.isPending,
     closeStatusChange: () => {
-      if (!changeStatus.isPending) setIsStatusConfirmOpen(false)
+      if (!changeStatus.isPending) setStatusIntent(null)
     },
     confirmStatusChange,
 

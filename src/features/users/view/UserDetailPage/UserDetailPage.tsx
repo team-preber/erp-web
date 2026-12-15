@@ -220,14 +220,14 @@ function UserDetailContent() {
 
       <ConfirmDialog
         isOpen={vm.isStatusConfirmOpen}
-        title={vm.isSuspendAction ? '사용자를 비활성화할까요?' : '사용자를 다시 활성화할까요?'}
+        title={vm.isDeactivateConfirm ? '사용자를 비활성화할까요?' : '사용자를 다시 활성화할까요?'}
         description={
           <>
             <p className={styles.dialogTarget}>
               <span className={styles.dialogCode}>{vm.employeeNo}</span> · {vm.name}
             </p>
             <p className={styles.dialogHint}>
-              {vm.isSuspendAction
+              {vm.isDeactivateConfirm
                 ? '비활성 사용자는 로그인할 수 없습니다. 등록 · 처리 이력은 그대로 남습니다.'
                 : '다시 로그인할 수 있게 됩니다.'}
             </p>
@@ -238,8 +238,8 @@ function UserDetailContent() {
             )}
           </>
         }
-        confirmLabel={vm.statusActionLabel}
-        tone={vm.isSuspendAction ? 'danger' : 'primary'}
+        confirmLabel={vm.statusConfirmLabel}
+        tone={vm.isDeactivateConfirm ? 'danger' : 'primary'}
         isPending={vm.isChangingStatus}
         onConfirm={vm.confirmStatusChange}
         onClose={vm.closeStatusChange}
