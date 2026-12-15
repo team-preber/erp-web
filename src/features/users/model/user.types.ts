@@ -1,7 +1,7 @@
 // 서버 응답, 요청
 // TODO(지석): 스웨거 확인 후 수정 (M1~M6 U2 필드명, 검색 파라미터)
 
-import type { AuthUser, TenancyType, UserDto, UserStatus } from '@/shared/auth/types.ts'
+import type { TenancyType, UserDto, UserStatus } from '@/shared/auth/types.ts'
 import type { Role } from '@/shared/auth/permissions.ts'
 
 export type AdminUserDto = UserDto & {
@@ -49,8 +49,16 @@ export type CreateUserRequest = UpdateUserRequest & {
   employeeNo: string
 }
 
-// 로그인 사용자(AuthUser)와 같은 기본 정보 + 관리용 날짜. 날짜 null은 ''
-export type User = AuthUser & {
+// 사용자 관리 화면용. 서버 null은 Repository에서 정리 (position · 날짜는 '')
+// TODO(지석): 사용자 관리 명세 반영 때 소속을 warehouseId로 바꾼다
+export type User = {
+  id: number
+  employeeNo: string
+  name: string
+  position: string
+  role: Role
+  tenancy: { type: TenancyType; id: string; name: string }
+  status: UserStatus
   createdAt: string
   updatedAt: string
   lastLoginAt: string
