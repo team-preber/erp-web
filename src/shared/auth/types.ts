@@ -15,7 +15,13 @@ export const TENANCY_TYPE = {
 
 export type TenancyType = (typeof TENANCY_TYPE)[keyof typeof TENANCY_TYPE]
 
-// TODO(지석): 스웨거 확인 후 수정 (JSON 필드명 · A1 응답에 user가 오는지)
+// 서버 인증 오류 코드 중 shared(인터셉터)가 알아야 하는 것
+export const AUTH_ERROR_CODE = {
+  // 비밀번호 변경이 필요한 토큰으로 허용되지 않은 API를 호출함 (403)
+  PASSWORD_CHANGE_REQUIRED: 'AUTH-PASSWORD_CHANGE_REQUIRED',
+} as const
+
+// TODO(지석): 사용자 관리 명세 반영(별도 브랜치) 후 삭제. 지금은 users 도메인과 목만 쓰는 옛 모양이다
 export type UserDto = {
   id: number
   employeeNo: string
@@ -29,34 +35,55 @@ export type UserDto = {
   passwordChangeRequired: boolean
 }
 
-export type AuthResponseDto = {
-  accessToken: string
-  user: UserDto
+/** AU-01 · AU-02 · AU-04 응답의 user */
+export type AuthUserDto = {
+  id: number
+  employeeNumber: string
+  name: string
+  role: Role
+  tenancyType: TenancyType
+  // 지점 창고 ID. 본사는 null
+  warehouseId: number | null
+  // 소속 표시명 (본사 또는 지점 창고명)
+  warehouseName: string
 }
 
+export type AuthResponseDto = {
+  accessToken: string
+  tokenType: string
+  expiresIn: number
+  passwordChangeRequired: boolean
+  user: AuthUserDto
+}
+
+export type AuthSession = {
+  accessToken: string
+  user: AuthUser
+}
+
+/** 로그인한 사용자. 서버 필드명과 상관없이 화면이 쓰는 이름으로 둔다 */
 export type AuthUser = {
   id: number
   employeeNo: string
   name: string
-  // 서버 null을 여기서 정리 (화면은 빈 문자열이면 숨김)
-  position: string
   role: Role
-  tenancy: { type: TenancyType; id: string; name: string }
-  status: UserStatus
-  // TODO(지석): AU-02 강제 이동 기준이 pwdChangeRequired인지 PENDING인지 백엔드 확인
+  tenancy: { type: TenancyType; warehouseId: number | null; name: string }
   shouldChangePassword: boolean
 }
 
-/** 서버 UserDto를 화면용 AuthUser로 변환한다 */
-export function toAuthUser(dto: UserDto): AuthUser {
+/** LoginResponse를 화면용 세션으로 변환한다 */
+export function toAuthSession(dto: AuthResponseDto): AuthSession {
+  const { user } = dto
   return {
-    id: dto.id,
-    employeeNo: dto.employeeNo,
-    name: dto.name,
-    position: dto.position ?? '',
-    role: dto.role,
-    tenancy: { type: dto.tenancyType, id: dto.tenancyId, name: dto.tenancyName },
-    status: dto.status,
-    shouldChangePassword: dto.passwordChangeRequired,
+    accessToken: dto.accessToken,
+    user: {
+      id: user.id,
+      employeeNo: user.employeeNumber,
+      name: user.name,
+      role: user.role,
+      tenancy: { type: user.tenancyType, warehouseId: user.warehouseId, name: user.warehouseName },
+      // 비밀번호 변경 필요 여부는 user 밖에 있다
+      shouldChangePassword: dto.passwordChangeRequired,
+    },
   }
 }

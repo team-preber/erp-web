@@ -225,15 +225,6 @@ export function toUserDto({
   return dto
 }
 
-/** U1 응답용: UserDto + 가입일 · 비밀번호 변경일 */
-export function toMyProfileDto(user: MockUser) {
-  return {
-    ...toUserDto(user),
-    createdAt: user.createdAt,
-    passwordChangedAt: user.passwordChangedAt,
-  }
-}
-
 /** M1~M5 응답용: UserDto + 관리용 날짜 */
 export function toAdminUserDto(user: MockUser) {
   return {

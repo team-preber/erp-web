@@ -44,7 +44,7 @@ export function ChangePasswordPage() {
             type="password"
             placeholder="초기 비밀번호를 입력하세요"
             autoComplete="current-password"
-            maxLength={64}
+            maxLength={vm.passwordMaxLength}
             autoFocus
             className={styles.authInput}
             shouldReserveMessage
@@ -56,7 +56,7 @@ export function ChangePasswordPage() {
             type="password"
             placeholder="새 비밀번호를 입력하세요"
             autoComplete="new-password"
-            maxLength={64}
+            maxLength={vm.passwordMaxLength}
             className={styles.authInput}
             shouldReserveMessage
             hint="아래 규칙을 모두 충족해야 합니다"
@@ -68,7 +68,7 @@ export function ChangePasswordPage() {
             type="password"
             placeholder="새 비밀번호를 한 번 더 입력하세요"
             autoComplete="new-password"
-            maxLength={64}
+            maxLength={vm.passwordMaxLength}
             className={styles.authInput}
             shouldReserveMessage
             hint={vm.confirmHint}

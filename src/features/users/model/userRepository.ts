@@ -11,14 +11,19 @@ import type {
   UserListRequest,
   UserPage,
 } from '@/features/users/model/user.types.ts'
-import { toAuthUser } from '@/shared/auth/types.ts'
 import { client } from '@/shared/api/client.ts'
 import type { ApiResponse, PageResponse } from '@/shared/api/types.ts'
 import { unwrap } from '@/shared/api/unwrap.ts'
 
 function toUser(dto: AdminUserDto): User {
   return {
-    ...toAuthUser(dto),
+    id: dto.id,
+    employeeNo: dto.employeeNo,
+    name: dto.name,
+    position: dto.position ?? '',
+    role: dto.role,
+    tenancy: { type: dto.tenancyType, id: dto.tenancyId, name: dto.tenancyName },
+    status: dto.status,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
     lastLoginAt: dto.lastLoginAt ?? '',

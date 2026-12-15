@@ -24,7 +24,6 @@ export function MyPage() {
               <span className={styles.avatar} aria-hidden>
                 <UserRound />
               </span>
-              {/* TODO(지석): 프로필 사진 API가 정해지면 "사진 변경" 버튼 추가 */}
               <p className={styles.name}>{vm.name}</p>
             </section>
 
@@ -62,7 +61,7 @@ export function MyPage() {
 
             <section className={styles.card}>
               <h2 className={styles.cardTitle}>최근 활동 내역</h2>
-              {/* TODO(지석): 활동 로그 API(일시 · 구분 · 내용 · 접속 IP)가 정해지면 표로 교체 */}
+              {/* TODO(지석): US-02 내 최근 로그인 기록 API(로그인 일시 · IP · 브라우저)로 표 교체 */}
               <p className={styles.empty}>최근 활동 내역이 없습니다</p>
             </section>
           </div>
