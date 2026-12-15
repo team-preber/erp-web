@@ -158,8 +158,7 @@ export const authHandlers: AnyHandler[] = [
     user.passwordChangedAt = new Date().toISOString()
     user.passwordChangeRequired = false
     if (user.status === USER_STATUS.PENDING) user.status = USER_STATUS.ACTIVE
-    // 서버는 refresh 계열을 새로 만든다. 목에서는 세션을 다시 저장하는 것으로 흉내 낸다
-    saveMockSession(user.employeeNo)
+    // 목 세션은 사번만 저장하므로 다시 저장하지 않는다 (요청 중 로그아웃한 세션을 되살리지 않게)
     return sessionResponse(user)
   }),
 
