@@ -10,4 +10,6 @@ export const purchaseOrderKeys = {
   overviews: () => [...purchaseOrderKeys.all, 'overview'] as const,
   overview: (request: PurchaseOrderOverviewRequest) =>
     [...purchaseOrderKeys.overviews(), request] as const,
+  detail: (purchaseOrderId: number) =>
+    [...purchaseOrderKeys.all, 'detail', purchaseOrderId] as const,
 }

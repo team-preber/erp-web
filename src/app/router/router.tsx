@@ -11,10 +11,10 @@ import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
 import { ChangePasswordPage, LoginPage, MyPage } from '@/features/auth'
 import { ItemListPage } from '@/features/items'
-import { PurchaseOrderListPage } from '@/features/purchaseOrders'
+import { PurchaseOrderDetailPage, PurchaseOrderListPage } from '@/features/purchaseOrders'
 import { StockListPage, StockMovementListPage } from '@/features/stocks'
 import { WarehouseListPage } from '@/features/warehouses'
-import { UserDetailPage, UserListPage } from '@/features/users'
+import { UserListPage } from '@/features/users'
 
 // handle.roles를 생략한 화면은 로그인한 모든 역할이 볼 수 있다 (부품 · 창고 · 재고 조회 등)
 // 화면을 구현하면 element의 PlaceholderPage를 해당 도메인의 Page로 바꾼다
@@ -74,7 +74,7 @@ export const router = createBrowserRouter(
                         title: '사용자 상세',
                         roles: PERMISSIONS['user.manage'],
                       } satisfies RouteHandle,
-                      element: <UserDetailPage />,
+                      element: <PlaceholderPage />,
                     },
 
                     // items · warehouses · inventory
@@ -125,7 +125,7 @@ export const router = createBrowserRouter(
                         title: '구매 주문 상세',
                         roles: PERMISSIONS['po.view'],
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <PurchaseOrderDetailPage />,
                     },
                     {
                       path: ROUTES.vendors,

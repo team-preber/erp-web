@@ -70,3 +70,22 @@ export const PURCHASE_ORDER_MAX_DAYS = 365
 export const PURCHASE_ORDER_SOON_DAYS = 7
 
 export const PURCHASE_ORDER_KEYWORD_MAX_LENGTH = 50
+
+// 입고 메모, 취소 사유 최대 길이
+export const PURCHASE_ORDER_MEMO_MAX_LENGTH = 500
+
+// 변경 이력 문구 (서버는 newStatus만 준다)
+export const PURCHASE_ORDER_HISTORY_LABEL: Record<PurchaseOrderStatus, string> = {
+  DRAFT: '구매 주문 등록',
+  CONFIRMED: '발주 확정',
+  RECEIVED: '전량 입고',
+  CANCELED: '구매 주문 취소',
+}
+
+// 주문 정보의 진행 단계
+export const PURCHASE_ORDER_STEP_LABEL: Record<PurchaseOrderStatus, string> = {
+  DRAFT: '확정 대기',
+  CONFIRMED: '확정 완료, 입고 대기',
+  RECEIVED: '입고 완료',
+  CANCELED: '취소됨',
+}

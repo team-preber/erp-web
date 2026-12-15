@@ -1,4 +1,5 @@
 import type { PurchaseOrderStatus } from '@/features/purchaseOrders/model/purchaseOrder.constants'
+import type { Role } from '@/shared/auth/permissions'
 
 // 서버 DTO
 
@@ -76,3 +77,100 @@ export type PurchaseOrderPage = {
 }
 
 export type PurchaseOrderOverview = PurchaseOrderOverviewDto
+
+// 상세 (PurchaseOrderDetail = Summary + 아래)
+
+export type PurchaseOrderLineDto = {
+  lineNumber: number
+  itemSku: string
+  itemName: string
+  unit: string
+  quantity: number
+  unitPrice: number
+  lineAmount: number
+  // 조회 시점 납품 창고 현재고. 재고 조회 실패면 null
+  currentQuantity: number | null
+}
+
+export type PurchaseOrderHistoryDto = {
+  id: number
+  // 이 이력으로 바뀐 상태 (DRAFT=등록, CONFIRMED=확정, RECEIVED=입고, CANCELED=취소)
+  newStatus: PurchaseOrderStatus
+  actorUserId: number
+  actorName: string
+  actorRole: Role
+  createdAt: string
+}
+
+export type PurchaseOrderDetailDto = PurchaseOrderSummaryDto & {
+  updatedAt: string
+  memo: string | null
+  createdByUserId: number
+  createdByName: string | null
+  createdByRole: Role
+  confirmedByUserId: number | null
+  confirmedByName: string | null
+  confirmedByRole: Role | null
+  receivedByUserId: number | null
+  receivedByName: string | null
+  receivedByRole: Role | null
+  canceledByUserId: number | null
+  canceledByName: string | null
+  canceledByRole: Role | null
+  confirmedAt: string | null
+  receivedAt: string | null
+  canceledAt: string | null
+  receiptDate: string | null
+  receiptMemo: string | null
+  cancelReason: string | null
+  lines: PurchaseOrderLineDto[]
+  histories: PurchaseOrderHistoryDto[]
+  stockUnavailable: boolean
+}
+
+export type PurchaseOrderReceiveRequest = {
+  receiptDate: string
+  receiptMemo: string | null
+}
+
+export type PurchaseOrderCancelRequest = {
+  cancelReason: string
+}
+
+export type PurchaseOrderActor = {
+  name: string | null
+  role: Role | null
+}
+
+export type PurchaseOrderLine = {
+  lineNumber: number
+  itemSku: string
+  itemName: string
+  unit: string
+  quantity: number
+  unitPrice: number
+  lineAmount: number
+  currentQuantity: number | null
+}
+
+export type PurchaseOrderHistory = {
+  id: number
+  status: PurchaseOrderStatus
+  actor: PurchaseOrderActor
+  createdAt: string
+}
+
+export type PurchaseOrderDetail = PurchaseOrderSummary & {
+  vendorCode: string
+  updatedAt: string
+  memo: string | null
+  createdBy: PurchaseOrderActor
+  confirmedBy: PurchaseOrderActor
+  confirmedAt: string | null
+  receiptDate: string | null
+  receiptMemo: string | null
+  cancelReason: string | null
+  lines: PurchaseOrderLine[]
+  histories: PurchaseOrderHistory[]
+  isStockUnavailable: boolean
+}
