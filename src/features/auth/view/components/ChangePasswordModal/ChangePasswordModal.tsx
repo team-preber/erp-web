@@ -53,7 +53,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
           size="lg"
           placeholder="현재 비밀번호를 입력하세요"
           autoComplete="current-password"
-          maxLength={64}
+          maxLength={vm.passwordMaxLength}
           shouldReserveMessage
           error={vm.errors.currentPassword?.message}
           {...vm.register('currentPassword')}
@@ -64,7 +64,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
           size="lg"
           placeholder="새 비밀번호를 입력하세요"
           autoComplete="new-password"
-          maxLength={64}
+          maxLength={vm.passwordMaxLength}
           shouldReserveMessage
           hint="아래 규칙을 모두 충족해야 합니다"
           error={vm.errors.newPassword?.message}
@@ -76,7 +76,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
           size="lg"
           placeholder="새 비밀번호를 한 번 더 입력하세요"
           autoComplete="new-password"
-          maxLength={64}
+          maxLength={vm.passwordMaxLength}
           shouldReserveMessage
           hint={vm.confirmHint}
           hintTone="success"

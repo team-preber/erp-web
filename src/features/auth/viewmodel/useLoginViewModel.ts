@@ -1,11 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router'
-import { AFFILIATION_GUIDE, AFFILIATION_OPTIONS } from '@/features/auth/model/auth.constants'
+import {
+  AFFILIATION_GUIDE,
+  AFFILIATION_OPTIONS,
+  LOGIN_ERROR_MESSAGE,
+} from '@/features/auth/model/auth.constants'
 import { useLogin } from '@/features/auth/model/authQueries'
 import {
   LOGIN_FORM_DEFAULT_VALUES,
   loginFormSchema,
+  toLoginRequest,
   type LoginFormValues,
 } from '@/features/auth/model/loginForm.schema'
 import { isApiError } from '@/shared/api/apiError'
@@ -17,8 +22,10 @@ function getSafeRedirect(redirect: string | null): string {
   return redirect
 }
 
+/** 아는 오류 코드는 정해 둔 문구로, 그 밖에는 서버 메시지로 */
 function toLoginErrorMessage(error: Error): string {
-  return isApiError(error) ? error.message : '로그인하지 못했습니다. 잠시 후 다시 시도하세요'
+  if (!isApiError(error)) return '로그인하지 못했습니다. 잠시 후 다시 시도하세요'
+  return LOGIN_ERROR_MESSAGE[error.code] ?? error.message
 }
 
 export function useLoginViewModel() {
@@ -39,8 +46,8 @@ export function useLoginViewModel() {
 
   // 3. 동작
   const submit = (values: LoginFormValues) => {
-    login.mutate(values, {
-      // 훅의 onSuccess(setSession)가 먼저 실행된 뒤 이 콜백이 실행된다
+    login.mutate(toLoginRequest(values), {
+      // 훅의 onSuccess(startSession)가 먼저 실행된 뒤 이 콜백이 실행된다
       onSuccess: ({ user }) => {
         const to = user.shouldChangePassword
           ? ROUTES.changePassword
