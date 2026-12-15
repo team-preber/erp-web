@@ -7,6 +7,12 @@ export const USER_STATUS_LABEL: Record<UserStatus, string> = {
   PENDING: '대기',
 }
 
+export const USER_STATUS_TONE: Record<UserStatus, 'success' | 'neutral' | 'warning'> = {
+  ACTIVE: 'success',
+  SUSPENDED: 'neutral',
+  PENDING: 'warning',
+}
+
 export const USER_STATUS_FILTER_OPTIONS = [
   { value: '', label: '상태 전체' },
   { value: USER_STATUS.ACTIVE, label: USER_STATUS_LABEL.ACTIVE },

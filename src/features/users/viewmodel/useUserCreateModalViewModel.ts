@@ -12,6 +12,7 @@ import {
 import type { CreatedUser } from '@/features/users/model/user.types'
 import {
   isRoleAllowed,
+  isUserFormField,
   toCreateUserRequest,
   USER_FORM_DEFAULT_VALUES,
   userFormSchema,
@@ -45,10 +46,6 @@ function toInfoItems({ user }: CreatedUser): CreatedUserInfoItem[] {
       tone: 'warning',
     },
   ]
-}
-
-function isFormField(field: string): field is keyof UserFormValues {
-  return field in USER_FORM_DEFAULT_VALUES
 }
 
 /** 칸에 붙일 수 있는 오류(사번 중복 등)는 칸에, 나머지만 폼 아래 한 줄에 */
@@ -117,7 +114,7 @@ export function useUserCreateModalViewModel({ onClose }: UseUserCreateModalViewM
       onError: (error) => {
         if (!isApiError(error)) return
         for (const { field, message } of error.fieldErrors) {
-          if (isFormField(field))
+          if (isUserFormField(field))
             setError(
               field,
               { message: message },

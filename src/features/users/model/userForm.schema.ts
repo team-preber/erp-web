@@ -5,7 +5,11 @@ import {
   USER_NAME_MAX_LENGTH,
 } from '@/features/users/model/user.constants.ts'
 import { isBranchRole, ROLE, type Role } from '@/shared/auth/permissions.ts'
-import type { CreateUserRequest } from '@/features/users/model/user.types.ts'
+import type {
+  CreateUserRequest,
+  UpdateUserRequest,
+  User,
+} from '@/features/users/model/user.types.ts'
 import { TENANCY_TYPE } from '@/shared/auth/types.ts'
 
 const EMPLOYEE_NO_PATTERN = /^[A-Za-z0-9]+$/
@@ -52,12 +56,31 @@ export const USER_FORM_DEFAULT_VALUES: UserFormValues = {
   position: '',
 }
 
-/** 폼 값 → M2 요청. 소속 구분은 소속 값으로 정하고, 직급을 고르지 않았으면 null */
+export function toUserFormValues(user: User): UserFormValues {
+  return {
+    employeeNo: user.employeeNo,
+    name: user.name,
+    tenancyId: user.tenancy.id,
+    role: user.role,
+    position: user.position,
+  }
+}
+
+export function isUserFormField(field: string): field is keyof UserFormValues {
+  return field in USER_FORM_DEFAULT_VALUES
+}
+
+/** 폼 값 → M2 요청. 수정 요청에 사번만 더한다 */
 export function toCreateUserRequest(values: UserFormValues): CreateUserRequest | null {
-  // 스키마가 이미 막지만, role 타입을 Role로 좁히려고 한 번 더 확인한다
+  const request = toUpdateUserRequest(values)
+  if (!request) return null
+  return { ...request, employeeNo: values.employeeNo.toUpperCase() }
+}
+
+/** 폼 값 → M4 요청. 사번은 바꿀 수 없어서 넣지 않는다 */
+export function toUpdateUserRequest(values: UserFormValues): UpdateUserRequest | null {
   if (values.role === '') return null
   return {
-    employeeNo: values.employeeNo.toUpperCase(),
     name: values.name,
     role: values.role,
     tenancyType: values.tenancyId === HQ_TENANCY.id ? TENANCY_TYPE.HQ : TENANCY_TYPE.BRANCH,
