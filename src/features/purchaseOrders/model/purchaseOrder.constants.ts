@@ -1,4 +1,4 @@
-// 구매 주문 상태 (화면에도 영문 코드 그대로)
+// 구매 주문 상태
 export const PURCHASE_ORDER_STATUS = {
   DRAFT: 'DRAFT',
   CONFIRMED: 'CONFIRMED',
@@ -15,7 +15,7 @@ export const PURCHASE_ORDER_STATUSES: readonly PurchaseOrderStatus[] = [
   PURCHASE_ORDER_STATUS.CANCELED,
 ]
 
-// 상태 기본 선택 (CANCELED는 직접 켜야 보인다)
+// 상태 기본 선택 (cancelled는 기본값에서 제외)
 export const PURCHASE_ORDER_DEFAULT_STATUSES: readonly PurchaseOrderStatus[] = [
   PURCHASE_ORDER_STATUS.DRAFT,
   PURCHASE_ORDER_STATUS.CONFIRMED,
@@ -44,7 +44,7 @@ export const PURCHASE_ORDER_SORT_CUSTOM = 'custom'
 
 export const PURCHASE_ORDER_SORT_OPTIONS = [
   { value: PURCHASE_ORDER_DEFAULT_SORT, label: '정렬: 등록일 최신순' },
-  { value: 'expectedArrivalDate,asc', label: '정렬: 도착 예정일 빠른순' },
+  { value: 'expectedArrivalDate,asc', label: '정렬: 도착 희망일 빠른순' },
   { value: 'totalAmount,desc', label: '정렬: 총 금액 높은순' },
 ] as const
 
@@ -66,7 +66,7 @@ export const PURCHASE_ORDER_DEFAULT_PAGE_SIZE = 20
 export const PURCHASE_ORDER_DEFAULT_DAYS = 90
 export const PURCHASE_ORDER_MAX_DAYS = 365
 
-// 도착 예정일 D-n 배지는 7일 이내만
+// 도착 희망일 D-n 배지는 7일 이내만
 export const PURCHASE_ORDER_SOON_DAYS = 7
 
 export const PURCHASE_ORDER_KEYWORD_MAX_LENGTH = 50
@@ -89,3 +89,14 @@ export const PURCHASE_ORDER_STEP_LABEL: Record<PurchaseOrderStatus, string> = {
   RECEIVED: '입고 완료',
   CANCELED: '취소됨',
 }
+
+// 등록: 품목 1~100개, 도착 희망일은 오늘부터 1년 이내
+export const PURCHASE_ORDER_LINE_MAX = 100
+export const PURCHASE_ORDER_ETA_MAX_DAYS = 365
+
+// 부품 선택 모달: 20건씩, 기본은 부족한 순 (현재고/안전재고 비율 낮은 순)
+export const PURCHASE_ORDER_ITEM_OPTION_PAGE_SIZE = 20
+export const PURCHASE_ORDER_ITEM_OPTION_SORT = {
+  SHORTAGE_FIRST: 'stockRatio,asc',
+  PLENTY_FIRST: 'stockRatio,desc',
+} as const

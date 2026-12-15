@@ -1,6 +1,14 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type {
   PurchaseOrderCancelRequest,
+  PurchaseOrderCreateRequest,
+  PurchaseOrderItemOptionsRequest,
   PurchaseOrderListRequest,
   PurchaseOrderOverviewRequest,
   PurchaseOrderReceiveRequest,
@@ -83,6 +91,32 @@ export function useCancelPurchaseOrder() {
       request: PurchaseOrderCancelRequest
     }) => purchaseOrderRepository.cancel(purchaseOrderId, request),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
+    meta: { skipErrorToast: true },
+  })
+}
+
+// 부품 선택 모달 목록. 20건씩 스크롤로 이어서
+export function usePurchaseOrderItemOptions(
+  request: Omit<PurchaseOrderItemOptionsRequest, 'page'>,
+) {
+  return useInfiniteQuery({
+    queryKey: purchaseOrderKeys.itemOptions(request),
+    queryFn: ({ pageParam, signal }) =>
+      purchaseOrderRepository.getItemOptions({ ...request, page: pageParam }, signal),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.page + 1 : undefined),
+    placeholderData: keepPreviousData,
+    staleTime: 0,
+  })
+}
+
+// 등록 -> 목록,KPI를 다시 받는다
+export function useCreatePurchaseOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (request: PurchaseOrderCreateRequest) => purchaseOrderRepository.create(request),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all, refetchType: 'all' }),
     meta: { skipErrorToast: true },
   })
 }

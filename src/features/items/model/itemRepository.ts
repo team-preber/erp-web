@@ -13,7 +13,6 @@ import type {
 import { client } from '@/shared/api/client'
 import type { ApiResponse, PageResponse } from '@/shared/api/types'
 
-// TODO(윤서): 성공 응답 래퍼({ status, data })를 client에서 공통으로 벗기기로 정하면 이 함수를 지운다
 function unwrap<T>(response: AxiosResponse<ApiResponse<T>>): T {
   return response.data.data
 }

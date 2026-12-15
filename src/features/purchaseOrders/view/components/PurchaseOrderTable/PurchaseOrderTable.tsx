@@ -35,7 +35,7 @@ const COLUMNS: readonly Column[] = [
   {
     key: 'eta',
     field: PURCHASE_ORDER_SORT_FIELD.EXPECTED_ARRIVAL_DATE,
-    label: '도착 예정일',
+    label: '도착 희망일',
     className: styles.colEta,
   },
   {

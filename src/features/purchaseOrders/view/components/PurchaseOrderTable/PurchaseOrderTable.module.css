@@ -127,7 +127,7 @@
   white-space: nowrap;
 }
 
-/* 도착 예정일 + D-n */
+/* 도착 희망일 + D-n */
 .eta {
   display: inline-flex;
   align-items: center;

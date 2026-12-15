@@ -174,3 +174,71 @@ export type PurchaseOrderDetail = PurchaseOrderSummary & {
   histories: PurchaseOrderHistory[]
   isStockUnavailable: boolean
 }
+
+// 등록 화면 부품 선택 목록 요청 (납품 창고 필수 입력)
+export type PurchaseOrderItemOptionsRequest = {
+  warehouseId: number
+  keyword?: string
+  rootCategoryId?: number
+  categoryId?: number
+  shortageOnly?: boolean
+  sort: string
+  page: number
+  size: number
+}
+
+export type PurchaseOrderItemOptionDto = {
+  itemId: number
+  sku: string
+  name: string
+  categoryId: number
+  categoryPath: string[]
+  unit: string
+  currentQuantity: number
+  safetyQuantity: number
+  shortage: boolean
+  unitPrice: number
+}
+
+// matchedCount, shortageCount는 부족 필터와 무관하게 유지
+export type PurchaseOrderItemOptionPageDto = {
+  content: PurchaseOrderItemOptionDto[]
+  matchedCount: number
+  shortageCount: number
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+  hasNext: boolean
+}
+
+// 등록은 항상 DRAFT (confirm=false) 확정은 상세에서만
+export type PurchaseOrderCreateRequest = {
+  vendorId: number
+  warehouseId: number
+  expectedArrivalDate: string
+  memo: string | null
+  lines: { itemId: number; quantity: number; unitPrice: number }[]
+  confirm: false
+}
+
+export type PurchaseOrderItemOption = {
+  itemId: number
+  sku: string
+  name: string
+  categoryText: string
+  unit: string
+  currentQuantity: number
+  safetyQuantity: number
+  isShortage: boolean
+  unitPrice: number
+}
+
+export type PurchaseOrderItemOptionPage = {
+  options: PurchaseOrderItemOption[]
+  matchedCount: number
+  shortageCount: number
+  page: number
+  totalElements: number
+  hasNext: boolean
+}
