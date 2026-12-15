@@ -1,5 +1,6 @@
 import { mockItems } from '@/mocks/data/items'
-import { mockMovements } from '@/mocks/data/stocks'
+import { mockMovements, mockStocks } from '@/mocks/data/stocks'
+import { findMockUserById } from '@/mocks/data/users'
 import { findMockVendor, mockVendors } from '@/mocks/data/vendors'
 import { findMockWarehouse } from '@/mocks/data/warehouses'
 
@@ -36,6 +37,8 @@ export type MockPurchaseOrder = {
   canceledAt: string | null
   canceledByUserId: number | null
   cancelReason: string | null
+  // 상세에서 재고 조회(INT-07) 실패를 흉내 낸다
+  isStockUnavailable?: boolean
 }
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000
@@ -300,6 +303,8 @@ function buildOpenOrders(firstId: number): MockPurchaseOrder[] {
         canceledAt: isCanceled ? kstDateTime(addDays(createdDate, 1), '09:30:00') : null,
         canceledByUserId: isCanceled ? ACTOR.HQ_MANAGER : null,
         cancelReason: isCanceled ? '공급사 납기 변경으로 발주 취소' : null,
+        // 가장 오래된 지연 주문은 재고 조회 실패 예시
+        isStockUnavailable: index === 0,
       }
     },
   )
@@ -346,5 +351,91 @@ export function toPurchaseOrderSummaryDto(order: MockPurchaseOrder) {
     ...lineTotals(order),
     overdue: isOverdue(order),
     createdAt: order.createdAt,
+  }
+}
+
+export function nowKst(): string {
+  return `${new Date(Date.now() + KST_OFFSET_MS).toISOString().slice(0, 19)}+09:00`
+}
+
+export function findMockPurchaseOrder(id: number): MockPurchaseOrder | undefined {
+  return mockPurchaseOrders.find((order) => order.id === id)
+}
+
+// 작업자 이름,역할 (실서버는 기록 시 스냅샷)
+function toActor(userId: number | null) {
+  const user = userId === null ? undefined : findMockUserById(userId)
+  return { userId, name: user?.name ?? null, role: user?.role ?? null }
+}
+
+// 상태가 바뀔 때만 한 건씩 남는다. 최신순
+function toHistories(order: MockPurchaseOrder) {
+  const entries: [MockPurchaseOrderStatus, string | null, number | null][] = [
+    ['DRAFT', order.createdAt, order.createdByUserId],
+    ['CONFIRMED', order.confirmedAt, order.confirmedByUserId],
+    ['RECEIVED', order.receivedAt, order.receivedByUserId],
+    ['CANCELED', order.canceledAt, order.canceledByUserId],
+  ]
+  return entries
+    .filter(([, at]) => at !== null)
+    .map(([newStatus, at, userId], index) => {
+      const actor = toActor(userId)
+      return {
+        id: order.id * 10 + index,
+        newStatus,
+        actorUserId: userId ?? 0,
+        actorName: actor.name ?? 'unknown',
+        actorRole: actor.role ?? 'HQ_STAFF',
+        createdAt: at ?? '',
+      }
+    })
+    .reverse()
+}
+
+// PurchaseOrderDetail. 현재고는 조회 시점의 납품 창고 재고 (재고 행이 없으면 0)
+export function toPurchaseOrderDetailDto(order: MockPurchaseOrder) {
+  const createdBy = toActor(order.createdByUserId)
+  const confirmedBy = toActor(order.confirmedByUserId)
+  const receivedBy = toActor(order.receivedByUserId)
+  const canceledBy = toActor(order.canceledByUserId)
+  const histories = toHistories(order)
+  return {
+    ...toPurchaseOrderSummaryDto(order),
+    updatedAt: histories[0]?.createdAt ?? order.createdAt,
+    memo: order.memo,
+    createdByUserId: order.createdByUserId,
+    createdByName: createdBy.name,
+    createdByRole: createdBy.role,
+    confirmedByUserId: confirmedBy.userId,
+    confirmedByName: confirmedBy.name,
+    confirmedByRole: confirmedBy.role,
+    receivedByUserId: receivedBy.userId,
+    receivedByName: receivedBy.name,
+    receivedByRole: receivedBy.role,
+    canceledByUserId: canceledBy.userId,
+    canceledByName: canceledBy.name,
+    canceledByRole: canceledBy.role,
+    confirmedAt: order.confirmedAt,
+    receivedAt: order.receivedAt,
+    canceledAt: order.canceledAt,
+    receiptDate: order.receiptDate,
+    receiptMemo: order.receiptMemo,
+    cancelReason: order.cancelReason,
+    lines: order.lines.map((line) => ({
+      lineNumber: line.lineNumber,
+      itemSku: line.itemSku,
+      itemName: line.itemName,
+      unit: line.unit,
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+      lineAmount: line.quantity * line.unitPrice,
+      currentQuantity: order.isStockUnavailable
+        ? null
+        : (mockStocks.find(
+            (stock) => stock.itemId === line.itemId && stock.warehouseId === order.warehouseId,
+          )?.quantity ?? 0),
+    })),
+    histories,
+    stockUnavailable: order.isStockUnavailable ?? false,
   }
 }

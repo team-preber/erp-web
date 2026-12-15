@@ -1,17 +1,23 @@
 import { delay, type AnyHandler } from 'msw'
 import { http } from 'msw/http'
+import { mockItems } from '@/mocks/data/items'
 import {
   addDays,
+  findMockPurchaseOrder,
   isOverdue,
   mockPurchaseOrders,
+  nowKst,
   todayKst,
+  toPurchaseOrderDetailDto,
   toPurchaseOrderSummaryDto,
   type MockPurchaseOrder,
   type MockPurchaseOrderStatus,
 } from '@/mocks/data/purchaseOrders'
+import { mockMovements, mockStocks } from '@/mocks/data/stocks'
 import { findMockVendor } from '@/mocks/data/vendors'
+import { findMockWarehouse } from '@/mocks/data/warehouses'
 import { API_URL, errorResponse, getRequestUser, ok } from '@/mocks/mockUtils'
-import { isBranchRole } from '@/shared/auth/permissions'
+import { isBranchRole, ROLE } from '@/shared/auth/permissions'
 
 const STATUSES: readonly MockPurchaseOrderStatus[] = ['DRAFT', 'CONFIRMED', 'RECEIVED', 'CANCELED']
 const DEFAULT_STATUSES: readonly MockPurchaseOrderStatus[] = ['DRAFT', 'CONFIRMED', 'RECEIVED']
@@ -33,6 +39,7 @@ const PAGE_SIZES = [10, 20, 50]
 const DEFAULT_DAYS = 90
 const MAX_DAYS = 365
 const DAY_MS = 24 * 60 * 60 * 1000
+const MEMO_MAX_LENGTH = 500
 
 function isStatus(value: string): value is MockPurchaseOrderStatus {
   return STATUSES.some((status) => status === value)
@@ -191,5 +198,196 @@ export const purchaseOrderHandlers: AnyHandler[] = [
       totalPages,
       hasNext: page + 1 < totalPages,
     })
+  }),
+
+  // 구매 주문 상세
+  http.get(`${API_URL}/purchase-orders/:purchaseOrderId`, async ({ request, params }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (isBranchRole(user.role)) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
+    const order = findMockPurchaseOrder(Number(params.purchaseOrderId))
+    if (!order) {
+      return errorResponse(404, 'PURCHASE_ORDER_NOT_FOUND', '구매 주문을 찾을 수 없습니다')
+    }
+    return ok(toPurchaseOrderDetailDto(order))
+  }),
+
+  // 확정 (DRAFT만). 등록 이후 바뀐 참조를 다시 검증
+  http.post(`${API_URL}/purchase-orders/:purchaseOrderId/confirm`, async ({ request, params }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (isBranchRole(user.role)) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
+    const order = findMockPurchaseOrder(Number(params.purchaseOrderId))
+    if (!order) {
+      return errorResponse(404, 'PURCHASE_ORDER_NOT_FOUND', '구매 주문을 찾을 수 없습니다')
+    }
+    if (order.status !== 'DRAFT') {
+      return errorResponse(
+        409,
+        'INVALID_PURCHASE_ORDER_STATUS',
+        '확정 대기 상태의 주문만 확정할 수 있습니다',
+      )
+    }
+    if (!findMockVendor(order.vendorId)?.active) {
+      return errorResponse(400, 'INACTIVE_VENDOR', '거래 중단된 공급사의 주문은 확정할 수 없습니다')
+    }
+    if (!findMockWarehouse(order.warehouseId)?.active) {
+      return errorResponse(
+        400,
+        'INACTIVE_WAREHOUSE',
+        '비활성 창고로 납품하는 주문은 확정할 수 없습니다',
+      )
+    }
+    const inactiveSkus = order.lines
+      .filter((line) => !mockItems.find((item) => item.id === line.itemId)?.active)
+      .map((line) => line.itemSku)
+    if (inactiveSkus.length > 0) {
+      return errorResponse(
+        400,
+        'INACTIVE_ITEM',
+        `비활성 부품이 포함되어 있습니다 (${inactiveSkus.join(', ')})`,
+      )
+    }
+    if (order.expectedArrivalDate < todayKst()) {
+      return errorResponse(
+        400,
+        'PAST_EXPECTED_ARRIVAL_DATE',
+        '도착 예정일이 지나 확정할 수 없습니다',
+      )
+    }
+    order.status = 'CONFIRMED'
+    order.confirmedAt = nowKst()
+    order.confirmedByUserId = user.id
+    return ok(toPurchaseOrderSummaryDto(order))
+  }),
+
+  // 전량 입고 (CONFIRMED만). 이미 입고된 주문의 재시도는 현재 상세를 그대로
+  http.post(`${API_URL}/purchase-orders/:purchaseOrderId/receive`, async ({ request, params }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (isBranchRole(user.role)) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
+    const order = findMockPurchaseOrder(Number(params.purchaseOrderId))
+    if (!order) {
+      return errorResponse(404, 'PURCHASE_ORDER_NOT_FOUND', '구매 주문을 찾을 수 없습니다')
+    }
+    if (order.status === 'RECEIVED') return ok(toPurchaseOrderDetailDto(order))
+    if (order.status !== 'CONFIRMED') {
+      return errorResponse(
+        409,
+        'INVALID_PURCHASE_ORDER_STATUS',
+        '입고 대기 상태의 주문만 입고할 수 있습니다',
+      )
+    }
+    const body = (await request.json()) as { receiptDate?: string; receiptMemo?: string | null }
+    const receiptDate = body.receiptDate ?? ''
+    const confirmedDate = order.confirmedAt?.slice(0, 10) ?? ''
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(receiptDate) ||
+      receiptDate < confirmedDate ||
+      receiptDate > todayKst()
+    ) {
+      return errorResponse(
+        400,
+        'INVALID_RECEIPT_DATE',
+        '입고 일자는 확정일부터 오늘까지만 선택할 수 있습니다',
+      )
+    }
+    const receiptMemo = body.receiptMemo?.trim() || null
+    if (receiptMemo && receiptMemo.length > MEMO_MAX_LENGTH) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '메모는 500자 이내로 입력해 주세요')
+    }
+    if (!findMockWarehouse(order.warehouseId)?.active) {
+      return errorResponse(400, 'INACTIVE_WAREHOUSE', '비활성 창고로는 입고할 수 없습니다')
+    }
+
+    // 재고 반영 + 입고 원장 (라인마다)
+    const receivedAt = nowKst()
+    order.lines.forEach((line) => {
+      let stock = mockStocks.find(
+        (candidate) =>
+          candidate.itemId === line.itemId && candidate.warehouseId === order.warehouseId,
+      )
+      if (!stock) {
+        stock = {
+          id: Math.max(...mockStocks.map((candidate) => candidate.id)) + 1,
+          itemId: line.itemId,
+          warehouseId: order.warehouseId,
+          quantity: 0,
+          version: 0,
+        }
+        mockStocks.push(stock)
+      }
+      const previous = stock.quantity
+      stock.quantity += line.quantity
+      stock.version += 1
+      mockMovements.push({
+        id: Math.max(...mockMovements.map((movement) => movement.id)) + 1,
+        stockId: stock.id,
+        itemId: line.itemId,
+        warehouseId: order.warehouseId,
+        movementType: 'INBOUND',
+        deltaQuantity: line.quantity,
+        previousQuantity: previous,
+        newQuantity: stock.quantity,
+        referenceType: 'PURCHASE_ORDER',
+        referenceId: order.id,
+        referenceNumber: order.orderNumber,
+        reason: '발주 입고',
+        memo: receiptMemo,
+        actorUserId: user.id,
+        inputMethod: null,
+        unitPrice: null,
+        createdAt: receivedAt,
+      })
+    })
+    order.status = 'RECEIVED'
+    order.receivedAt = receivedAt
+    order.receivedByUserId = user.id
+    order.receiptDate = receiptDate
+    order.receiptMemo = receiptMemo
+    return ok(toPurchaseOrderDetailDto(order))
+  }),
+
+  // 취소 (ADMIN, 본사 매니저만). DRAFT, 입고 전 CONFIRMED만
+  http.post(`${API_URL}/purchase-orders/:purchaseOrderId/cancel`, async ({ request, params }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (user.role !== ROLE.ADMIN && user.role !== ROLE.HQ_MANAGER) {
+      return errorResponse(403, 'FORBIDDEN', '구매 주문 취소 권한이 없습니다')
+    }
+    const order = findMockPurchaseOrder(Number(params.purchaseOrderId))
+    if (!order) {
+      return errorResponse(404, 'PURCHASE_ORDER_NOT_FOUND', '구매 주문을 찾을 수 없습니다')
+    }
+    const body = (await request.json()) as { cancelReason?: string }
+    const cancelReason = (body.cancelReason ?? '').trim()
+    if (!cancelReason || cancelReason.length > MEMO_MAX_LENGTH) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '취소 사유는 1~500자로 입력해 주세요', [
+        { field: 'cancelReason', message: '취소 사유를 입력해 주세요' },
+      ])
+    }
+    // 같은 사유로 다시 보내면 기존 결과
+    if (order.status === 'CANCELED' && order.cancelReason === cancelReason) {
+      return ok(toPurchaseOrderSummaryDto(order))
+    }
+    if (order.status === 'RECEIVED') {
+      return errorResponse(
+        409,
+        'PURCHASE_ORDER_ALREADY_RECEIVED',
+        '입고된 주문은 취소할 수 없습니다',
+      )
+    }
+    if (order.status !== 'DRAFT' && order.status !== 'CONFIRMED') {
+      return errorResponse(409, 'INVALID_PURCHASE_ORDER_STATUS', '이미 취소된 주문입니다')
+    }
+    order.status = 'CANCELED'
+    order.canceledAt = nowKst()
+    order.canceledByUserId = user.id
+    order.cancelReason = cancelReason
+    return ok(toPurchaseOrderSummaryDto(order))
   }),
 ]

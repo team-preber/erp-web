@@ -1,10 +1,13 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
+  PurchaseOrderCancelRequest,
   PurchaseOrderListRequest,
   PurchaseOrderOverviewRequest,
+  PurchaseOrderReceiveRequest,
 } from '@/features/purchaseOrders/model/purchaseOrder.types'
 import { purchaseOrderKeys } from '@/features/purchaseOrders/model/purchaseOrderKeys'
 import { purchaseOrderRepository } from '@/features/purchaseOrders/model/purchaseOrderRepository'
+import { stockKeys } from '@/features/stocks/model/stockKeys'
 
 // 구매 주문 목록
 export function usePurchaseOrderList(request: PurchaseOrderListRequest, isEnabled: boolean) {
@@ -26,5 +29,60 @@ export function usePurchaseOrderOverview(
     queryFn: ({ signal }) => purchaseOrderRepository.getOverview(request, signal),
     placeholderData: keepPreviousData,
     enabled: isEnabled,
+  })
+}
+
+// 구매 주문 상세
+export function usePurchaseOrderDetail(purchaseOrderId: number) {
+  return useQuery({
+    queryKey: purchaseOrderKeys.detail(purchaseOrderId),
+    queryFn: ({ signal }) => purchaseOrderRepository.getDetail(purchaseOrderId, signal),
+  })
+}
+
+// 확정 -> 목록,KPI까지 다시 받은 뒤 다시 목록 화면으로 넘어간다
+export function useConfirmPurchaseOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (purchaseOrderId: number) => purchaseOrderRepository.confirm(purchaseOrderId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all, refetchType: 'all' }),
+    meta: { skipErrorToast: true },
+  })
+}
+
+// 입고처리 -> 구매 주문과 재고(조회,이력) 캐시를 다시 받는다
+export function useReceivePurchaseOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      purchaseOrderId,
+      request,
+    }: {
+      purchaseOrderId: number
+      request: PurchaseOrderReceiveRequest
+    }) => purchaseOrderRepository.receive(purchaseOrderId, request),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
+        queryClient.invalidateQueries({ queryKey: stockKeys.all }),
+      ]),
+    meta: { skipErrorToast: true },
+  })
+}
+
+// 취소 -> 목록,KPI,상세를 다시 받는다
+export function useCancelPurchaseOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      purchaseOrderId,
+      request,
+    }: {
+      purchaseOrderId: number
+      request: PurchaseOrderCancelRequest
+    }) => purchaseOrderRepository.cancel(purchaseOrderId, request),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
+    meta: { skipErrorToast: true },
   })
 }
