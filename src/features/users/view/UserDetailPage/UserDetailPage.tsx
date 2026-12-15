@@ -1,14 +1,20 @@
 import { useId } from 'react'
 import clsx from 'clsx'
 import { Ban, ChevronLeft, LockKeyhole, Pencil } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { TemporaryPasswordModal } from '@/features/users/view/components/TemporaryPasswordModal/TemporaryPasswordModal'
 import { UserProfileCard } from '@/features/users/view/components/UserProfileCard/UserProfileCard'
 import { useUserDetailViewModel } from '@/features/users/viewmodel/useUserDetailViewModel'
 import { Button, ConfirmDialog, ErrorState, FormField, InputBox, Select } from '@/shared/ui'
 import styles from './UserDetailPage.module.css'
 
+// 같은 라우트에서 다른 사용자로 바뀌면 편집값 · 확인창 · 발급 결과가 이전 사용자 것으로 남지 않게 새로 그린다
 export function UserDetailPage() {
+  const { userId } = useParams()
+  return <UserDetailContent key={userId} />
+}
+
+function UserDetailContent() {
   const vm = useUserDetailViewModel()
   const formId = useId()
 
@@ -116,6 +122,7 @@ export function UserDetailPage() {
                       maxLength={vm.nameMaxLength}
                       autoComplete="off"
                       isInvalid={Boolean(vm.errors.name)}
+                      disabled={vm.isSaving}
                       aria-describedby="us-03-name-message"
                       {...vm.register('name')}
                     />
@@ -133,6 +140,7 @@ export function UserDetailPage() {
                       options={vm.tenancyOptions}
                       value={vm.tenancyId}
                       isInvalid={Boolean(vm.errors.tenancyId)}
+                      disabled={vm.isSaving}
                       onValueChange={vm.changeTenancy}
                     />
                   </FormField>
@@ -149,6 +157,7 @@ export function UserDetailPage() {
                       options={vm.roleOptions}
                       value={vm.role}
                       isInvalid={Boolean(vm.errors.role)}
+                      disabled={vm.isSaving}
                       onValueChange={vm.changeRole}
                     />
                   </FormField>
@@ -159,6 +168,7 @@ export function UserDetailPage() {
                       size="lg"
                       options={vm.positionOptions}
                       value={vm.position}
+                      disabled={vm.isSaving}
                       onValueChange={vm.changePosition}
                     />
                   </FormField>
@@ -255,12 +265,12 @@ export function UserDetailPage() {
         onClose={vm.closeReset}
       />
 
-      {vm.temporaryPassword && (
+      {vm.issuedPassword && (
         <TemporaryPasswordModal
-          name={vm.name}
-          employeeNo={vm.employeeNo}
-          temporaryPassword={vm.temporaryPassword}
-          onClose={vm.closeTemporaryPassword}
+          name={vm.issuedPassword.name}
+          employeeNo={vm.issuedPassword.employeeNo}
+          temporaryPassword={vm.issuedPassword.temporaryPassword}
+          onClose={vm.closeIssuedPassword}
         />
       )}
     </div>

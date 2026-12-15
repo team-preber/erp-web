@@ -36,13 +36,23 @@ import { type Role, ROLE_LABEL } from '@/shared/auth/permissions.ts'
 import { USER_STATUS } from '@/shared/auth/types.ts'
 import { type SelectOption, toast } from '@/shared/ui'
 
+// 1 이상의 10진수만. Number()는 '0x1' · '1e2' · '1.0' · ' 1'도 정수로 바꿔 버리므로 형식부터 본다
+const USER_ID_PATTERN = /^[1-9]\d*$/
+
 function parseUserId(value: string | undefined): number {
   const userId = Number(value)
   // /users/abc 같은 잘못된 주소도 API 404와 같은 본문 404로 보낸다 (굳이 서버에 요청할 필요가 없음)
-  if (!Number.isInteger(userId) || userId <= 0) {
+  if (!value || !USER_ID_PATTERN.test(value) || !Number.isSafeInteger(userId)) {
     throw new ApiError(404, USER_ERROR_CODE.NOT_FOUND, '사용자를 찾을 수 없습니다')
   }
   return userId
+}
+
+// 비밀번호 초기화 결과. 요청할 때의 대상 계정과 발급된 비밀번호를 묶어 둔다
+type IssuedPassword = {
+  name: string
+  employeeNo: string
+  temporaryPassword: string
 }
 
 const EMPTY_VALUE = '—'
@@ -100,7 +110,7 @@ export function useUserDetailViewModel() {
   const [statusError, setStatusError] = useState('')
   const changeStatus = useChangeUserStatus()
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false)
-  const [temporaryPassword, setTemporaryPassword] = useState('')
+  const [issuedPassword, setIssuedPassword] = useState<IssuedPassword | null>(null)
   const resetPassword = useResetUserPassword()
 
   const {
@@ -210,10 +220,13 @@ export function useUserDetailViewModel() {
   }
 
   const confirmReset = () => {
+    if (!user) return
+    // 응답 전에 화면의 사용자 정보가 바뀌어도 결과에는 요청한 계정을 보여 준다
+    const target = { name: user.name, employeeNo: user.employeeNo }
     resetPassword.mutate(userId, {
-      onSuccess: (password) => {
+      onSuccess: (temporaryPassword) => {
         setIsResetConfirmOpen(false)
-        setTemporaryPassword(password)
+        setIssuedPassword({ ...target, temporaryPassword })
       },
       // 실패 사유는 공통 실패 토스트
       onError: () => setIsResetConfirmOpen(false),
@@ -294,7 +307,7 @@ export function useUserDetailViewModel() {
       if (!resetPassword.isPending) setIsResetConfirmOpen(false)
     },
     confirmReset,
-    temporaryPassword,
-    closeTemporaryPassword: () => setTemporaryPassword(''),
+    issuedPassword,
+    closeIssuedPassword: () => setIssuedPassword(null),
   }
 }
