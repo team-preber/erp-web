@@ -69,7 +69,7 @@ function toActorText(actor: PurchaseOrderActor): string {
   return actor.role ? `${actor.name}, ${ROLE_LABEL[actor.role]}` : actor.name
 }
 
-// 도착 예정일 옆 : 지연 D+n, 7일 이내 D-n, 입고일
+// 도착 희망일 옆 보조 문구: 지연 D+n, 7일 이내 D-n, 입고일
 function toEtaSub(order: PurchaseOrderDetail, today: string): { text: string; isLate: boolean } {
   if (order.status === PURCHASE_ORDER_STATUS.RECEIVED && order.receiptDate) {
     return { text: `${dayjs(order.receiptDate).format('MM-DD')} 입고`, isLate: false }
@@ -92,8 +92,8 @@ function toInfoFields(order: PurchaseOrderDetail, today: string): PurchaseOrderI
     { label: '납품 창고', value: order.warehouseName, sub: '' },
     { label: '등록일', value: formatDateTime(order.createdAt), sub: '' },
     {
-      label: '도착 예정일',
-      // 취소된 주문의 예정일은 표시 x
+      label: '도착 희망일',
+      // 취소된 주문의 예정일은 표시하지 않는다
       value: isCanceled ? '—' : order.expectedArrivalDate,
       sub: isCanceled ? '' : eta.text,
       isDanger: eta.isLate,
@@ -197,7 +197,6 @@ export function usePurchaseOrderDetailViewModel() {
           return
         }
         toast.error(error.message)
-        // 다른 사용자가 먼저 상태를 바꿨을 수 있어 다시 받기
         void detail.refetch()
       },
     })

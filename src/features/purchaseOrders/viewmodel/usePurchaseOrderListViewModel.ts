@@ -284,7 +284,7 @@ export function usePurchaseOrderListViewModel() {
       key: 'overdue',
       label: '지연',
       valueText: kpiValue(counts?.overdueCount),
-      sub: '도착 예정일 경과 + 미입고 (CONFIRMED)',
+      sub: '도착 희망일 경과 + 미입고 (CONFIRMED)',
       isPressed: isOverdueOnly,
       flagTone: counts?.overdueCount ? 'danger' : null,
     },
