@@ -23,7 +23,6 @@ export function toLoginRequest(values: LoginFormValues): LoginRequest {
     // 사번은 영문 대문자 · 숫자로 저장되므로 소문자로 입력해도 맞춰 보낸다
     employeeNumber: values.employeeNo.toUpperCase(),
     password: values.password,
-    // TODO(지석): 명세 갱신 후 필드명 확인 (결정 A)
     affiliation: values.affiliation,
   }
 }

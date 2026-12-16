@@ -3,6 +3,7 @@ import { getAccessToken, getSessionVersion, useAuthStore } from '@/shared/auth/a
 import { ApiError, toApiError } from '@/shared/api/apiError.ts'
 import { refreshSession, SESSION_CHANGED_CODE } from '@/shared/auth/sessionApi.ts'
 import { AUTH_ERROR_CODE } from '@/shared/auth/types.ts'
+import { attachDevLogger } from '@/shared/api/devLogger'
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -19,6 +20,10 @@ export const client = axios.create({
   // Spring이 받는 배열 형식: status=A&status=B (기본값은 status[]=A)
   paramsSerializer: { indexes: null },
 })
+
+// 개발 모드 API 로그. refresh(sessionApi)는 기본 axios로 나가므로 둘 다 붙인다
+attachDevLogger(client)
+attachDevLogger(axios)
 
 client.interceptors.request.use((config) => {
   // 401 재시도로 다시 들어와도 처음 보낸 세션 번호를 유지한다 (그래서 = 가 아니라 ??=)

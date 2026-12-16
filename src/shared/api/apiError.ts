@@ -5,11 +5,11 @@ export type FieldError = {
   message: string
 }
 
-// TODO(지석): 스웨거 확인 후 수정
+// 서버 공통 오류 응답 (erp-common ErpResponse.failure): { status, code, message, errors? }
 type ApiErrorBody = {
   code: string
   message: string
-  fieldErrors?: FieldError[]
+  errors?: { field: string; reason: string }[]
 }
 
 export const NETWORK_ERROR_CODE = 'NETWORK_ERROR'
@@ -70,6 +70,7 @@ export function toApiError(error: unknown): ApiError {
   if (!isApiErrorBody(data)) {
     return new ApiError(status, UNKNOWN_ERROR_CODE, '요청을 처리하지 못했습니다', [], data)
   }
-  return new ApiError(status, data.code, data.message, data.fieldErrors ?? [], data)
+  // 서버의 reason을 화면에서 쓰는 message로 바꿔 담는다
+  const fieldErrors = (data.errors ?? []).map(({ field, reason }) => ({ field, message: reason }))
+  return new ApiError(status, data.code, data.message, fieldErrors, data)
 }
-

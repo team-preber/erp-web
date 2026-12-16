@@ -18,7 +18,7 @@ export type TenancyType = (typeof TENANCY_TYPE)[keyof typeof TENANCY_TYPE]
 // 서버 인증 오류 코드 중 shared(인터셉터)가 알아야 하는 것
 export const AUTH_ERROR_CODE = {
   // 비밀번호 변경이 필요한 토큰으로 허용되지 않은 API를 호출함 (403)
-  PASSWORD_CHANGE_REQUIRED: 'AUTH-PASSWORD_CHANGE_REQUIRED',
+  PASSWORD_CHANGE_REQUIRED: 'PASSWORD_CHANGE_REQUIRED',
 } as const
 
 // TODO(지석): 사용자 관리 명세 반영(별도 브랜치) 후 삭제. 지금은 users 도메인과 목만 쓰는 옛 모양이다
