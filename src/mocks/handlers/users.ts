@@ -78,6 +78,10 @@ function toUserDetailDto(user: MockUser) {
 function authorizeAdmin(request: Request): MockUser | Response {
   const user = getRequestUser(request)
   if (!user) return errorResponse(401, 'UNAUTHORIZED', '로그인이 필요합니다')
+  // 서버는 비밀번호 변경 전 토큰으로 허용 목록(AU-03 · AU-04 · US-01) 밖의 API를 막는다
+  if (user.passwordChangeRequired) {
+    return errorResponse(403, 'PASSWORD_CHANGE_REQUIRED', '비밀번호를 변경해야 합니다')
+  }
   if (user.role !== ROLE.ADMIN) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
   return user
 }

@@ -30,7 +30,7 @@ import {
   type UserFormValues,
 } from '@/features/users/model/userForm.schema.ts'
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { User, UserDetail } from '@/features/users/model/user.types.ts'
+import type { User, UserDetail, UserTenancy } from '@/features/users/model/user.types.ts'
 import { formatDate, formatDateTime } from '@/shared/lib/format/date.ts'
 import { ROUTES } from '@/shared/constants/routes.ts'
 import { type Role, ROLE_LABEL } from '@/shared/auth/permissions.ts'
@@ -99,6 +99,21 @@ function toPositionOptions(current: string): SelectOption<string>[] {
   return [...options, { value: current, label: current }]
 }
 
+// 본사 + 활성 지점 + 지금 소속 지점. 소속 지점이 비활성화돼 목록에서 빠져도 이름이 보이게 한다
+function toTenancyOptions(
+  branches: readonly { id: number; name: string }[],
+  current: UserTenancy | undefined,
+): SelectOption<string>[] {
+  const options = [
+    { value: HQ_TENANCY.id, label: HQ_TENANCY.name },
+    ...branches.map((branch) => ({ value: String(branch.id), label: branch.name })),
+  ]
+  if (!current || current.warehouseId === null) return options
+  const value = String(current.warehouseId)
+  if (options.some((option) => option.value === value)) return options
+  return [...options, { value, label: current.name }]
+}
+
 /** 칸에 붙일 수 있는 오류는 칸에, 나머지만 폼 아래 한 줄에 */
 function toFormErrorMessage(error: Error | null): string {
   if (!error) return ''
@@ -146,10 +161,7 @@ export function useUserDetailViewModel() {
   const isSelf = user !== undefined && user.id === myId
   const isInactive = user?.status === USER_STATUS.INACTIVE
 
-  const tenancyOptions = [
-    { value: HQ_TENANCY.id, label: HQ_TENANCY.name },
-    ...(branches.data ?? []).map((branch) => ({ value: String(branch.id), label: branch.name })),
-  ]
+  const tenancyOptions = toTenancyOptions(branches.data ?? [], user?.tenancy)
   const roleOptions: SelectOption<Role | ''>[] = [
     { value: '', label: '권한 선택' },
     ...USER_ROLE_OPTIONS.filter((option) => isRoleAllowed(option.value, tenancyId)),
