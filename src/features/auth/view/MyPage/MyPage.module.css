@@ -124,10 +124,3 @@
     font-weight: var(--font-weight-medium);
     color: var(--color-text);
 }
-
-.empty {
-    padding: var(--space-8) 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    text-align: center;
-}

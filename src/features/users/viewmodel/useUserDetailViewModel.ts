@@ -16,6 +16,7 @@ import {
   useResetUserPassword,
   useUpdateUser,
   useUser,
+  useUserLoginHistories,
 } from '@/features/users/model/userQueries.ts'
 import { useBranchWarehouses } from '@/features/warehouses'
 import { useForm, useWatch } from 'react-hook-form'
@@ -35,6 +36,7 @@ import { ROUTES } from '@/shared/constants/routes.ts'
 import { type Role, ROLE_LABEL } from '@/shared/auth/permissions.ts'
 import { USER_STATUS } from '@/shared/auth/types.ts'
 import { type SelectOption, toast } from '@/shared/ui'
+import { toLoginHistoryRows } from '@/shared/auth/loginHistory.ts'
 
 // 1 이상의 10진수만. Number()는 '0x1' · '1e2' · '1.0' · ' 1'도 정수로 바꿔 버리므로 형식부터 본다
 const USER_ID_PATTERN = /^[1-9]\d*$/
@@ -111,6 +113,7 @@ export function useUserDetailViewModel() {
   const myId = useAuthStore((state) => state.user?.id)
   const [isEditing, setIsEditing] = useState(false)
   const detail = useUser(userId)
+  const loginHistory = useUserLoginHistories(userId)
   const branches = useBranchWarehouses()
   const updateUser = useUpdateUser()
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false)
@@ -267,6 +270,12 @@ export function useUserDetailViewModel() {
     joinedAt: user ? formatDate(user.createdAt) : '',
     profileMeta: user ? toProfileMeta(user) : [],
     infoItems: user ? toInfoItems(user) : [],
+
+    // 최근 로그인 기록 카드
+    loginHistoryRows: toLoginHistoryRows(loginHistory.data ?? []),
+    isLoginHistoryLoading: loginHistory.isPending,
+    isLoginHistoryError: loginHistory.isError,
+    retryLoginHistory: () => void loginHistory.refetch(),
 
     // 수정 폼
     startEdit,

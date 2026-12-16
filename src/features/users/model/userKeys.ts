@@ -6,4 +6,5 @@ export const userKeys = {
   list: (request: UserListRequest) => [...userKeys.lists(), request] as const,
   details: () => [...userKeys.all, 'detail'] as const,
   detail: (userId: number) => [...userKeys.details(), userId] as const,
+  loginHistories: (userId: number) => [...userKeys.all, 'loginHistories', userId] as const,
 }

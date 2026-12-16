@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useMyProfile } from '@/features/auth/model/authQueries'
+import { useMyLoginHistories, useMyProfile } from '@/features/auth/model/authQueries'
+import { toLoginHistoryRows } from '@/shared/auth/loginHistory'
 import { ROLE_LABEL } from '@/shared/auth/permissions'
 import { formatDate } from '@/shared/lib/format/date'
 
@@ -8,6 +9,7 @@ const EMPTY_VALUE = '—'
 export function useMyPageViewModel() {
   // 1. 훅
   const profileQuery = useMyProfile()
+  const loginHistoryQuery = useMyLoginHistories()
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
 
   // 2. 계산값
@@ -30,6 +32,11 @@ export function useMyPageViewModel() {
     passwordChangedLabel: profile?.passwordChangedAt
       ? formatDate(profile.passwordChangedAt)
       : '변경 이력 없음',
+    // 최근 로그인 기록 카드
+    loginHistoryRows: toLoginHistoryRows(loginHistoryQuery.data ?? []),
+    isLoginHistoryLoading: loginHistoryQuery.isPending,
+    isLoginHistoryError: loginHistoryQuery.isError,
+    retryLoginHistory: () => void loginHistoryQuery.refetch(),
     isPasswordModalOpen,
     openPasswordModal: () => setIsPasswordModalOpen(true),
     closePasswordModal: () => setIsPasswordModalOpen(false),

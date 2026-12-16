@@ -15,6 +15,11 @@ import type {
 import { client } from '@/shared/api/client.ts'
 import type { ApiResponse, PageResponse } from '@/shared/api/types.ts'
 import { unwrap } from '@/shared/api/unwrap.ts'
+import {
+  type LoginHistory,
+  type LoginHistoryDto,
+  toLoginHistory,
+} from '@/shared/auth/loginHistory.ts'
 
 function toUser(dto: UserSummaryDto): User {
   return {
@@ -89,6 +94,19 @@ async function resetPassword(userId: number): Promise<string> {
   return unwrap(response).temporaryPassword
 }
 
+// US-06 사용자 최근 로그인 기록. 페이지가 아니라 배열로 온다
+async function getLoginHistories(
+  userId: number,
+  size: number,
+  signal?: AbortSignal,
+): Promise<LoginHistory[]> {
+  const response = await client.get<ApiResponse<LoginHistoryDto[]>>(
+    `/admin/users/${userId}/login-histories`,
+    { params: { size }, signal },
+  )
+  return unwrap(response).map(toLoginHistory)
+}
+
 export const userRepository = {
   getList,
   getOne,
@@ -96,4 +114,5 @@ export const userRepository = {
   update,
   changeStatus,
   resetPassword,
+  getLoginHistories,
 }

@@ -16,6 +16,7 @@ import { userRepository } from '@/features/users/model/userRepository.ts'
 import { isApiError } from '@/shared/api/apiError.ts'
 import { useAuthStore } from '@/shared/auth/authStore.ts'
 import { refreshSession } from '@/shared/auth/sessionApi.ts'
+import { LOGIN_HISTORY_SIZE } from '@/shared/auth/loginHistory.ts'
 
 // US-01 사용자 리스트 (페이징)
 export function useUserList(request: UserListRequest) {
@@ -34,6 +35,14 @@ export function useUser(userId: number) {
     queryFn: ({ signal }) => userRepository.getOne(userId, signal),
     // 없는 사용자(404)는 화면 안 오류가 아니라 라우트 오류 화면(본문 404)으로 보낸다
     throwOnError: (error) => isApiError(error) && error.status === 404,
+  })
+}
+
+// US-03 상세의 최근 로그인 기록 (US-06)
+export function useUserLoginHistories(userId: number) {
+  return useQuery({
+    queryKey: userKeys.loginHistories(userId),
+    queryFn: ({ signal }) => userRepository.getLoginHistories(userId, LOGIN_HISTORY_SIZE, signal),
   })
 }
 
