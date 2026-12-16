@@ -12,15 +12,15 @@ import {
 } from '@/features/users/model/user.constants'
 import type { User, UserListRequest } from '@/features/users/model/user.types'
 import {
-  useBranches,
   useChangeUserStatus,
   useResetUserPassword,
   useUserList,
 } from '@/features/users/model/userQueries'
+import { useBranchWarehouses } from '@/features/warehouses'
 import { isApiError } from '@/shared/api/apiError'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { ROLE, ROLE_LABEL, type Role } from '@/shared/auth/permissions'
-import { USER_STATUS, type UserStatus } from '@/shared/auth/types'
+import { TENANCY_TYPE, USER_STATUS, type UserStatus } from '@/shared/auth/types'
 import { ROUTES } from '@/shared/constants/routes'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
@@ -38,7 +38,10 @@ export type UserListRow = {
   statusLabel: string
   statusTone: 'success' | 'neutral' | 'warning'
   joinedAt: string
-  isSuspended: boolean
+  isInactive: boolean
+  // ⋮ 메뉴의 비밀번호 초기화 항목 (본인은 내 정보에서 변경)
+  isResetDisabled: boolean
+  resetTitle: string
   // ⋮ 메뉴의 비활성화 · 활성화 항목
   statusActionLabel: string
   isStatusActionDisabled: boolean
@@ -66,6 +69,13 @@ function parsePageSize(size: number): number {
     : USER_DEFAULT_PAGE_SIZE
 }
 
+// 소속 필터 URL 값 → 요청. 본사 = tenancyType=HQ, 지점 = warehouseId. 잘못된 값이면 조건 없이
+function toTenancyFilter(tenancy: string): Pick<UserListRequest, 'tenancyType' | 'warehouseId'> {
+  if (tenancy === HQ_TENANCY.id) return { tenancyType: TENANCY_TYPE.HQ }
+  const warehouseId = Number(tenancy)
+  return Number.isSafeInteger(warehouseId) && warehouseId > 0 ? { warehouseId } : {}
+}
+
 function toStatusActionTitle(user: User, isSelf: boolean): string {
   if (isSelf) return '본인 계정은 비활성화할 수 없습니다'
   if (user.status === USER_STATUS.PENDING)
@@ -75,7 +85,7 @@ function toStatusActionTitle(user: User, isSelf: boolean): string {
 
 function toRow(user: User, myId: number | undefined): UserListRow {
   const isSelf = user.id === myId
-  const isSuspended = user.status === USER_STATUS.INACTIVE
+  const isInactive = user.status === USER_STATUS.INACTIVE
   return {
     id: user.id,
     employeeNo: user.employeeNo,
@@ -86,8 +96,10 @@ function toRow(user: User, myId: number | undefined): UserListRow {
     statusLabel: USER_STATUS_LABEL[user.status],
     statusTone: USER_STATUS_TONE[user.status],
     joinedAt: formatDate(user.createdAt),
-    isSuspended,
-    statusActionLabel: isSuspended ? '활성화' : '비활성화',
+    isInactive,
+    isResetDisabled: isSelf,
+    resetTitle: isSelf ? '본인 비밀번호는 내 정보에서 변경하세요' : '',
+    statusActionLabel: isInactive ? '활성화' : '비활성화',
     isStatusActionDisabled: isSelf,
     statusActionTitle: toStatusActionTitle(user, isSelf),
   }
@@ -109,14 +121,14 @@ export function useUserListViewModel() {
   // 비밀번호 초기화 확인창 → 결과(임시 비밀번호) 모달
   const [resetTarget, setResetTarget] = useState<User | null>(null)
   const [issuedPassword, setIssuedPassword] = useState<IssuedPassword | null>(null)
-  const branches = useBranches()
+  const branches = useBranchWarehouses()
   const changeStatus = useChangeUserStatus()
   const resetPassword = useResetUserPassword()
 
   const request: UserListRequest = {
     keyword: params.q.trim() || undefined,
     role: isRole(params.role) ? params.role : undefined,
-    tenancyId: params.tenancy || undefined,
+    ...toTenancyFilter(params.tenancy),
     status: isUserStatus(params.status) ? params.status : undefined,
     sort: params.sort,
     page: params.page - 1,
@@ -133,7 +145,7 @@ export function useUserListViewModel() {
   const tenancyOptions = [
     { value: '', label: '소속 전체' },
     { value: HQ_TENANCY.id, label: HQ_TENANCY.name },
-    ...(branches.data ?? []).map((branch) => ({ value: branch.id, label: branch.name })),
+    ...(branches.data ?? []).map((branch) => ({ value: String(branch.id), label: branch.name })),
   ]
 
   // 범위 밖 페이지(예: 마지막 페이지의 마지막 사용자를 비활성화 + 상태 필터)는 마지막 페이지로 보정
@@ -152,16 +164,18 @@ export function useUserListViewModel() {
 
   const confirmStatusChange = () => {
     if (!statusTarget) return
-    const isSuspending = statusTarget.status !== USER_STATUS.INACTIVE
+    // 응답은 { id, status }뿐이라 문구에 쓸 이름은 요청할 때 잡아 둔다
+    const { name } = statusTarget
+    const isDeactivating = statusTarget.status !== USER_STATUS.INACTIVE
     setStatusError('')
     changeStatus.mutate(
-      { userId: statusTarget.id, isActive: !isSuspending },
+      { userId: statusTarget.id, isActive: !isDeactivating },
       {
-        onSuccess: (updated) => {
+        onSuccess: () => {
           toast.success(
-            isSuspending
-              ? `${updated.name} 사용자를 비활성화했습니다`
-              : `${updated.name} 사용자를 다시 활성화했습니다`,
+            isDeactivating
+              ? `${name} 사용자를 비활성화했습니다`
+              : `${name} 사용자를 다시 활성화했습니다`,
           )
           setStatusTarget(null)
         },
@@ -242,7 +256,7 @@ export function useUserListViewModel() {
 
     // 비활성화 · 활성화 확인창
     statusTarget,
-    isSuspendTarget: statusTarget !== null && statusTarget.status !== USER_STATUS.INACTIVE,
+    isDeactivateTarget: statusTarget !== null && statusTarget.status !== USER_STATUS.INACTIVE,
     statusError,
     isChangingStatus: changeStatus.isPending,
     closeStatusChange,

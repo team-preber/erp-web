@@ -2,8 +2,10 @@ import { z } from 'zod'
 import {
   HQ_TENANCY,
   USER_EMPLOYEE_NO_MAX_LENGTH,
+  USER_ERROR_CODE,
   USER_NAME_MAX_LENGTH,
 } from '@/features/users/model/user.constants.ts'
+import type { ApiError } from '@/shared/api/apiError.ts'
 import { isBranchRole, ROLE, type Role } from '@/shared/auth/permissions.ts'
 import type {
   CreateUserRequest,
@@ -122,6 +124,28 @@ const FORM_FIELD_BY_SERVER_FIELD = new Map<string, keyof UserFormValues>([
 ])
 
 /** 폼에 없는 필드면 undefined → 화면은 폼 아래 한 줄 오류로 보여 준다 */
-export function toUserFormField(serverField: string): keyof UserFormValues | undefined {
+function toUserFormField(serverField: string): keyof UserFormValues | undefined {
   return FORM_FIELD_BY_SERVER_FIELD.get(serverField)
+}
+
+// errors 없이 코드만 오지만 칸 하나를 가리키는 오류
+const FORM_FIELD_BY_ERROR_CODE = new Map<string, keyof UserFormValues>([
+  [USER_ERROR_CODE.DUPLICATE_EMPLOYEE_NUMBER, 'employeeNo'],
+  [USER_ERROR_CODE.ROLE_TENANCY_MISMATCH, 'role'],
+  [USER_ERROR_CODE.INVALID_TENANCY, 'tenancyId'],
+])
+
+export type UserFormError = {
+  field: keyof UserFormValues
+  message: string
+}
+
+/** 서버 오류 → 폼 칸 오류. 칸에 붙일 수 없는 오류면 빈 배열 (화면은 폼 아래 한 줄로 보여 준다) */
+export function toUserFormErrors(error: ApiError): UserFormError[] {
+  const fieldByCode = FORM_FIELD_BY_ERROR_CODE.get(error.code)
+  if (fieldByCode) return [{ field: fieldByCode, message: error.message }]
+  return error.fieldErrors.flatMap(({ field, message }) => {
+    const formField = toUserFormField(field)
+    return formField ? [{ field: formField, message }] : []
+  })
 }

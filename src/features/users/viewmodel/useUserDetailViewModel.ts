@@ -12,16 +12,16 @@ import { useParams } from 'react-router'
 import { useAuthStore } from '@/shared/auth/authStore.ts'
 import { useState } from 'react'
 import {
-  useBranches,
   useChangeUserStatus,
   useResetUserPassword,
   useUpdateUser,
   useUser,
 } from '@/features/users/model/userQueries.ts'
+import { useBranchWarehouses } from '@/features/warehouses'
 import { useForm, useWatch } from 'react-hook-form'
 import {
   isRoleAllowed,
-  isUserFormField,
+  toUserFormErrors,
   toUpdateUserRequest,
   toUserFormValues,
   USER_FORM_DEFAULT_VALUES,
@@ -100,7 +100,7 @@ function toPositionOptions(current: string): SelectOption<string>[] {
 /** 칸에 붙일 수 있는 오류는 칸에, 나머지만 폼 아래 한 줄에 */
 function toFormErrorMessage(error: Error | null): string {
   if (!error) return ''
-  if (isApiError(error)) return error.fieldErrors.length > 0 ? '' : error.message
+  if (isApiError(error)) return toUserFormErrors(error).length > 0 ? '' : error.message
   return '사용자 정보를 저장하지 못했습니다. 잠시 후 다시 시도하세요'
 }
 
@@ -111,7 +111,7 @@ export function useUserDetailViewModel() {
   const myId = useAuthStore((state) => state.user?.id)
   const [isEditing, setIsEditing] = useState(false)
   const detail = useUser(userId)
-  const branches = useBranches()
+  const branches = useBranchWarehouses()
   const updateUser = useUpdateUser()
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false)
   const [statusIntent, setStatusIntent] = useState<StatusIntent | null>(null)
@@ -128,7 +128,7 @@ export function useUserDetailViewModel() {
     reset,
     setValue,
     setError,
-    formState: { errors, isDirty, isSubmitted },
+    formState: { errors, isDirty, dirtyFields, isSubmitted },
   } = useForm<UserFormValues>({
     resolver: zodResolver(userFormSchema),
     defaultValues: USER_FORM_DEFAULT_VALUES,
@@ -141,11 +141,11 @@ export function useUserDetailViewModel() {
   // 2. 계산값
   const user = detail.data
   const isSelf = user !== undefined && user.id === myId
-  const isSuspended = user?.status === USER_STATUS.INACTIVE
+  const isInactive = user?.status === USER_STATUS.INACTIVE
 
   const tenancyOptions = [
     { value: HQ_TENANCY.id, label: HQ_TENANCY.name },
-    ...(branches.data ?? []).map((branch) => ({ value: branch.id, label: branch.name })),
+    ...(branches.data ?? []).map((branch) => ({ value: String(branch.id), label: branch.name })),
   ]
   const roleOptions: SelectOption<Role | ''>[] = [
     { value: '', label: '권한 선택' },
@@ -183,7 +183,7 @@ export function useUserDetailViewModel() {
       setIsEditing(false)
       return
     }
-    const request = toUpdateUserRequest(values)
+    const request = toUpdateUserRequest(values, dirtyFields)
     if (!request) return
     updateUser.mutate(
       { userId, request },
@@ -194,8 +194,8 @@ export function useUserDetailViewModel() {
         },
         onError: (error) => {
           if (!isApiError(error)) return
-          for (const { field, message } of error.fieldErrors) {
-            if (isUserFormField(field)) setError(field, { message }, { shouldFocus: true })
+          for (const { field, message } of toUserFormErrors(error)) {
+            setError(field, { message }, { shouldFocus: true })
           }
         },
       },
@@ -204,16 +204,18 @@ export function useUserDetailViewModel() {
 
   // 요청은 확인창을 열 때 고정한 의도로 보낸다. 창이 열린 동안 상태가 다시 조회돼도 반대 동작이 나가지 않는다
   const confirmStatusChange = () => {
-    if (!statusIntent) return
+    if (!statusIntent || !user) return
     const isActivating = statusIntent === STATUS_INTENT.ACTIVATE
+    // 응답은 { id, status }뿐이라 문구에 쓸 이름은 요청할 때 잡아 둔다
+    const { name } = user
     changeStatus.mutate(
       { userId, isActive: isActivating },
       {
-        onSuccess: (updated) => {
+        onSuccess: () => {
           toast.success(
             isActivating
-              ? `${updated.name} 사용자를 다시 활성화했습니다`
-              : `${updated.name} 사용자를 비활성화했습니다`,
+              ? `${name} 사용자를 다시 활성화했습니다`
+              : `${name} 사용자를 비활성화했습니다`,
           )
           setStatusIntent(null)
         },
@@ -293,13 +295,13 @@ export function useUserDetailViewModel() {
     },
 
     // 비활성화 · 활성화 버튼 (지금 상태 기준)
-    statusActionLabel: isSuspended ? '활성화' : '비활성화',
+    statusActionLabel: isInactive ? '활성화' : '비활성화',
     isStatusActionDisabled: isSelf,
     statusActionTitle: isSelf ? '본인 계정은 비활성화할 수 없습니다' : '',
-    isSuspendAction: !isSuspended,
+    isDeactivateAction: !isInactive,
     openStatusChange: () => {
       setStatusError('')
-      setStatusIntent(isSuspended ? STATUS_INTENT.ACTIVATE : STATUS_INTENT.DEACTIVATE)
+      setStatusIntent(isInactive ? STATUS_INTENT.ACTIVATE : STATUS_INTENT.DEACTIVATE)
     },
     // 확인창 (열 때 고정한 의도 기준)
     isStatusConfirmOpen: statusIntent !== null,
@@ -314,6 +316,8 @@ export function useUserDetailViewModel() {
 
     // 비밀번호 초기화
     openReset: () => setIsResetConfirmOpen(true),
+    isResetDisabled: isSelf,
+    resetTitle: isSelf ? '본인 비밀번호는 내 정보에서 변경하세요' : '',
     isResetConfirmOpen,
     isResetting: resetPassword.isPending,
     closeReset: () => {

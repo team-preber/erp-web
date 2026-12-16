@@ -39,7 +39,8 @@ function UserDetailContent() {
         type="button"
         variant="secondary"
         size="lg"
-        disabled={vm.isLoading}
+        disabled={vm.isLoading || vm.isResetDisabled}
+        title={vm.resetTitle}
         onClick={vm.openReset}
       >
         <LockKeyhole className={styles.buttonIcon} aria-hidden />
@@ -49,7 +50,7 @@ function UserDetailContent() {
         type="button"
         variant="secondary"
         size="lg"
-        className={clsx(vm.isSuspendAction && styles.dangerButton)}
+        className={clsx(vm.isDeactivateAction && styles.dangerButton)}
         disabled={vm.isLoading || vm.isStatusActionDisabled}
         title={vm.statusActionTitle}
         onClick={vm.openStatusChange}

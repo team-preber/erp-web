@@ -12,13 +12,14 @@ import {
 import type { CreatedUser } from '@/features/users/model/user.types'
 import {
   isRoleAllowed,
-  isUserFormField,
   toCreateUserRequest,
+  toUserFormErrors,
   USER_FORM_DEFAULT_VALUES,
   userFormSchema,
   type UserFormValues,
 } from '@/features/users/model/userForm.schema'
-import { useBranches, useCreateUser } from '@/features/users/model/userQueries'
+import { useCreateUser } from '@/features/users/model/userQueries'
+import { useBranchWarehouses } from '@/features/warehouses'
 import { isApiError } from '@/shared/api/apiError'
 import { ROLE_LABEL, type Role } from '@/shared/auth/permissions'
 import type { SelectOption } from '@/shared/ui'
@@ -51,7 +52,7 @@ function toInfoItems({ user }: CreatedUser): CreatedUserInfoItem[] {
 /** 칸에 붙일 수 있는 오류(사번 중복 등)는 칸에, 나머지만 폼 아래 한 줄에 */
 function toFormErrorMessage(error: Error | null): string {
   if (!error) return ''
-  if (isApiError(error)) return error.fieldErrors.length > 0 ? '' : error.message
+  if (isApiError(error)) return toUserFormErrors(error).length > 0 ? '' : error.message
   return '사용자를 등록하지 못했습니다. 잠시 후 다시 시도하세요'
 }
 
@@ -63,7 +64,7 @@ export function useUserCreateModalViewModel({ onClose }: UseUserCreateModalViewM
   // 1. 훅
   const [created, setCreated] = useState<CreatedUser | null>(null)
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false)
-  const branches = useBranches()
+  const branches = useBranchWarehouses()
   const createUser = useCreateUser()
 
   const {
@@ -87,7 +88,7 @@ export function useUserCreateModalViewModel({ onClose }: UseUserCreateModalViewM
   const tenancyOptions = [
     { value: '', label: '소속 선택' },
     { value: HQ_TENANCY.id, label: HQ_TENANCY.name },
-    ...(branches.data ?? []).map((branch) => ({ value: branch.id, label: branch.name })),
+    ...(branches.data ?? []).map((branch) => ({ value: String(branch.id), label: branch.name })),
   ]
 
   // 소속에 맞는 권한만 보여 준다 (본사 → 관리자 · 본사 권한, 지점 → 지점 권한)
@@ -113,15 +114,8 @@ export function useUserCreateModalViewModel({ onClose }: UseUserCreateModalViewM
       onSuccess: setCreated,
       onError: (error) => {
         if (!isApiError(error)) return
-        for (const { field, message } of error.fieldErrors) {
-          if (isUserFormField(field))
-            setError(
-              field,
-              { message: message },
-              {
-                shouldFocus: true,
-              },
-            )
+        for (const { field, message } of toUserFormErrors(error)) {
+          setError(field, { message }, { shouldFocus: true })
         }
       },
     })
