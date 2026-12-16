@@ -17,6 +17,7 @@ import {
   PurchaseOrderListPage,
 } from '@/features/purchaseOrders'
 import { StockListPage, StockMovementListPage } from '@/features/stocks'
+import { VendorListPage } from '@/features/vendors'
 import { WarehouseListPage } from '@/features/warehouses'
 import { UserDetailPage, UserListPage } from '@/features/users'
 
@@ -138,7 +139,7 @@ export const router = createBrowserRouter(
                         title: '공급사 관리',
                         roles: PERMISSIONS['vendor.manage'],
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <VendorListPage />,
                     },
 
                     // sales-orders (본사)

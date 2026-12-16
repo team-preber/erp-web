@@ -1,0 +1,110 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* 한 줄에 두 칸 */
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* 담당 부품 영역: 칩 여러 개. 간격, 글자는 FormField와 맞춘다 */
+.categoryField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.legendNote {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  height: calc(var(--space-8) + var(--space-1));
+  padding: 0 calc(var(--space-3) + var(--space-1) / 2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: calc((var(--space-8) + var(--space-1)) / 2);
+  background: var(--color-surface);
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--color-primary);
+}
+
+.chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chipOn {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-surface);
+}
+
+.message {
+  min-height: calc(var(--font-size-xs) * var(--line-height-base));
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-base);
+  color: var(--color-text-muted);
+}
+
+.messageError {
+  color: var(--color-danger);
+}
+
+.muted {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.retry {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 하단 버튼은 오른쪽 정렬 */
+.footerActions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
