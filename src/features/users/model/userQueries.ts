@@ -1,8 +1,7 @@
-// 지점 목록 캐시 유지 시간
 import type {
   CreateUserRequest,
   UpdateUserRequest,
-  User,
+  UserDetail,
   UserListRequest,
 } from '@/features/users/model/user.types.ts'
 import {
@@ -17,8 +16,6 @@ import { userRepository } from '@/features/users/model/userRepository.ts'
 import { isApiError } from '@/shared/api/apiError.ts'
 import { useAuthStore } from '@/shared/auth/authStore.ts'
 import { refreshSession } from '@/shared/auth/sessionApi.ts'
-
-const BRANCH_STALE_TIME = 10 * 60 * 1000 // 10분
 
 // US-01 사용자 리스트 (페이징)
 export function useUserList(request: UserListRequest) {
@@ -40,20 +37,17 @@ export function useUser(userId: number) {
   })
 }
 
-// U2 지점 목록 (소속 필터 / 선택지)
-export function useBranches() {
-  return useQuery({
-    queryKey: userKeys.branches(),
-    queryFn: () => userRepository.getBranches(),
-    staleTime: BRANCH_STALE_TIME,
-  })
-}
-
-// 수정 / 상태 변경 후 : 상세는 바로 바꾸고, 목록은 다시 받는다 (상태 필터에서 빠질 수 있어서)
+// 수정 후: 응답이 상세 전체라 상세는 바로 바꾸고, 목록은 다시 받는다 (필터 조건에서 빠질 수 있어서)
 // 진행 중이던 상세 조회가 늦게 도착해 옛 값으로 덮지 않도록 먼저 취소한다
-async function applyUpdatedUser(queryClient: QueryClient, updated: User) {
+async function applyUpdatedUser(queryClient: QueryClient, updated: UserDetail) {
   await queryClient.cancelQueries({ queryKey: userKeys.detail(updated.id) })
   queryClient.setQueryData(userKeys.detail(updated.id), updated)
+  void queryClient.invalidateQueries({ queryKey: userKeys.lists() })
+}
+
+// 상태 변경 · 비밀번호 초기화 후: 응답에 사용자 전체가 없어 상세와 목록을 다시 받는다
+function invalidateUser(queryClient: QueryClient, userId: number) {
+  void queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) })
   void queryClient.invalidateQueries({ queryKey: userKeys.lists() })
 }
 
@@ -62,9 +56,8 @@ export function useCreateUser() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (request: CreateUserRequest) => userRepository.create(request),
-    meta: { skipErrorToast: true }, // 검증 오류 폼에 표시 토스트알림 X,
-    onSuccess: ({ user }) => {
-      queryClient.setQueryData(userKeys.detail(user.id), user)
+    meta: { skipErrorToast: true }, // 검증 오류는 폼에 표시하고 토스트는 띄우지 않는다
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: userKeys.lists() })
     },
   })
@@ -94,12 +87,10 @@ export function useChangeUserStatus() {
   return useMutation({
     mutationFn: ({ userId, isActive }: { userId: number; isActive: boolean }) =>
       userRepository.changeStatus(userId, isActive),
-    onSuccess: (updated) => applyUpdatedUser(queryClient, updated),
+    onSuccess: (_result, { userId }) => invalidateUser(queryClient, userId),
     // 409(이미 바뀐 상태 등)는 화면이 옛 상태를 보고 있는 것이므로 다시 받는다
     onError: (error, { userId }) => {
-      if (!isApiError(error) || error.status !== 409) return
-      void queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) })
-      void queryClient.invalidateQueries({ queryKey: userKeys.lists() })
+      if (isApiError(error) && error.status === 409) invalidateUser(queryClient, userId)
     },
   })
 }
@@ -109,9 +100,6 @@ export function useResetUserPassword() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (userId: number) => userRepository.resetPassword(userId),
-    onSuccess: (_temporaryPassword, userId) => {
-      void queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) })
-      void queryClient.invalidateQueries({ queryKey: userKeys.lists() })
-    },
+    onSuccess: (_temporaryPassword, userId) => invalidateUser(queryClient, userId),
   })
 }

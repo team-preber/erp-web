@@ -29,7 +29,7 @@ import {
   type UserFormValues,
 } from '@/features/users/model/userForm.schema.ts'
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { User } from '@/features/users/model/user.types.ts'
+import type { User, UserDetail } from '@/features/users/model/user.types.ts'
 import { formatDate, formatDateTime } from '@/shared/lib/format/date.ts'
 import { ROUTES } from '@/shared/constants/routes.ts'
 import { type Role, ROLE_LABEL } from '@/shared/auth/permissions.ts'
@@ -83,7 +83,7 @@ function toInfoItems(user: User): UserInfoItem[] {
   ]
 }
 
-function toProfileMeta(user: User): UserInfoItem[] {
+function toProfileMeta(user: UserDetail): UserInfoItem[] {
   return [
     { label: '마지막 로그인', value: formatDateTime(user.lastLoginAt) || EMPTY_VALUE },
     { label: '최종 수정일', value: formatDate(user.updatedAt) || EMPTY_VALUE },

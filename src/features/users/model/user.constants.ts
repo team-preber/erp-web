@@ -57,7 +57,7 @@ export const USER_DEFAULT_PAGE_SIZE = 20
 
 // 서버 sort 필드명을 그대로 URL에 쓴다 (sort=createdAt,desc)
 export const USER_SORT_FIELD = {
-  EMPLOYEE_NO: 'employeeNo',
+  EMPLOYEE_NO: 'employeeNumber',
   NAME: 'name',
   CREATED_AT: 'createdAt',
 } as const
