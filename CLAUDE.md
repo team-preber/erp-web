@@ -62,6 +62,7 @@ src/
 - 도메인 단계: 3(조합) → 2(업무 흐름) → 1(기준 정보) → shared. 같은 단계끼리 import 금지
 - shared는 features · app을 import하지 않는다. 도메인 지식(SO 상태 등)은 해당 도메인에 둔다
 - import는 모두 `@/` alias. `../` 금지, `@base-ui/react`는 shared/ui 안에서만 (ESLint 강제)
+- 예외: users(1)는 warehouses(1)의 공개 API `useBranchWarehouses`만 import한다 (지점 = 지점 창고, warehouses는 users를 쓰지 않아 순환 없음)
 
 **도메인**
 
