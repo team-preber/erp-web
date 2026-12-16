@@ -3,7 +3,7 @@ import type { Role } from '@/shared/auth/permissions'
 export const USER_STATUS = {
   ACTIVE: 'ACTIVE',
   PENDING: 'PENDING',
-  SUSPENDED: 'SUSPENDED',
+  INACTIVE: 'INACTIVE',
 } as const
 
 export type UserStatus = (typeof USER_STATUS)[keyof typeof USER_STATUS]

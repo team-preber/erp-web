@@ -81,8 +81,7 @@ export const authHandlers: AnyHandler[] = [
     if (getAffiliation(user.role) !== body.affiliation) {
       return errorResponse(401, 'AFFILIATION_MISMATCH', '선택한 소속과 계정의 소속이 다릅니다')
     }
-    // TODO(지석): 목 데이터는 사용자 관리 명세 반영 때 INACTIVE로 바꾼다
-    if (user.status === USER_STATUS.SUSPENDED) {
+    if (user.status === USER_STATUS.INACTIVE) {
       return errorResponse(403, 'ACCOUNT_INACTIVE', '비활성화된 계정입니다. 관리자에게 문의하세요')
     }
     user.lastLoginAt = new Date().toISOString()
@@ -100,7 +99,7 @@ export const authHandlers: AnyHandler[] = [
       clearMockSession()
       return errorResponse(401, 'INVALID_REFRESH_TOKEN', '로그인이 필요합니다')
     }
-    if (user.status === USER_STATUS.SUSPENDED) {
+    if (user.status === USER_STATUS.INACTIVE) {
       clearMockSession()
       return errorResponse(403, 'ACCOUNT_INACTIVE', '비활성화된 계정입니다. 관리자에게 문의하세요')
     }

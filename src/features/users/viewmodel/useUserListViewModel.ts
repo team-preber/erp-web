@@ -75,7 +75,7 @@ function toStatusActionTitle(user: User, isSelf: boolean): string {
 
 function toRow(user: User, myId: number | undefined): UserListRow {
   const isSelf = user.id === myId
-  const isSuspended = user.status === USER_STATUS.SUSPENDED
+  const isSuspended = user.status === USER_STATUS.INACTIVE
   return {
     id: user.id,
     employeeNo: user.employeeNo,
@@ -152,7 +152,7 @@ export function useUserListViewModel() {
 
   const confirmStatusChange = () => {
     if (!statusTarget) return
-    const isSuspending = statusTarget.status !== USER_STATUS.SUSPENDED
+    const isSuspending = statusTarget.status !== USER_STATUS.INACTIVE
     setStatusError('')
     changeStatus.mutate(
       { userId: statusTarget.id, isActive: !isSuspending },
@@ -242,7 +242,7 @@ export function useUserListViewModel() {
 
     // 비활성화 · 활성화 확인창
     statusTarget,
-    isSuspendTarget: statusTarget !== null && statusTarget.status !== USER_STATUS.SUSPENDED,
+    isSuspendTarget: statusTarget !== null && statusTarget.status !== USER_STATUS.INACTIVE,
     statusError,
     isChangingStatus: changeStatus.isPending,
     closeStatusChange,

@@ -3,20 +3,20 @@ import { ROLE, ROLE_LABEL } from '@/shared/auth/permissions.ts'
 
 export const USER_STATUS_LABEL: Record<UserStatus, string> = {
   ACTIVE: '활성',
-  SUSPENDED: '비활성',
+  INACTIVE: '비활성',
   PENDING: '대기',
 }
 
 export const USER_STATUS_TONE: Record<UserStatus, 'success' | 'neutral' | 'warning'> = {
   ACTIVE: 'success',
-  SUSPENDED: 'neutral',
+  INACTIVE: 'neutral',
   PENDING: 'warning',
 }
 
 export const USER_STATUS_FILTER_OPTIONS = [
   { value: '', label: '상태 전체' },
   { value: USER_STATUS.ACTIVE, label: USER_STATUS_LABEL.ACTIVE },
-  { value: USER_STATUS.SUSPENDED, label: USER_STATUS_LABEL.SUSPENDED },
+  { value: USER_STATUS.INACTIVE, label: USER_STATUS_LABEL.INACTIVE },
   { value: USER_STATUS.PENDING, label: USER_STATUS_LABEL.PENDING },
 ]
 

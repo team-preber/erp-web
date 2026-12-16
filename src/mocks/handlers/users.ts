@@ -206,7 +206,7 @@ export const userHandlers: AnyHandler[] = [
       return errorResponse(409, 'CANNOT_SUSPEND_SELF', '본인 계정은 비활성화할 수 없습니다')
     }
 
-    user.status = USER_STATUS.SUSPENDED
+    user.status = USER_STATUS.INACTIVE
     user.updatedAt = new Date().toISOString()
     return ok(toAdminUserDto(user))
   }),

@@ -141,7 +141,7 @@ export function useUserDetailViewModel() {
   // 2. 계산값
   const user = detail.data
   const isSelf = user !== undefined && user.id === myId
-  const isSuspended = user?.status === USER_STATUS.SUSPENDED
+  const isSuspended = user?.status === USER_STATUS.INACTIVE
 
   const tenancyOptions = [
     { value: HQ_TENANCY.id, label: HQ_TENANCY.name },
