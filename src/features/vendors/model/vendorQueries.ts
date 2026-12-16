@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type {
   VendorListRequest,
   VendorOptionsRequest,
+  VendorPurchaseOrdersRequest,
   VendorWriteRequest,
 } from '@/features/vendors/model/vendor.types'
 import { vendorKeys } from '@/features/vendors/model/vendorKeys'
@@ -15,11 +16,31 @@ export function useVendorOptions(request: VendorOptionsRequest = {}) {
   })
 }
 
-// 공급사 관리 목록. 페이지 번호로 이동
+// 공급사 관리 목록. 페이지 번호로 이동한다
 export function useVendorList(request: VendorListRequest) {
   return useQuery({
     queryKey: vendorKeys.list(request),
     queryFn: ({ signal }) => vendorRepository.getList(request, signal),
+    // 조건을 바꿔 다시 조회하는 동안 이전 목록을 유지해 표가 깜빡이지 않게 한다
+    placeholderData: keepPreviousData,
+  })
+}
+
+// 공급사 상세 + 거래 요약
+export function useVendorDetail(vendorId: number) {
+  return useQuery({
+    queryKey: vendorKeys.detail(vendorId),
+    queryFn: ({ signal }) => vendorRepository.getOne(vendorId, signal),
+    enabled: vendorId > 0,
+  })
+}
+
+// 공급사 거래 이력. 페이지 번호로 이동한다
+export function useVendorPurchaseOrders(vendorId: number, request: VendorPurchaseOrdersRequest) {
+  return useQuery({
+    queryKey: vendorKeys.purchaseOrders(vendorId, request),
+    queryFn: ({ signal }) => vendorRepository.getPurchaseOrders(vendorId, request, signal),
+    enabled: vendorId > 0,
     placeholderData: keepPreviousData,
   })
 }
@@ -30,7 +51,7 @@ export function useRefreshVendorLists() {
   return () => void queryClient.invalidateQueries({ queryKey: vendorKeys.lists() })
 }
 
-// 등록, 상태 변경 뒤: 관리 목록과 구매 주문 화면의 공급사 선택지를 모두 다시 받는다
+// 등록, 수정, 상태 변경 뒤: 관리 목록, 상세, 구매 주문 화면의 공급사 선택지를 모두 다시 받는다
 function useInvalidateVendors() {
   const queryClient = useQueryClient()
   return () => void queryClient.invalidateQueries({ queryKey: vendorKeys.all })
@@ -41,6 +62,16 @@ export function useCreateVendor() {
   const invalidate = useInvalidateVendors()
   return useMutation({
     mutationFn: (request: VendorWriteRequest) => vendorRepository.create(request),
+    onSuccess: invalidate,
+    meta: { skipErrorToast: true },
+  })
+}
+
+export function useUpdateVendor() {
+  const invalidate = useInvalidateVendors()
+  return useMutation({
+    mutationFn: ({ vendorId, request }: { vendorId: number; request: VendorWriteRequest }) =>
+      vendorRepository.update(vendorId, request),
     onSuccess: invalidate,
     meta: { skipErrorToast: true },
   })

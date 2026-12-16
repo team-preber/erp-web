@@ -17,7 +17,7 @@ import {
   PurchaseOrderListPage,
 } from '@/features/purchaseOrders'
 import { StockListPage, StockMovementListPage } from '@/features/stocks'
-import { VendorListPage } from '@/features/vendors'
+import { VendorDetailPage, VendorListPage } from '@/features/vendors'
 import { WarehouseListPage } from '@/features/warehouses'
 import { UserDetailPage, UserListPage } from '@/features/users'
 
@@ -140,6 +140,15 @@ export const router = createBrowserRouter(
                         roles: PERMISSIONS['vendor.manage'],
                       } satisfies RouteHandle,
                       element: <VendorListPage />,
+                    },
+                    {
+                      path: ROUTES.vendorDetail(':vendorId'),
+                      handle: {
+                        screenId: 'PO-05',
+                        title: '공급사 상세',
+                        roles: PERMISSIONS['vendor.manage'],
+                      } satisfies RouteHandle,
+                      element: <VendorDetailPage />,
                     },
 
                     // sales-orders (본사)

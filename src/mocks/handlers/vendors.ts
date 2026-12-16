@@ -1,7 +1,8 @@
 import { delay, type AnyHandler } from 'msw'
 import { http } from 'msw/http'
 import { findMockCategory } from '@/mocks/data/items'
-import { mockPurchaseOrders } from '@/mocks/data/purchaseOrders'
+import { mockPurchaseOrders, type MockPurchaseOrder } from '@/mocks/data/purchaseOrders'
+import { findMockUserById, type MockUser } from '@/mocks/data/users'
 import {
   findMockVendor,
   mockVendors,
@@ -11,7 +12,7 @@ import {
   type MockPaymentTerms,
   type MockVendor,
 } from '@/mocks/data/vendors'
-import type { MockUser } from '@/mocks/data/users'
+import { findMockWarehouse } from '@/mocks/data/warehouses'
 import { API_URL, errorResponse, getRequestUser, ok } from '@/mocks/mockUtils'
 import type { FieldError } from '@/shared/api/apiError'
 import { isBranchRole } from '@/shared/auth/permissions'
@@ -47,6 +48,64 @@ function lastConfirmedAtOf(vendorId: number): string | null {
 function toDto(vendor: MockVendor) {
   return toVendorDto(vendor, lastConfirmedAtOf(vendor.id))
 }
+
+function orderAmount(order: MockPurchaseOrder): number {
+  return order.lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0)
+}
+
+// VendorDetailResponse: 상세 값 + 전체 기간 거래 요약
+function toDetailDto(vendor: MockVendor) {
+  const orders = mockPurchaseOrders.filter((order) => order.vendorId === vendor.id)
+  const countOf = (status: MockPurchaseOrder['status']) =>
+    orders.filter((order) => order.status === status).length
+  const { lastConfirmedAt, ...summary } = toDto(vendor)
+  return {
+    ...summary,
+    orderEmail: vendor.orderEmail,
+    address: vendor.address,
+    memo: vendor.memo,
+    summary: {
+      totalOrderCount: orders.length,
+      totalTransactionAmount: orders
+        .filter((order) => order.status === 'CONFIRMED' || order.status === 'RECEIVED')
+        .reduce((sum, order) => sum + orderAmount(order), 0),
+      inProgressOrderCount: countOf('DRAFT') + countOf('CONFIRMED'),
+      lastConfirmedAt,
+      statusCounts: {
+        draft: countOf('DRAFT'),
+        confirmed: countOf('CONFIRMED'),
+        received: countOf('RECEIVED'),
+        canceled: countOf('CANCELED'),
+      },
+    },
+  }
+}
+
+// VendorPurchaseOrderResponse. 작성자는 생성 이력의 이름, 입고일은 RECEIVED만
+function toVendorPurchaseOrderDto(order: MockPurchaseOrder) {
+  return {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    status: order.status,
+    confirmedAt: order.confirmedAt,
+    expectedArrivalDate: order.expectedArrivalDate,
+    receiptDate: order.status === 'RECEIVED' ? order.receiptDate : null,
+    warehouseName: findMockWarehouse(order.warehouseId)?.name ?? null,
+    lineCount: order.lines.length,
+    totalAmount: orderAmount(order),
+    createdByName: findMockUserById(order.createdByUserId)?.name ?? null,
+  }
+}
+
+// 확정 시각 최신순, 미확정은 뒤로, 동률 id 내림차순
+function compareByConfirmedAt(a: MockPurchaseOrder, b: MockPurchaseOrder): number {
+  if (a.confirmedAt === null || b.confirmedAt === null) {
+    return Number(a.confirmedAt === null) - Number(b.confirmedAt === null) || b.id - a.id
+  }
+  return b.confirmedAt.localeCompare(a.confirmedAt) || b.id - a.id
+}
+
+const PURCHASE_ORDER_STATUSES = ['DRAFT', 'CONFIRMED', 'RECEIVED', 'CANCELED'] as const
 
 // 최근 확정 시각이 없는 공급사는 방향과 상관없이 항상 뒤로, 동률이면 id 오름차순
 function compareVendors(field: SortField, direction: 'asc' | 'desc') {
@@ -245,6 +304,66 @@ export const vendorHandlers: AnyHandler[] = [
     }
     mockVendors.push(vendor)
     return ok(toDto(vendor), 201)
+  }),
+
+  // 공급사 상세 + 거래 요약 (비활성도 조회 가능). /vendors/options 뒤에 둔다
+  http.get(`${API_URL}/vendors/:vendorId`, async ({ request, params }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (!canManageVendor(user)) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
+    const vendor = findMockVendor(Number(params.vendorId))
+    if (!vendor) return errorResponse(404, 'VENDOR_NOT_FOUND', '공급사를 찾을 수 없습니다')
+    return ok(toDetailDto(vendor))
+  }),
+
+  // 공급사 수정 (전체 교체). 비활성 공급사도 수정 가능, code와 active는 보내도 무시
+  http.put(`${API_URL}/vendors/:vendorId`, async ({ request, params }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (!canManageVendor(user)) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
+    const vendor = findMockVendor(Number(params.vendorId))
+    if (!vendor) return errorResponse(404, 'VENDOR_NOT_FOUND', '공급사를 찾을 수 없습니다')
+    const result = validateWriteBody((await request.json()) as VendorWriteBody)
+    if ('error' in result) return result.error
+    Object.assign(vendor, result.values)
+    return ok(toDto(vendor))
+  }),
+
+  // 공급사 거래 이력 (전체 기간, 상태 필터 후 페이지)
+  http.get(`${API_URL}/vendors/:vendorId/purchase-orders`, async ({ request, params }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (!canManageVendor(user)) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
+    const vendor = findMockVendor(Number(params.vendorId))
+    if (!vendor) return errorResponse(404, 'VENDOR_NOT_FOUND', '공급사를 찾을 수 없습니다')
+    const searchParams = new URL(request.url).searchParams
+    const status = searchParams.get('status')
+    const page = Number(searchParams.get('page') ?? 0)
+    const size = Number(searchParams.get('size') ?? 10)
+    if (status !== null && !PURCHASE_ORDER_STATUSES.some((value) => value === status)) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '상태 조건이 올바르지 않습니다')
+    }
+    if (!Number.isInteger(size) || size < 1 || size > 50) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '페이지 크기가 올바르지 않습니다')
+    }
+
+    const filtered = mockPurchaseOrders
+      .filter(
+        (order) => order.vendorId === vendor.id && (status === null || order.status === status),
+      )
+      .sort(compareByConfirmedAt)
+    const totalPages = Math.ceil(filtered.length / size)
+    return ok({
+      content: filtered.slice(page * size, page * size + size).map(toVendorPurchaseOrderDto),
+      page,
+      size,
+      totalElements: filtered.length,
+      totalPages,
+      hasNext: page + 1 < totalPages,
+    })
   }),
 
   // 활성 상태 변경. 같은 상태를 다시 보내도 200

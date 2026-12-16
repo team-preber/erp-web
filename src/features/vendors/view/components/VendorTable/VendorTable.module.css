@@ -107,9 +107,23 @@
   white-space: nowrap;
 }
 
-.nameText {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.nameLink {
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+
+.nameLink:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.nameLink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.inactive .nameLink {
+  color: var(--color-text-muted);
 }
 
 .chips {

@@ -1,5 +1,6 @@
 import clsx from 'clsx'
-import { CircleCheck, CircleSlash, MoreVertical } from 'lucide-react'
+import { CircleCheck, CircleSlash, Eye, MoreVertical } from 'lucide-react'
+import { Link } from 'react-router'
 import {
   VENDOR_SORT_FIELD,
   type SortDirection,
@@ -45,6 +46,7 @@ type VendorTableProps = {
   sortDirection: SortDirection
   isLoading: boolean
   onSortChange: (field: VendorSortField) => void
+  onOpenDetail: (vendorId: number) => void
   onRequestStatusChange: (vendorId: number) => void
 }
 
@@ -54,17 +56,20 @@ export function VendorTable({
   sortDirection,
   isLoading,
   onSortChange,
+  onOpenDetail,
   onRequestStatusChange,
 }: VendorTableProps) {
   // 2. 계산값
   const columnCount = COLUMNS.length + 1
 
   const getMenuItems = (row: VendorListRow): DropdownMenuItem[] => [
+    { key: 'detail', label: '상세 보기', icon: Eye, onSelect: () => onOpenDetail(row.id) },
     {
       key: 'status',
       label: row.isActive ? '비활성화' : '활성화',
       icon: row.isActive ? CircleSlash : CircleCheck,
       tone: row.isActive ? 'danger' : 'success',
+      hasDivider: true,
       onSelect: () => onRequestStatusChange(row.id),
     },
   ]
@@ -125,7 +130,9 @@ export function VendorTable({
                 <tr key={row.id} className={clsx(styles.row, !row.isActive && styles.inactive)}>
                   <td className={clsx(styles.td, styles.code)}>{row.code}</td>
                   <td className={clsx(styles.td, styles.name)}>
-                    <span className={styles.nameText}>{row.name}</span>
+                    <Link to={row.detailHref} className={styles.nameLink}>
+                      {row.name}
+                    </Link>
                   </td>
                   <td className={styles.td}>
                     <span className={styles.chips}>
