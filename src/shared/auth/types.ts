@@ -21,20 +21,6 @@ export const AUTH_ERROR_CODE = {
   PASSWORD_CHANGE_REQUIRED: 'PASSWORD_CHANGE_REQUIRED',
 } as const
 
-// TODO(지석): 사용자 관리 명세 반영(별도 브랜치) 후 삭제. 지금은 users 도메인과 목만 쓰는 옛 모양이다
-export type UserDto = {
-  id: number
-  employeeNo: string
-  name: string
-  position: string | null
-  role: Role
-  tenancyType: TenancyType
-  tenancyId: string
-  tenancyName: string
-  status: UserStatus
-  passwordChangeRequired: boolean
-}
-
 /** AU-01 · AU-02 · AU-04 응답의 user */
 export type AuthUserDto = {
   id: number
