@@ -9,7 +9,8 @@ export type FieldError = {
 type ApiErrorBody = {
   code: string
   message: string
-  errors?: { field: string; reason: string }[]
+  // 부가 정보라 모양을 믿지 않고 toFieldErrors에서 검사한다
+  errors?: unknown
 }
 
 export const NETWORK_ERROR_CODE = 'NETWORK_ERROR'
@@ -54,6 +55,21 @@ function isApiErrorBody(data: unknown): data is ApiErrorBody {
   )
 }
 
+/** 서버 errors([{ field, reason }])를 화면용 fieldErrors로. 모양이 다른 항목은 버린다 */
+function toFieldErrors(errors: unknown): FieldError[] {
+  if (!Array.isArray(errors)) return []
+  return errors.flatMap((item: unknown) =>
+    typeof item === 'object' &&
+    item !== null &&
+    'field' in item &&
+    typeof item.field === 'string' &&
+    'reason' in item &&
+    typeof item.reason === 'string'
+      ? [{ field: item.field, message: item.reason }]
+      : [],
+  )
+}
+
 /** 어떤 에러든 ApiError로 변환한다 (응답이 없으면 status 0) */
 export function toApiError(error: unknown): ApiError {
   if (isApiError(error)) return error
@@ -70,7 +86,7 @@ export function toApiError(error: unknown): ApiError {
   if (!isApiErrorBody(data)) {
     return new ApiError(status, UNKNOWN_ERROR_CODE, '요청을 처리하지 못했습니다', [], data)
   }
-  // 서버의 reason을 화면에서 쓰는 message로 바꿔 담는다
-  const fieldErrors = (data.errors ?? []).map(({ field, reason }) => ({ field, message: reason }))
+  // 서버의 reason을 화면에서 쓰는 message로 바꿔 담는다 (errors 모양이 깨져도 상태 · 코드는 넘긴다)
+  const fieldErrors = toFieldErrors(data.errors)
   return new ApiError(status, data.code, data.message, fieldErrors, data)
 }
