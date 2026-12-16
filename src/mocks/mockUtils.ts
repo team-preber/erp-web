@@ -4,15 +4,19 @@ import { findMockUser, type MockUser } from '@/mocks/data/users'
 
 export const API_URL = import.meta.env.VITE_API_BASE_URL
 
-/** 서버 공통 에러 형식으로 응답한다 */
-// TODO(지석): 스웨거 확인 후 수정 (에러 형식)
+/** 서버 공통 에러 형식({ status, code, message, errors? })으로 응답한다 */
 export function errorResponse(
   status: number,
   code: string,
   message: string,
   fieldErrors: FieldError[] = [],
 ) {
-  return HttpResponse.json({ code, message, fieldErrors }, { status })
+  // 서버는 필드 오류가 없으면 errors를 빼고, 있으면 { field, reason }으로 준다
+  const errors = fieldErrors.map(({ field, message: reason }) => ({ field, reason }))
+  return HttpResponse.json(
+    { status, code, message, ...(errors.length > 0 && { errors }) },
+    { status },
+  )
 }
 
 // --- 목 세션: HttpOnly refresh 쿠키 대신 localStorage에 사번을 둔다 ---

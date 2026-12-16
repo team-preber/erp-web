@@ -16,7 +16,6 @@ import { getAffiliation } from '@/shared/auth/permissions'
 import { USER_STATUS } from '@/shared/auth/types'
 
 // 목은 API 명세 모양만 따른다. features의 Request 타입을 import하지 않는다
-// TODO(지석): 소속 필드명은 명세 갱신 후 확인 (결정 A)
 type LoginBody = { employeeNumber?: string; password?: string; affiliation?: string }
 type ChangePasswordBody = { currentPassword?: string; newPassword?: string }
 
@@ -76,23 +75,15 @@ export const authHandlers: AnyHandler[] = [
 
     // 없는 사번과 틀린 비밀번호를 구분하지 않는다
     if (!user || user.password !== body.password) {
-      return errorResponse(
-        401,
-        'AUTH-INVALID_CREDENTIALS',
-        '사번 또는 비밀번호가 올바르지 않습니다',
-      )
+      return errorResponse(401, 'INVALID_CREDENTIALS', '사번 또는 비밀번호가 올바르지 않습니다')
+    }
+    // 서버 순서: 비밀번호 확인 → 소속 확인 → 비활성 확인
+    if (getAffiliation(user.role) !== body.affiliation) {
+      return errorResponse(401, 'AFFILIATION_MISMATCH', '선택한 소속과 계정의 소속이 다릅니다')
     }
     // TODO(지석): 목 데이터는 사용자 관리 명세 반영 때 INACTIVE로 바꾼다
     if (user.status === USER_STATUS.SUSPENDED) {
-      return errorResponse(
-        403,
-        'AUTH-ACCOUNT_INACTIVE',
-        '비활성화된 계정입니다. 관리자에게 문의하세요',
-      )
-    }
-    // TODO(지석): 소속 불일치 status · code는 명세 갱신 후 맞춘다 (결정 A)
-    if (body.affiliation && getAffiliation(user.role) !== body.affiliation) {
-      return errorResponse(401, 'AUTH-AFFILIATION_MISMATCH', '선택한 소속과 계정의 소속이 다릅니다')
+      return errorResponse(403, 'ACCOUNT_INACTIVE', '비활성화된 계정입니다. 관리자에게 문의하세요')
     }
     user.lastLoginAt = new Date().toISOString()
     saveMockSession(user.employeeNo)
@@ -107,15 +98,11 @@ export const authHandlers: AnyHandler[] = [
 
     if (!user) {
       clearMockSession()
-      return errorResponse(401, 'AUTH-INVALID_REFRESH_TOKEN', '로그인이 필요합니다')
+      return errorResponse(401, 'INVALID_REFRESH_TOKEN', '로그인이 필요합니다')
     }
     if (user.status === USER_STATUS.SUSPENDED) {
       clearMockSession()
-      return errorResponse(
-        403,
-        'AUTH-ACCOUNT_INACTIVE',
-        '비활성화된 계정입니다. 관리자에게 문의하세요',
-      )
+      return errorResponse(403, 'ACCOUNT_INACTIVE', '비활성화된 계정입니다. 관리자에게 문의하세요')
     }
     return sessionResponse(user)
   }),
@@ -135,23 +122,15 @@ export const authHandlers: AnyHandler[] = [
 
     const body = (await request.json()) as ChangePasswordBody
     const newPassword = body.newPassword ?? ''
-    // 명세는 fieldErrors를 약속하지 않으므로 code만 준다 (화면이 code로 칸을 찾는다)
+    // 서버는 errors 없이 code만 준다 (화면이 code로 칸을 찾는다)
     if (user.password !== body.currentPassword) {
-      return errorResponse(
-        400,
-        'AUTH-INVALID_CURRENT_PASSWORD',
-        '현재 비밀번호가 일치하지 않습니다',
-      )
+      return errorResponse(400, 'INVALID_CURRENT_PASSWORD', '현재 비밀번호가 일치하지 않습니다')
     }
     if (!isValidPassword(newPassword)) {
-      return errorResponse(400, 'AUTH-PASSWORD_POLICY_VIOLATION', '비밀번호 규칙을 확인하세요')
+      return errorResponse(400, 'PASSWORD_POLICY_VIOLATION', '비밀번호 규칙을 확인하세요')
     }
     if (newPassword === user.password) {
-      return errorResponse(
-        400,
-        'AUTH-PASSWORD_SAME_AS_CURRENT',
-        '현재 비밀번호와 같은 비밀번호입니다',
-      )
+      return errorResponse(400, 'PASSWORD_SAME_AS_CURRENT', '현재 비밀번호와 같은 비밀번호입니다')
     }
 
     user.password = newPassword

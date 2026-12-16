@@ -5,7 +5,7 @@ import type { Affiliation, Role } from '@/shared/auth/permissions'
 export type LoginRequest = {
   employeeNumber: string
   password: string
-  // TODO(지석): 소속 필드는 백엔드가 추가하기로 함 (결정 A). 노션 명세 갱신 후 필드명 · 값 확인
+  // 로그인 화면에서 고른 소속. 서버가 계정 역할과 다르면 AFFILIATION_MISMATCH(401)
   affiliation: Affiliation
 }
 
