@@ -14,3 +14,7 @@ export { InputBox } from '@/shared/ui/InputBox/InputBox'
 export { Modal } from '@/shared/ui/Modal/Modal'
 export { TextArea } from '@/shared/ui/TextArea/TextArea'
 export { SearchSelect, type SearchSelectOption } from '@/shared/ui/SearchSelect/SearchSelect'
+export {
+  LoginHistoryTable,
+  type LoginHistoryRow,
+} from '@/shared/ui/LoginHistoryTable/LoginHistoryTable'

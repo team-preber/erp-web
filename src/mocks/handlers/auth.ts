@@ -1,7 +1,13 @@
 import { delay, type AnyHandler } from 'msw'
 import { http, HttpResponse } from 'msw/http'
-import { findMockMyWarehouse } from '@/mocks/data/warehouses'
-import { findMockUser, type MockUser } from '@/mocks/data/users'
+import {
+  findMockLoginHistories,
+  findMockUser,
+  parseLoginHistorySize,
+  recordMockLogin,
+  toMockTenancyDto,
+  type MockUser,
+} from '@/mocks/data/users'
 import {
   API_URL,
   clearMockSession,
@@ -33,20 +39,17 @@ function isValidPassword(password: string) {
 function toAuthUserDto(user: MockUser) {
   return {
     id: user.id,
-    employeeNumber: user.employeeNo,
+    employeeNumber: user.employeeNumber,
     name: user.name,
     role: user.role,
-    tenancyType: user.tenancyType,
-    // 목 사용자는 아직 지점 코드로 소속을 저장한다. 같은 이름의 지점 창고 id로 바꾼다 (본사는 null)
-    warehouseId: findMockMyWarehouse(user)?.id ?? null,
-    warehouseName: user.tenancyName,
+    ...toMockTenancyDto(user),
   }
 }
 
 /** AU-01 · AU-02 · AU-04 공통 응답 (LoginResponse) */
 function sessionResponse(user: MockUser) {
   return ok({
-    accessToken: createMockToken(user.employeeNo),
+    accessToken: createMockToken(user.employeeNumber),
     tokenType: 'Bearer',
     expiresIn: 1800,
     passwordChangeRequired: user.passwordChangeRequired,
@@ -81,12 +84,11 @@ export const authHandlers: AnyHandler[] = [
     if (getAffiliation(user.role) !== body.affiliation) {
       return errorResponse(401, 'AFFILIATION_MISMATCH', '선택한 소속과 계정의 소속이 다릅니다')
     }
-    // TODO(지석): 목 데이터는 사용자 관리 명세 반영 때 INACTIVE로 바꾼다
-    if (user.status === USER_STATUS.SUSPENDED) {
+    if (user.status === USER_STATUS.INACTIVE) {
       return errorResponse(403, 'ACCOUNT_INACTIVE', '비활성화된 계정입니다. 관리자에게 문의하세요')
     }
-    user.lastLoginAt = new Date().toISOString()
-    saveMockSession(user.employeeNo)
+    recordMockLogin(user)
+    saveMockSession(user.employeeNumber)
     return sessionResponse(user)
   }),
 
@@ -100,7 +102,7 @@ export const authHandlers: AnyHandler[] = [
       clearMockSession()
       return errorResponse(401, 'INVALID_REFRESH_TOKEN', '로그인이 필요합니다')
     }
-    if (user.status === USER_STATUS.SUSPENDED) {
+    if (user.status === USER_STATUS.INACTIVE) {
       clearMockSession()
       return errorResponse(403, 'ACCOUNT_INACTIVE', '비활성화된 계정입니다. 관리자에게 문의하세요')
     }
@@ -147,5 +149,22 @@ export const authHandlers: AnyHandler[] = [
     const user = getRequestUser(request)
     if (!user) return errorResponse(401, 'UNAUTHORIZED', '로그인이 필요합니다')
     return ok(toMyInfoDto(user))
+  }),
+
+  // US-02 내 최근 로그인 기록. 비밀번호 변경 전(PENDING) 토큰은 허용 목록 밖이라 403
+  http.get(`${API_URL}/users/me/login-histories`, async ({ request }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHORIZED', '로그인이 필요합니다')
+    if (user.passwordChangeRequired) {
+      return errorResponse(403, 'PASSWORD_CHANGE_REQUIRED', '비밀번호를 변경해야 합니다')
+    }
+    const size = parseLoginHistorySize(new URL(request.url).searchParams.get('size'))
+    if (size === undefined) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '입력값을 확인해 주세요', [
+        { field: 'size', message: 'size는 1~20입니다' },
+      ])
+    }
+    return ok(findMockLoginHistories(user.id, size))
   }),
 ]

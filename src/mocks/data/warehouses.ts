@@ -1,6 +1,5 @@
 import type { WarehouseType } from '@/features/warehouses/model/warehouse.constants'
 import type { MockUser } from '@/mocks/data/users'
-import { isBranchRole } from '@/shared/auth/permissions'
 
 export type MockWarehouse = {
   id: number
@@ -138,12 +137,10 @@ export function findMockWarehouse(id: number): MockWarehouse | undefined {
   return mockWarehouses.find((warehouse) => warehouse.id === id)
 }
 
-// 지점 역할 사용자의 소속 창고 (사용자 소속명과 같은 이름의 지점). 본사 역할이면 undefined
+// 지점 역할 사용자의 소속 창고. 본사 역할(warehouseId null)이면 undefined
 export function findMockMyWarehouse(user: MockUser): MockWarehouse | undefined {
-  if (!isBranchRole(user.role)) return undefined
-  return mockWarehouses.find(
-    (warehouse) => warehouse.type === 'BRANCH' && warehouse.name === user.tenancyName,
-  )
+  if (user.warehouseId === null) return undefined
+  return findMockWarehouse(user.warehouseId)
 }
 
 // WarehouseSummaryResponse 모양으로 바꾼다 (소속 권역명은 현재 권역 이름으로 채움)

@@ -234,7 +234,7 @@ export const stockMovementHandlers: AnyHandler[] = [
       referenceNumber: movement.referenceNumber,
       reason: movement.reason,
       memo: movement.memo,
-      actorEmployeeNumber: actor?.employeeNo ?? null,
+      actorEmployeeNumber: actor?.employeeNumber ?? null,
       actorName: actor?.name ?? null,
       createdAt: movement.createdAt,
       inputMethod: movement.inputMethod,

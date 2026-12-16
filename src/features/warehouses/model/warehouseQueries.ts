@@ -71,6 +71,16 @@ export function useActiveWarehouses(isEnabled: boolean) {
   })
 }
 
+// 사용자 소속 지점 선택지 (활성 지점 창고 전체), users 도메인에 공개 (예외)
+// 창고 등록 · 수정 · 비활성화하면 warehouseKeys.all invalidate로 같이 갱신된다
+export function useBranchWarehouses() {
+  return useQuery({
+    queryKey: warehouseKeys.activeBranches(),
+    queryFn: ({ signal }) => warehouseRepository.getAllActiveBranches(signal),
+    staleTime: 5 * 60_000, // 5분
+  })
+}
+
 // 재고 이력 창고 필터 선택지 (본사 역할: 비활성 포함 전체)
 export function useAllWarehouses(isEnabled: boolean) {
   return useQuery({

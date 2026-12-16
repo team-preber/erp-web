@@ -90,7 +90,7 @@ export function UserListPage() {
 
       <ConfirmDialog
         isOpen={vm.statusTarget !== null}
-        title={vm.isSuspendTarget ? '사용자를 비활성화할까요?' : '사용자를 다시 활성화할까요?'}
+        title={vm.isDeactivateTarget ? '사용자를 비활성화할까요?' : '사용자를 다시 활성화할까요?'}
         description={
           <>
             <p className={styles.dialogTarget}>
@@ -98,7 +98,7 @@ export function UserListPage() {
               {vm.statusTarget?.name}
             </p>
             <p className={styles.dialogHint}>
-              {vm.isSuspendTarget
+              {vm.isDeactivateTarget
                 ? '비활성 사용자는 로그인할 수 없습니다. 등록 · 처리 이력은 그대로 남습니다.'
                 : '다시 로그인할 수 있게 됩니다.'}
             </p>
@@ -109,8 +109,8 @@ export function UserListPage() {
             )}
           </>
         }
-        confirmLabel={vm.isSuspendTarget ? '비활성화' : '활성화'}
-        tone={vm.isSuspendTarget ? 'danger' : 'primary'}
+        confirmLabel={vm.isDeactivateTarget ? '비활성화' : '활성화'}
+        tone={vm.isDeactivateTarget ? 'danger' : 'primary'}
         isPending={vm.isChangingStatus}
         onConfirm={vm.confirmStatusChange}
         onClose={vm.closeStatusChange}

@@ -38,13 +38,15 @@ export function UserTable({
       key: 'reset',
       label: '비밀번호 초기화',
       icon: LockKeyhole,
+      disabled: row.isResetDisabled,
+      title: row.resetTitle || undefined,
       onSelect: () => onRequestPasswordReset(row.id),
     },
     {
       key: 'status',
       label: row.statusActionLabel,
-      icon: row.isSuspended ? CircleCheck : CircleSlash,
-      tone: row.isSuspended ? 'success' : 'danger',
+      icon: row.isInactive ? CircleCheck : CircleSlash,
+      tone: row.isInactive ? 'success' : 'danger',
       hasDivider: true,
       disabled: row.isStatusActionDisabled,
       title: row.statusActionTitle || undefined,
@@ -85,7 +87,7 @@ export function UserTable({
                 // 행 어디를 눌러도 상세로 간다. 키보드로는 사번 버튼으로 연다
                 <tr
                   key={row.id}
-                  className={clsx(styles.row, styles.clickable, row.isSuspended && styles.inactive)}
+                  className={clsx(styles.row, styles.clickable, row.isInactive && styles.inactive)}
                   onClick={() => onOpenDetail(row.id)}
                 >
                   <td className={styles.td}>

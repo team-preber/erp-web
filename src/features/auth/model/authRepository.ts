@@ -8,6 +8,11 @@ import { client } from '@/shared/api/client'
 import { unwrap } from '@/shared/api/unwrap'
 import { type AuthResponseDto, type AuthSession, toAuthSession } from '@/shared/auth/types'
 import type { ApiResponse } from '@/shared/api/types.ts'
+import {
+  type LoginHistory,
+  type LoginHistoryDto,
+  toLoginHistory,
+} from '@/shared/auth/loginHistory.ts'
 
 function toMyProfile(dto: MyProfileDto): MyProfile {
   return {
@@ -45,4 +50,13 @@ async function getMe(signal?: AbortSignal): Promise<MyProfile> {
   return toMyProfile(unwrap(response))
 }
 
-export const authRepository = { login, logout, changePassword, getMe }
+// US-02 내 최근 로그인 기록. 페이지가 아니라 배열로 온다
+async function getMyLoginHistories(size: number, signal?: AbortSignal): Promise<LoginHistory[]> {
+  const response = await client.get<ApiResponse<LoginHistoryDto[]>>('/users/me/login-histories', {
+    params: { size },
+    signal,
+  })
+  return unwrap(response).map(toLoginHistory)
+}
+
+export const authRepository = { login, logout, changePassword, getMe, getMyLoginHistories }

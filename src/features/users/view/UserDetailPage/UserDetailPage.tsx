@@ -5,7 +5,15 @@ import { Link, useParams } from 'react-router'
 import { TemporaryPasswordModal } from '@/features/users/view/components/TemporaryPasswordModal/TemporaryPasswordModal'
 import { UserProfileCard } from '@/features/users/view/components/UserProfileCard/UserProfileCard'
 import { useUserDetailViewModel } from '@/features/users/viewmodel/useUserDetailViewModel'
-import { Button, ConfirmDialog, ErrorState, FormField, InputBox, Select } from '@/shared/ui'
+import {
+  Button,
+  ConfirmDialog,
+  ErrorState,
+  FormField,
+  InputBox,
+  Select,
+  LoginHistoryTable,
+} from '@/shared/ui'
 import styles from './UserDetailPage.module.css'
 
 // 같은 라우트에서 다른 사용자로 바뀌면 편집값 · 확인창 · 발급 결과가 이전 사용자 것으로 남지 않게 새로 그린다
@@ -39,7 +47,8 @@ function UserDetailContent() {
         type="button"
         variant="secondary"
         size="lg"
-        disabled={vm.isLoading}
+        disabled={vm.isLoading || vm.isResetDisabled}
+        title={vm.resetTitle}
         onClick={vm.openReset}
       >
         <LockKeyhole className={styles.buttonIcon} aria-hidden />
@@ -49,7 +58,7 @@ function UserDetailContent() {
         type="button"
         variant="secondary"
         size="lg"
-        className={clsx(vm.isSuspendAction && styles.dangerButton)}
+        className={clsx(vm.isDeactivateAction && styles.dangerButton)}
         disabled={vm.isLoading || vm.isStatusActionDisabled}
         title={vm.statusActionTitle}
         onClick={vm.openStatusChange}
@@ -202,7 +211,15 @@ function UserDetailContent() {
               )}
             </section>
 
-            {/* TODO(지석): 최근 활동 API가 정해지면 표(일시 · 구분 · 내용) 추가 */}
+            <section className={styles.card}>
+              <h2 className={styles.cardTitle}>최근 로그인 기록</h2>
+              <LoginHistoryTable
+                rows={vm.loginHistoryRows}
+                isLoading={vm.isLoginHistoryLoading}
+                isError={vm.isLoginHistoryError}
+                onRetry={vm.retryLoginHistory}
+              />
+            </section>
           </div>
         </div>
       )}

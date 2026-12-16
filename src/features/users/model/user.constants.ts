@@ -3,20 +3,20 @@ import { ROLE, ROLE_LABEL } from '@/shared/auth/permissions.ts'
 
 export const USER_STATUS_LABEL: Record<UserStatus, string> = {
   ACTIVE: '활성',
-  SUSPENDED: '비활성',
+  INACTIVE: '비활성',
   PENDING: '대기',
 }
 
 export const USER_STATUS_TONE: Record<UserStatus, 'success' | 'neutral' | 'warning'> = {
   ACTIVE: 'success',
-  SUSPENDED: 'neutral',
+  INACTIVE: 'neutral',
   PENDING: 'warning',
 }
 
 export const USER_STATUS_FILTER_OPTIONS = [
   { value: '', label: '상태 전체' },
   { value: USER_STATUS.ACTIVE, label: USER_STATUS_LABEL.ACTIVE },
-  { value: USER_STATUS.SUSPENDED, label: USER_STATUS_LABEL.SUSPENDED },
+  { value: USER_STATUS.INACTIVE, label: USER_STATUS_LABEL.INACTIVE },
   { value: USER_STATUS.PENDING, label: USER_STATUS_LABEL.PENDING },
 ]
 
@@ -44,8 +44,8 @@ export const USER_POSITION_OPTIONS = USER_POSITIONS.map((position) => ({
   label: position,
 }))
 
-// 소속 선택지의 본사 항목. 지점은 U2 지점 목록으로 채운다
-// TODO(지석): 백엔드 확인 (본사 · ADMIN의 tenancyId 값)
+// 소속 선택지의 본사 항목. 서버 값이 아니라 프론트 전용 값이다 (본사 = warehouseId 없음)
+// 지점은 활성 지점 창고 목록(warehouses의 useBranchWarehouses)으로 채운다
 export const HQ_TENANCY = { id: 'HQ', name: '본사' } as const
 
 export const USER_PAGE_SIZE_OPTIONS = [
@@ -57,7 +57,7 @@ export const USER_DEFAULT_PAGE_SIZE = 20
 
 // 서버 sort 필드명을 그대로 URL에 쓴다 (sort=createdAt,desc)
 export const USER_SORT_FIELD = {
-  EMPLOYEE_NO: 'employeeNo',
+  EMPLOYEE_NO: 'employeeNumber',
   NAME: 'name',
   CREATED_AT: 'createdAt',
 } as const
@@ -77,13 +77,14 @@ export const USER_LIST_DEFAULT_PARAMS = {
 
 export const USER_KEYWORD_MAX_LENGTH = 50
 
-// 서버 오류 코드
+// 화면이 코드로 처리하는 서버 오류 (나머지는 서버 문구를 그대로 보여 준다)
 export const USER_ERROR_CODE = {
-  EMPLOYEE_NO_DUPLICATE: 'USER_EMPLOYEE_NO_DUPLICATE',
   NOT_FOUND: 'USER_NOT_FOUND',
-  CANNOT_SUSPEND_SELF: 'CANNOT_SUSPEND_SELF',
+  DUPLICATE_EMPLOYEE_NUMBER: 'DUPLICATE_EMPLOYEE_NUMBER',
+  ROLE_TENANCY_MISMATCH: 'ROLE_TENANCY_MISMATCH',
+  INVALID_TENANCY: 'INVALID_TENANCY',
 } as const
 
-// TODO(지석): 스웨거 확인 후 수정 (사번 · 이름 길이 제한)
+// US-04 요청 제한
 export const USER_EMPLOYEE_NO_MAX_LENGTH = 20
 export const USER_NAME_MAX_LENGTH = 50

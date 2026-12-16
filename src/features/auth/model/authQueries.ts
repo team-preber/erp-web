@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { authKeys } from '@/features/auth/model/authKeys'
 import { authRepository } from '@/features/auth/model/authRepository'
 import { getSessionVersion, useAuthStore } from '@/shared/auth/authStore'
+import { LOGIN_HISTORY_SIZE } from '@/shared/auth/loginHistory'
 
 /** AU-01 로그인 성공하면 세션을 스토어에 저장한다 */
 export function useLogin() {
@@ -57,5 +58,13 @@ export function useMyProfile() {
   return useQuery({
     queryKey: authKeys.me(),
     queryFn: ({ signal }) => authRepository.getMe(signal),
+  })
+}
+
+/** US-02 내 최근 로그인 기록 (MY-01) */
+export function useMyLoginHistories() {
+  return useQuery({
+    queryKey: authKeys.myLoginHistories(),
+    queryFn: ({ signal }) => authRepository.getMyLoginHistories(LOGIN_HISTORY_SIZE, signal),
   })
 }

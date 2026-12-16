@@ -2,7 +2,7 @@ import { UserRound } from 'lucide-react'
 import clsx from 'clsx'
 import { ChangePasswordModal } from '@/features/auth/view/components/ChangePasswordModal/ChangePasswordModal'
 import { useMyPageViewModel } from '@/features/auth/viewmodel/useMyPageViewModel'
-import { Button, ErrorState } from '@/shared/ui'
+import { Button, ErrorState, LoginHistoryTable } from '@/shared/ui'
 import styles from './MyPage.module.css'
 
 export function MyPage() {
@@ -60,9 +60,13 @@ export function MyPage() {
             </section>
 
             <section className={styles.card}>
-              <h2 className={styles.cardTitle}>최근 활동 내역</h2>
-              {/* TODO(지석): US-02 내 최근 로그인 기록 API(로그인 일시 · IP · 브라우저)로 표 교체 */}
-              <p className={styles.empty}>최근 활동 내역이 없습니다</p>
+              <h2 className={styles.cardTitle}>최근 로그인 기록</h2>
+              <LoginHistoryTable
+                rows={vm.loginHistoryRows}
+                isLoading={vm.isLoginHistoryLoading}
+                isError={vm.isLoginHistoryError}
+                onRetry={vm.retryLoginHistory}
+              />
             </section>
           </div>
         </div>
