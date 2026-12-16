@@ -44,8 +44,8 @@ export const USER_POSITION_OPTIONS = USER_POSITIONS.map((position) => ({
   label: position,
 }))
 
-// 소속 선택지의 본사 항목. 지점은 U2 지점 목록으로 채운다
-// TODO(지석): 백엔드 확인 (본사 · ADMIN의 tenancyId 값)
+// 소속 선택지의 본사 항목. 서버 값이 아니라 프론트 전용 값이다 (본사 = warehouseId 없음)
+// 지점은 활성 지점 창고 목록(warehouses의 useBranchWarehouses)으로 채운다
 export const HQ_TENANCY = { id: 'HQ', name: '본사' } as const
 
 export const USER_PAGE_SIZE_OPTIONS = [
