@@ -51,6 +51,7 @@ export function VendorListPage() {
             sortDirection={vm.sortDirection}
             isLoading={vm.isLoading}
             onSortChange={vm.toggleSort}
+            onOpenDetail={vm.openDetail}
             onRequestStatusChange={vm.openStatusChange}
           />
         )}
@@ -60,7 +61,8 @@ export function VendorListPage() {
             총 <strong className={styles.count}>{vm.totalElements}</strong>곳
           </span>
           <span className={styles.hint}>
-            비활성 공급사는 구매 주문 등록의 공급사 선택에서 숨겨집니다
+            공급사명을 누르면 상세로 이동합니다. 비활성 공급사는 구매 주문 등록에서 선택할 수
+            없습니다
           </span>
           <span className={styles.pageSizeLabel}>페이지당</span>
           <Select

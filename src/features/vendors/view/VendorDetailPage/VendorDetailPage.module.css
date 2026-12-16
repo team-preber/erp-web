@@ -1,0 +1,357 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* 뒤로 + 공급사명 + 코드 + 상태 + 버튼 */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.back {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.back svg {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+.back:focus-visible,
+.stateLink:focus-visible,
+.orderLink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--border-width) * 2);
+}
+
+.breadcrumb {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.code {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.dangerText {
+  color: var(--color-danger);
+}
+
+.successText {
+  color: var(--color-success);
+}
+
+.buttonIcon {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+.card {
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: calc(var(--control-height-md) + var(--space-2));
+  padding: 0 var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cardTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.cardTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.cardMeta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* 공급사 정보 4열, 주소와 메모는 두 칸 */
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.infoCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border-right: var(--border-width) solid var(--color-bg);
+  border-bottom: var(--border-width) solid var(--color-bg);
+}
+
+.infoWide {
+  grid-column: span 2;
+}
+
+.infoLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.infoValue {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+/* 거래 요약 카드 4개 */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.kpiCard {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--kpi-card-height);
+  padding: calc(var(--space-2) + var(--border-width) * 2)
+    calc(var(--space-3) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.kpiLabel {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.kpiValue {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiSub {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* 거래 이력 상태 칩 */
+.chips {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chip {
+  height: calc(var(--space-6) + var(--space-1));
+  padding: 0 calc(var(--space-2) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: calc((var(--space-6) + var(--space-1)) / 2);
+  background: var(--color-surface);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--color-primary);
+}
+
+.chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chipOn {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-surface);
+}
+
+/* 거래 이력 표 */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-size-sm);
+}
+
+.th {
+  padding: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.th:first-child,
+.td:first-child {
+  padding-left: var(--space-4);
+}
+
+.th:last-child,
+.td:last-child {
+  padding-right: var(--space-4);
+}
+
+.colOrder {
+  width: calc(var(--space-8) * 4.5);
+}
+
+.colStatus {
+  width: calc(var(--space-8) * 4);
+}
+
+.colDate {
+  width: calc(var(--space-8) * 3.5);
+}
+
+.colCount {
+  width: calc(var(--space-8) * 2.5);
+}
+
+.colAmount {
+  width: calc(var(--space-8) * 4);
+}
+
+.colUser {
+  width: calc(var(--space-8) * 3);
+}
+
+.right {
+  text-align: right;
+}
+
+.row {
+  height: calc(var(--table-row-height-sm) + var(--space-1) + var(--border-width) * 2);
+}
+
+.td {
+  overflow: hidden;
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.orderLink {
+  border-radius: var(--radius-sm);
+  font-family: ui-monospace, Menlo, monospace;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.orderLink:hover {
+  text-decoration: underline;
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}
+
+.bold {
+  font-weight: var(--font-weight-bold);
+}
+
+.empty {
+  padding: var(--space-8) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.skeleton {
+  display: block;
+  height: var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.rowSkeleton {
+  display: block;
+  height: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+/* 없는 공급사 */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: calc(var(--space-8) * 3) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+.stateLink {
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}

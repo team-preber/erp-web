@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useRootCategories } from '@/features/items/model/itemQueries'
 import {
   PAYMENT_TERMS_LABEL,
@@ -23,6 +24,7 @@ import {
 } from '@/features/vendors/model/vendorQueries'
 import type { VendorFormTarget } from '@/features/vendors/viewmodel/useVendorFormViewModel'
 import { isApiError } from '@/shared/api/apiError'
+import { ROUTES } from '@/shared/constants/routes'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { toast } from '@/shared/ui'
@@ -33,6 +35,7 @@ export type VendorListRow = {
   id: number
   code: string
   name: string
+  detailHref: string
   // 담당 부품 영역: 앞 2개만 칩, 나머지는 +N (마우스를 올리면 전체)
   categoryChips: string[]
   categoryMoreText: string
@@ -87,6 +90,7 @@ function toRow(vendor: Vendor): VendorListRow {
     id: vendor.id,
     code: vendor.code,
     name: vendor.name,
+    detailHref: ROUTES.vendorDetail(String(vendor.id)),
     categoryChips: names.slice(0, VENDOR_CATEGORY_CHIP_MAX),
     categoryMoreText: restCount > 0 ? `+${restCount}` : '',
     categoryAllText: names.join(', '),
@@ -101,6 +105,7 @@ function toRow(vendor: Vendor): VendorListRow {
 
 export function useVendorListViewModel() {
   // 1. 훅
+  const navigate = useNavigate()
   const { params, setParams, resetParams } = useListParams(VENDOR_LIST_DEFAULT_PARAMS)
   const category = parseCategory(params.category)
   const status = isStatusFilter(params.status) ? params.status : VENDOR_STATUS_FILTER.ACTIVE
@@ -224,6 +229,9 @@ export function useVendorListViewModel() {
     pageSizeOptions: VENDOR_PAGE_SIZE_OPTIONS,
     // 페이지 크기를 바꾸면 1페이지부터
     changePageSize: (nextSize: string) => setParams({ size: Number(nextSize), page: 1 }),
+
+    // 상세 (공급사명 링크, ⋮ 상세 보기)
+    openDetail: (vendorId: number) => void navigate(ROUTES.vendorDetail(String(vendorId))),
 
     // 추가 모달
     formTarget,

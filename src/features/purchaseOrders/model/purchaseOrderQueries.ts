@@ -16,6 +16,7 @@ import type {
 import { purchaseOrderKeys } from '@/features/purchaseOrders/model/purchaseOrderKeys'
 import { purchaseOrderRepository } from '@/features/purchaseOrders/model/purchaseOrderRepository'
 import { stockKeys } from '@/features/stocks/model/stockKeys'
+import { vendorKeys } from '@/features/vendors/model/vendorKeys'
 
 // 구매 주문 목록
 export function usePurchaseOrderList(request: PurchaseOrderListRequest, isEnabled: boolean) {
@@ -49,12 +50,16 @@ export function usePurchaseOrderDetail(purchaseOrderId: number) {
 }
 
 // 확정 -> 목록,KPI까지 다시 받은 뒤 다시 목록 화면으로 넘어간다
+// 공급사 최근 거래, 거래 요약도 바뀐다
 export function useConfirmPurchaseOrder() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (purchaseOrderId: number) => purchaseOrderRepository.confirm(purchaseOrderId),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all, refetchType: 'all' }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all, refetchType: 'all' }),
+        queryClient.invalidateQueries({ queryKey: vendorKeys.all }),
+      ]),
     meta: { skipErrorToast: true },
   })
 }
@@ -74,6 +79,7 @@ export function useReceivePurchaseOrder() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
         queryClient.invalidateQueries({ queryKey: stockKeys.all }),
+        queryClient.invalidateQueries({ queryKey: vendorKeys.all }),
       ]),
     meta: { skipErrorToast: true },
   })
@@ -90,7 +96,11 @@ export function useCancelPurchaseOrder() {
       purchaseOrderId: number
       request: PurchaseOrderCancelRequest
     }) => purchaseOrderRepository.cancel(purchaseOrderId, request),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
+        queryClient.invalidateQueries({ queryKey: vendorKeys.all }),
+      ]),
     meta: { skipErrorToast: true },
   })
 }
@@ -116,7 +126,10 @@ export function useCreatePurchaseOrder() {
   return useMutation({
     mutationFn: (request: PurchaseOrderCreateRequest) => purchaseOrderRepository.create(request),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all, refetchType: 'all' }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all, refetchType: 'all' }),
+        queryClient.invalidateQueries({ queryKey: vendorKeys.all }),
+      ]),
     meta: { skipErrorToast: true },
   })
 }

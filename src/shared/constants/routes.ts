@@ -20,6 +20,7 @@ export const ROUTES = {
   poCreate: '/purchase-orders/new',
   poDetail: (poNo: string) => `/purchase-orders/${poNo}`,
   vendors: '/vendors',
+  vendorDetail: (vendorId: string) => `/vendors/${vendorId}`,
 
   salesOrders: '/sales-orders',
   soDetail: (soNo: string) => `/sales-orders/${soNo}`,

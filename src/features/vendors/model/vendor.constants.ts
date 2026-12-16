@@ -1,4 +1,4 @@
-// 결제 조건
+// 결제 조건 (서버 권장 코드). 미설정은 null
 export const PAYMENT_TERMS = {
   NET_30: 'NET_30',
   NET_45: 'NET_45',
@@ -13,7 +13,7 @@ export const PAYMENT_TERMS_LABEL: Record<PaymentTerms, string> = {
   PREPAID: '선결제',
 }
 
-// 모달 선택지
+// 모달 선택지. 빈 문자열이 '선택 안 함'
 export const PAYMENT_TERMS_OPTIONS = [
   { value: '', label: '선택 안 함' },
   { value: PAYMENT_TERMS.NET_30, label: PAYMENT_TERMS_LABEL.NET_30 },
@@ -21,7 +21,7 @@ export const PAYMENT_TERMS_OPTIONS = [
   { value: PAYMENT_TERMS.PREPAID, label: PAYMENT_TERMS_LABEL.PREPAID },
 ] as const
 
-// 목록 상태 필터(활성/비활성)
+// 목록 상태 필터. 화면 표시는 활성/비활성
 export const VENDOR_STATUS_FILTER = {
   ACTIVE: 'active',
   INACTIVE: 'inactive',
@@ -87,3 +87,13 @@ export const VENDOR_ERROR_CODE = {
   NOT_FOUND: 'VENDOR_NOT_FOUND',
   CATEGORY_NOT_FOUND: 'CATEGORY_NOT_FOUND',
 } as const
+
+// 상세 거래 이력: 10건씩, 상태 칩 '전체'는 status 생략
+export const VENDOR_PURCHASE_ORDER_PAGE_SIZE = 10
+export const VENDOR_HISTORY_STATUS_ALL = 'all'
+
+// 상세 화면 URL 값 (거래 이력 상태 칩, 페이지)
+export const VENDOR_DETAIL_DEFAULT_PARAMS = {
+  status: VENDOR_HISTORY_STATUS_ALL as string,
+  page: 1,
+}
