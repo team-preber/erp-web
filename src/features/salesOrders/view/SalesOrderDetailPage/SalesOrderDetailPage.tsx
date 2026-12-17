@@ -8,6 +8,7 @@ import { SalesOrderUrgentBadge } from '@/features/salesOrders/view/components/Sa
 import { useSalesOrderDetailViewModel } from '@/features/salesOrders/viewmodel/useSalesOrderDetailViewModel'
 import { Button, ErrorState } from '@/shared/ui'
 import styles from './SalesOrderDetailPage.module.css'
+import { SalesOrderCancelModal } from '@/features/salesOrders/view/components/SalesOrderCancelModal/SalesOrderCancelModal.tsx'
 
 // SO-02 발주 요청 상세 (본사 · 지점 공용). 버튼은 서버 availableActions로 정해진다
 export function SalesOrderDetailPage() {
@@ -101,9 +102,10 @@ export function SalesOrderDetailPage() {
         <SalesOrderHistoryCard rows={vm.historyRows} />
       </div>
 
-      {/* 모달: 취소(SalesOrderCancelModal) · 승인(SalesOrderApproveModal) · 반려(SalesOrderRejectModal)
-          각자 별도 파일로 만들고 여기에 한 줄씩 붙인다. 예)
-          {vm.dialog === 'cancel' && vm.order && <SalesOrderCancelModal order={vm.order} onClose={vm.closeDialog} />} */}
+      {vm.dialog === 'cancel' && vm.order && (
+        <SalesOrderCancelModal order={vm.order} onClose={vm.closeDialog} />
+      )}
+      {/* 승인(SalesOrderApproveModal) · 반려(SalesOrderRejectModal)는 본사 작업에서 이 아래에 한 줄씩 추가 */}
     </div>
   )
 }

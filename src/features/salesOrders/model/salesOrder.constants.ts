@@ -54,6 +54,21 @@ export const CANCEL_REASON = {
 
 export type CancelReason = (typeof CANCEL_REASON)[keyof typeof CANCEL_REASON]
 
+// 취소 모달의 사유 목록 (디자인 기준, 소속마다 다름)
+export const BRANCH_CANCEL_REASONS: readonly CancelReason[] = [
+  CANCEL_REASON.BRANCH_WITHDRAWN,
+  CANCEL_REASON.INPUT_ERROR,
+  CANCEL_REASON.DUPLICATE_REQUEST,
+  CANCEL_REASON.OTHER,
+]
+
+export const HQ_CANCEL_REASONS: readonly CancelReason[] = [
+  CANCEL_REASON.BRANCH_WITHDRAWN,
+  CANCEL_REASON.DUPLICATE_REQUEST,
+  CANCEL_REASON.STOCK_UNAVAILABLE,
+  CANCEL_REASON.OTHER,
+]
+
 // 이력에 나오는 사유 코드 라벨 (반려 · 취소 공통)
 export const SALES_ORDER_REASON_LABEL: Record<RejectReason | CancelReason, string> = {
   OUT_OF_STOCK: '재고 부족',
