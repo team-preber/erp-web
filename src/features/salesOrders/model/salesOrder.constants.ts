@@ -108,3 +108,23 @@ export const SALES_ORDER_MAX_LINES = 50
 export const SALES_ORDER_MAX_ARRIVAL_DAYS = 60
 // 목록 페이지 크기 (서버 기본 10, 최대 50)
 export const SALES_ORDER_PAGE_SIZE = 10
+
+export const SALES_ORDER_PAGE_SIZE_OPTIONS = [
+  { value: '10', label: '10' },
+  { value: '20', label: '20' },
+  { value: '50', label: '50' },
+] as const
+
+// 목록 상태 기본값 = 서버 기본값 (반려 · 취소 제외)
+export const SALES_ORDER_DEFAULT_STATUSES: readonly SalesOrderStatus[] = [
+  SALES_ORDER_STATUS.REQUESTED,
+  SALES_ORDER_STATUS.APPROVED,
+  SALES_ORDER_STATUS.RECEIVED,
+]
+
+// 요청일 기간: 기본 최근 90일, 최대 365일 (서버: 종료일 포함 일수)
+export const SALES_ORDER_DEFAULT_DAYS = 90
+export const SALES_ORDER_MAX_DAYS = 365
+
+// 검색어 (주문 번호 · 요청자 이름) 최대 길이
+export const SALES_ORDER_KEYWORD_MAX_LENGTH = 50
