@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import {
-  WAREHOUSE_BRANCH_PAGE_SIZE,
   WAREHOUSE_ERROR_CODE,
-  WAREHOUSE_PAGE_SIZE_OPTIONS,
   WAREHOUSE_TYPE,
   WAREHOUSE_TYPE_LABEL,
 } from '@/features/warehouses/model/warehouse.constants'
@@ -66,13 +64,10 @@ function toBranchRow(branch: Warehouse): WarehouseBranchRow {
 // 창고 상세 모달. 권역이면 담당 지점 표까지 보여 준다
 export function useWarehouseDetailViewModel(warehouseId: number, onClose: () => void) {
   // 1. 훅
-  // 담당 지점 표의 페이지. 모달은 창고마다 새로 열리므로 1페이지 목록 10건으로 시작
-  const [branchPage, setBranchPage] = useState(1)
-  const [branchPageSize, setBranchPageSize] = useState(WAREHOUSE_BRANCH_PAGE_SIZE)
   const detail = useWarehouse(warehouseId)
   const warehouse = detail.data
   const isHq = warehouse?.type === WAREHOUSE_TYPE.HQ
-  const branches = useWarehouseBranches(isHq ? warehouseId : null, branchPage - 1, branchPageSize)
+  const branches = useWarehouseBranches(isHq ? warehouseId : null)
   const refreshWarehouseLists = useRefreshWarehouseLists()
   const canWrite = usePermission('warehouse.write')
 
@@ -80,7 +75,7 @@ export function useWarehouseDetailViewModel(warehouseId: number, onClose: () => 
   const isNotFound =
     isApiError(detail.error) &&
     (detail.error.status === 404 || detail.error.code === WAREHOUSE_ERROR_CODE.NOT_FOUND)
-  const branchTotalPages = branches.data?.totalPages ?? 0
+  const branchPages = branches.data?.pages ?? []
 
   // 그사이 지워졌거나 볼 수 없는 창고면 모달을 닫고 목록을 새로 받는다
   useEffect(() => {
@@ -110,19 +105,17 @@ export function useWarehouseDetailViewModel(warehouseId: number, onClose: () => 
     infoFields: warehouse ? toInfoFields(warehouse) : [],
 
     // 담당 지점(권역창고). 개수는 상세 응답의 branchCount (활성/비활성 모두)
-    branchCount: warehouse?.branchCount ?? branches.data?.totalElements ?? 0,
-    branchRows: (branches.data?.warehouses ?? []).map(toBranchRow),
+    branchCount: warehouse?.branchCount ?? branchPages[0]?.totalElements ?? 0,
+    branchRows: branchPages.flatMap((page) => page.warehouses).map(toBranchRow),
     isBranchLoading: branches.isPending,
-    isBranchError: branches.isError,
+    // 처음 묶음을 못 받았을 때만 표 대신 오류. 다음 묶음 실패는 표 아래에서 다시 시도
+    isBranchError: branches.isError && !branches.isFetchNextPageError,
     retryBranches: () => void branches.refetch(),
-    branchPage: Math.min(branchPage, Math.max(branchTotalPages, 1)),
-    branchTotalPages,
-    goToBranchPage: setBranchPage,
-    branchPageSize: String(branchPageSize),
-    branchPageSizeOptions: WAREHOUSE_PAGE_SIZE_OPTIONS,
-    changeBranchPageSize: (nextSize: string) => {
-      setBranchPageSize(Number(nextSize))
-      setBranchPage(1)
+    hasNextBranches: branches.hasNextPage,
+    isFetchingNextBranches: branches.isFetchingNextPage,
+    isNextBranchesError: branches.isFetchNextPageError,
+    loadNextBranches: () => {
+      if (branches.hasNextPage && !branches.isFetchingNextPage) void branches.fetchNextPage()
     },
 
     // 수정 버튼은 쓰기 권한이 있고 정보를 받은 뒤에만

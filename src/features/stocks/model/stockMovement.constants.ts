@@ -38,14 +38,6 @@ export type StockMovementSortField =
 
 export const STOCK_MOVEMENT_DEFAULT_SORT = 'createdAt,desc'
 
-export const STOCK_MOVEMENT_PAGE_SIZE_OPTIONS = [
-  { value: '10', label: '10' },
-  { value: '20', label: '20' },
-  { value: '50', label: '50' },
-] as const
-
-export const STOCK_MOVEMENT_DEFAULT_PAGE_SIZE = 50
-
 // 기본 조회 기간 30일, 최대 조회 기간 1년
 export const STOCK_MOVEMENT_DEFAULT_DAYS = 30
 export const STOCK_MOVEMENT_MAX_DAYS = 365

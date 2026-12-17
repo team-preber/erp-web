@@ -1,3 +1,5 @@
+import { LIST_DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination'
+
 // 창고 유형: HQ = 권역 창고, BRANCH = 지점
 export const WAREHOUSE_TYPE = {
   HQ: 'HQ',
@@ -54,15 +56,6 @@ export type SortDirection = 'asc' | 'desc'
 // 정렬을 풀면 서버 기본값(code ASC)으로 돌아간다
 export const WAREHOUSE_DEFAULT_SORT = 'code,asc'
 
-export const WAREHOUSE_PAGE_SIZE_OPTIONS = [
-  { value: '10', label: '10' },
-  { value: '20', label: '20' },
-  { value: '50', label: '50' },
-] as const
-
-// 관리 화면 첫 요청은 size=20
-export const WAREHOUSE_DEFAULT_PAGE_SIZE = 20
-
 export const WAREHOUSE_KEYWORD_MAX_LENGTH = 50
 
 // 처음 들어올 때: 유형 전체 · 활성 · 코드순
@@ -73,10 +66,10 @@ export const WAREHOUSE_LIST_DEFAULT_PARAMS = {
   status: WAREHOUSE_STATUS_FILTER.ACTIVE as string,
   sort: WAREHOUSE_DEFAULT_SORT,
   page: 1,
-  size: WAREHOUSE_DEFAULT_PAGE_SIZE,
+  size: LIST_DEFAULT_PAGE_SIZE,
 }
 
-// 권역 상세의 담당 지점 표는 10건씩 시작
+// 권역 상세의 담당 지점 표는 10건씩 스크롤로 이어 받는다
 export const WAREHOUSE_BRANCH_PAGE_SIZE = 10
 
 // 서버 오류 코드

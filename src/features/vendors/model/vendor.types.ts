@@ -83,6 +83,9 @@ export type VendorPurchaseOrdersRequest = {
   size: number
 }
 
+// 거래 이력 조건 (페이지는 스크롤로 이어 받는다)
+export type VendorPurchaseOrdersFilter = Pick<VendorPurchaseOrdersRequest, 'status'>
+
 export type VendorListRequest = {
   keyword?: string
   categoryId?: number
@@ -181,5 +184,5 @@ export type VendorPurchaseOrderPage = {
   purchaseOrders: VendorPurchaseOrder[]
   page: number
   totalElements: number
-  totalPages: number
+  hasNext: boolean
 }

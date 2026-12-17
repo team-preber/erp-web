@@ -4,7 +4,7 @@ import { StockFilterBar } from '@/features/stocks/view/components/StockFilterBar
 import { StockKpiCards } from '@/features/stocks/view/components/StockKpiCards/StockKpiCards'
 import { StockTable } from '@/features/stocks/view/components/StockTable/StockTable'
 import { useStockListViewModel } from '@/features/stocks/viewmodel/useStockListViewModel'
-import { Badge, Button, ErrorState, Pagination } from '@/shared/ui'
+import { Badge, ListCard } from '@/shared/ui'
 import styles from './StockListPage.module.css'
 
 export function StockListPage() {
@@ -42,45 +42,33 @@ export function StockListPage() {
       />
 
       <div className={styles.body}>
-        <section className={styles.listCard} aria-label="재고 목록">
-          <div className={styles.listHead}>
-            <span>
-              전체 <strong className={styles.count}>{vm.totalText}</strong>건 중 {vm.rangeText}
-            </span>
-            <span className={styles.hint}>열 제목을 눌러 정렬</span>
-          </div>
-
-          {vm.isError && <ErrorState message={vm.errorMessage} onRetry={vm.retry} />}
-          {vm.isEmpty && (
-            <div className={styles.empty}>
-              <p>검색 결과가 없습니다</p>
-              <Button type="button" variant="secondary" onClick={vm.reset}>
-                필터 초기화
-              </Button>
-            </div>
-          )}
-          {!vm.isError && !vm.isEmpty && (
-            <StockTable
-              rows={vm.rows}
-              sortField={vm.sortField}
-              sortDirection={vm.sortDirection}
-              selectedStockId={vm.selectedStockId}
-              isLoading={vm.isLoading}
-              onSortChange={vm.toggleSort}
-              onSelect={vm.selectRow}
-            />
-          )}
-
-          {vm.totalPages > 0 && (
-            <div className={styles.listFooter}>
-              <Pagination
-                page={vm.currentPage}
-                totalPages={vm.totalPages}
-                onPageChange={vm.goToPage}
-              />
-            </div>
-          )}
-        </section>
+        <ListCard
+          label="재고 목록"
+          className={styles.listCard}
+          isError={vm.isError}
+          errorMessage={vm.errorMessage}
+          onRetry={vm.retry}
+          isEmpty={vm.isEmpty}
+          emptyMessage="검색 결과가 없습니다"
+          onReset={vm.reset}
+          totalElements={vm.totalElements}
+          unit="건"
+          pageSize={vm.pageSize}
+          onPageSizeChange={vm.changePageSize}
+          page={vm.currentPage}
+          totalPages={vm.totalPages}
+          onPageChange={vm.goToPage}
+        >
+          <StockTable
+            rows={vm.rows}
+            sortField={vm.sortField}
+            sortDirection={vm.sortDirection}
+            selectedStockId={vm.selectedStockId}
+            isLoading={vm.isLoading}
+            onSortChange={vm.toggleSort}
+            onSelect={vm.selectRow}
+          />
+        </ListCard>
 
         {/* 부품이 바뀌면 새로 그려 지점 펼침 상태를 처음(접힘)으로 */}
         <StockDetailPanel

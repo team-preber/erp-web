@@ -1,17 +1,13 @@
 import clsx from 'clsx'
-import { CircleSlash, CircleCheck, Eye, LoaderCircle, MoreVertical } from 'lucide-react'
-import type { UIEvent } from 'react'
+import { CircleSlash, CircleCheck, Eye, MoreVertical } from 'lucide-react'
 import {
   ITEM_SORT_FIELD,
   type ItemSortField,
   type SortDirection,
 } from '@/features/items/model/item.constants'
 import type { ItemListRow } from '@/features/items/viewmodel/useItemListViewModel'
-import { Badge, Button, DropdownMenu, type DropdownMenuItem } from '@/shared/ui'
+import { Badge, DropdownMenu, type DropdownMenuItem } from '@/shared/ui'
 import styles from './ItemTable.module.css'
-
-// 목록 맨 아래에서 이만큼 남았을 때 다음 10건을 미리 불러온다
-const LOAD_MORE_THRESHOLD = 8
 
 type Column = {
   key: string
@@ -50,14 +46,9 @@ type ItemTableProps = {
   sortDirection: SortDirection
   canWrite: boolean
   isLoading: boolean
-  hasNextPage: boolean
-  isFetchingNextPage: boolean
-  isNextPageError: boolean
   onSortChange: (field: ItemSortField) => void
   onOpenDetail: (itemId: number) => void
   onRequestStatusChange: (itemId: number) => void
-  onLoadMore: () => void
-  onVisiblePageChange: (page: number) => void
 }
 
 export function ItemTable({
@@ -66,33 +57,10 @@ export function ItemTable({
   sortDirection,
   canWrite,
   isLoading,
-  hasNextPage,
-  isFetchingNextPage,
-  isNextPageError,
   onSortChange,
   onOpenDetail,
   onRequestStatusChange,
-  onLoadMore,
-  onVisiblePageChange,
 }: ItemTableProps) {
-  // 2. 계산값
-  const isLast = rows.length > 0 && !hasNextPage && !isFetchingNextPage
-
-  // 3. 핸들러
-  const handleScroll = (event: UIEvent<HTMLDivElement>) => {
-    const container = event.currentTarget
-    // 맨 위에 보이는 행의 페이지를 현재 페이지로 표시한다 (머리 행 높이만큼 아래 기준)
-    const header = container.querySelector('thead')
-    const top = container.scrollTop + (header?.offsetHeight ?? 0)
-    const firstVisible = Array.from(
-      container.querySelectorAll<HTMLTableRowElement>('tbody tr'),
-    ).find((row) => row.offsetTop + row.offsetHeight > top)
-    if (firstVisible?.dataset.page) onVisiblePageChange(Number(firstVisible.dataset.page))
-
-    const remaining = container.scrollHeight - container.scrollTop - container.clientHeight
-    if (remaining < LOAD_MORE_THRESHOLD && !isNextPageError) onLoadMore()
-  }
-
   const getMenuItems = (row: ItemListRow): DropdownMenuItem[] => [
     { key: 'detail', label: '상세 보기', icon: Eye, onSelect: () => onOpenDetail(row.id) },
     // ⋮ 메뉴에 '수정'은 두지 않는다. 수정은 상세 모달의 "편집하기"로만 (화면 명세 IM-01)
@@ -112,7 +80,7 @@ export function ItemTable({
 
   // 5. JSX
   return (
-    <div className={styles.scroll} onScroll={handleScroll}>
+    <div className={styles.scroll}>
       <table className={styles.table}>
         <thead>
           <tr>
@@ -163,11 +131,7 @@ export function ItemTable({
                 </tr>
               ))
             : rows.map((row) => (
-                <tr
-                  key={row.id}
-                  data-page={row.pageNumber}
-                  className={clsx(styles.row, !row.isActive && styles.inactive)}
-                >
+                <tr key={row.id} className={clsx(styles.row, !row.isActive && styles.inactive)}>
                   <td className={clsx(styles.td, styles.colSku)}>
                     <button
                       type="button"
@@ -202,24 +166,6 @@ export function ItemTable({
               ))}
         </tbody>
       </table>
-
-      {isFetchingNextPage && (
-        <p className={styles.footerMessage}>
-          <LoaderCircle className={styles.spinner} aria-hidden />
-          다음 10건을 불러오는 중…
-        </p>
-      )}
-      {isNextPageError && (
-        <div className={styles.footerMessage} role="alert">
-          불러오지 못했습니다
-          <Button type="button" variant="secondary" onClick={onLoadMore}>
-            다시 시도
-          </Button>
-        </div>
-      )}
-      {isLast && (
-        <p className={clsx(styles.footerMessage, styles.lastMessage)}>마지막 항목입니다</p>
-      )}
     </div>
   )
 }

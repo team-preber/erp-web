@@ -1,3 +1,5 @@
+import { LIST_DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination'
+
 // 결제 조건 (서버 권장 코드). 미설정은 null
 export const PAYMENT_TERMS = {
   NET_30: 'NET_30',
@@ -52,14 +54,6 @@ export type SortDirection = 'asc' | 'desc'
 // 정렬을 풀면 서버 기본값(code ASC)으로 돌아간다
 export const VENDOR_DEFAULT_SORT = 'code,asc'
 
-export const VENDOR_PAGE_SIZE_OPTIONS = [
-  { value: '10', label: '10' },
-  { value: '20', label: '20' },
-  { value: '50', label: '50' },
-] as const
-
-export const VENDOR_DEFAULT_PAGE_SIZE = 20
-
 // 처음 들어올 때, 초기화할 때: 부품 영역 전체, 활성, 코드순
 // URL 값은 아무 문자열이나 올 수 있어 string으로 두고, ViewModel에서 허용 값인지 확인한다
 export const VENDOR_LIST_DEFAULT_PARAMS = {
@@ -68,7 +62,7 @@ export const VENDOR_LIST_DEFAULT_PARAMS = {
   status: VENDOR_STATUS_FILTER.ACTIVE as string,
   sort: VENDOR_DEFAULT_SORT,
   page: 1,
-  size: VENDOR_DEFAULT_PAGE_SIZE,
+  size: LIST_DEFAULT_PAGE_SIZE,
 }
 
 // 목록에서 담당 부품 영역은 칩 2개까지, 나머지는 +N
@@ -88,12 +82,11 @@ export const VENDOR_ERROR_CODE = {
   CATEGORY_NOT_FOUND: 'CATEGORY_NOT_FOUND',
 } as const
 
-// 상세 거래 이력: 10건씩, 상태 칩 '전체'는 status 생략
+// 상세 거래 이력: 10건씩 스크롤로 이어 받기, 상태 칩 '전체'는 status 생략
 export const VENDOR_PURCHASE_ORDER_PAGE_SIZE = 10
 export const VENDOR_HISTORY_STATUS_ALL = 'all'
 
-// 상세 화면 URL 값 (거래 이력 상태 칩, 페이지)
+// 상세 화면 URL 값 (거래 이력 상태 칩)
 export const VENDOR_DETAIL_DEFAULT_PARAMS = {
   status: VENDOR_HISTORY_STATUS_ALL as string,
-  page: 1,
 }

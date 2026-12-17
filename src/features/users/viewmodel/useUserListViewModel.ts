@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
   HQ_TENANCY,
-  USER_DEFAULT_PAGE_SIZE,
   USER_LIST_DEFAULT_PARAMS,
-  USER_PAGE_SIZE_OPTIONS,
   USER_ROLE_FILTER_OPTIONS,
   USER_STATUS_FILTER_OPTIONS,
   USER_STATUS_LABEL,
@@ -22,6 +20,7 @@ import { useAuthStore } from '@/shared/auth/authStore'
 import { ROLE, ROLE_LABEL, type Role } from '@/shared/auth/permissions'
 import { TENANCY_TYPE, USER_STATUS, type UserStatus } from '@/shared/auth/types'
 import { ROUTES } from '@/shared/constants/routes'
+import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { toast } from '@/shared/ui'
@@ -61,12 +60,6 @@ function isRole(value: string): value is Role {
 
 function isUserStatus(value: string): value is UserStatus {
   return Object.values(USER_STATUS).some((status) => status === value)
-}
-
-function parsePageSize(size: number): number {
-  return USER_PAGE_SIZE_OPTIONS.some((option) => Number(option.value) === size)
-    ? size
-    : USER_DEFAULT_PAGE_SIZE
 }
 
 // 소속 필터 URL 값 → 요청. 본사 = tenancyType=HQ, 지점 = warehouseId. 잘못된 값이면 조건 없이
@@ -110,7 +103,7 @@ export function useUserListViewModel() {
   const navigate = useNavigate()
   const myId = useAuthStore((state) => state.user?.id)
   const { params, setParams, resetParams } = useListParams(USER_LIST_DEFAULT_PARAMS)
-  const size = parsePageSize(params.size)
+  const size = toListPageSize(params.size)
   // 검색어는 검색 버튼(Enter)을 누르기 전까지 입력 중인 값만 바뀐다
   const [keywordDraft, setKeywordDraft] = useState(params.q)
   // 7-5 사용자 추가 모달
@@ -242,9 +235,8 @@ export function useUserListViewModel() {
     retry: () => void userList.refetch(),
     isEmpty,
     goToPage: (page: number) => setParams({ page }),
-    pageSize: String(size),
-    pageSizeOptions: USER_PAGE_SIZE_OPTIONS,
-    changePageSize: (nextSize: string) => setParams({ size: Number(nextSize), page: 1 }),
+    pageSize: size,
+    changePageSize: (nextSize: number) => setParams({ size: nextSize, page: 1 }),
 
     // ⋮ 메뉴
     openDetail: (userId: number) => navigate(ROUTES.userDetail(String(userId))),

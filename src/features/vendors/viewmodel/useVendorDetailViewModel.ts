@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import {
   PURCHASE_ORDER_STATUS,
@@ -8,7 +8,6 @@ import {
   PAYMENT_TERMS_LABEL,
   VENDOR_DETAIL_DEFAULT_PARAMS,
   VENDOR_HISTORY_STATUS_ALL,
-  VENDOR_PURCHASE_ORDER_PAGE_SIZE,
 } from '@/features/vendors/model/vendor.constants'
 import type { VendorDetail, VendorPurchaseOrder } from '@/features/vendors/model/vendor.types'
 import {
@@ -140,26 +139,22 @@ export function useVendorDetailViewModel() {
   const navigate = useNavigate()
   const { vendorId: idParam = '' } = useParams()
   const vendorId = /^[1-9]\d*$/.test(idParam) ? Number(idParam) : 0
-  // 거래 이력 상태 칩, 페이지는 URL에 둬서 PO 상세에 다녀와도 유지된다
+  // 거래 이력 상태 칩은 URL에 둬서 PO 상세에 다녀와도 유지된다
   const { params, setParams } = useListParams(VENDOR_DETAIL_DEFAULT_PARAMS)
   const historyStatus = isHistoryStatus(params.status) ? params.status : undefined
   const [formTarget, setFormTarget] = useState<VendorFormTarget | null>(null)
   const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false)
 
   const detail = useVendorDetail(vendorId)
-  const history = useVendorPurchaseOrders(vendorId, {
-    status: historyStatus,
-    page: params.page - 1,
-    size: VENDOR_PURCHASE_ORDER_PAGE_SIZE,
-  })
+  const history = useVendorPurchaseOrders(vendorId, { status: historyStatus })
   const changeStatus = useChangeVendorStatus()
 
   // 2. 계산값
   const vendor = detail.data
   const isNotFound = vendorId === 0 || (isApiError(detail.error) && detail.error.status === 404)
-  const totalPages = history.data?.totalPages ?? 0
-  const isOutOfRange = !history.isPending && totalPages > 0 && params.page > totalPages
-  const historyRows = (history.data?.purchaseOrders ?? []).map(toHistoryRow)
+  const historyRows = (history.data?.pages ?? [])
+    .flatMap((page) => page.purchaseOrders)
+    .map(toHistoryRow)
   const totalOrderCount = vendor?.totalOrderCount ?? 0
 
   // 칩 건수는 상세의 전체 기간 집계 (칩을 바꿔도 그대로)
@@ -175,11 +170,6 @@ export function useVendorDetailViewModel() {
       isSelected: historyStatus === status,
     })),
   ]
-
-  // 범위 밖 페이지는 서버가 빈 목록을 주므로 마지막 페이지로 보정
-  useEffect(() => {
-    if (isOutOfRange) setParams({ page: totalPages })
-  }, [isOutOfRange, totalPages, setParams])
 
   // 3. 동작
   const confirmStatusChange = () => {
@@ -230,10 +220,11 @@ export function useVendorDetailViewModel() {
 
     // 거래 이력
     historyChips,
-    changeHistoryStatus: (key: string) => setParams({ status: key, page: 1 }),
+    changeHistoryStatus: (key: string) => setParams({ status: key }),
     historyRows,
     isHistoryLoading: history.isPending,
-    isHistoryError: history.isError,
+    // 처음 묶음을 못 받았을 때만 표 대신 오류. 다음 묶음 실패는 표 아래에서 다시 시도
+    isHistoryError: history.isError && !history.isFetchNextPageError,
     historyErrorMessage: isApiError(history.error)
       ? history.error.message
       : '거래 이력을 불러오지 못했습니다.',
@@ -241,9 +232,12 @@ export function useVendorDetailViewModel() {
     isHistoryEmpty: !history.isPending && !history.isError && historyRows.length === 0,
     historyEmptyText:
       totalOrderCount === 0 ? '아직 거래 이력이 없습니다.' : '선택한 상태의 거래가 없습니다.',
-    historyTotalPages: totalPages,
-    historyPage: Math.min(params.page, Math.max(totalPages, 1)),
-    goToHistoryPage: (page: number) => setParams({ page }),
+    hasNextHistory: history.hasNextPage,
+    isFetchingNextHistory: history.isFetchingNextPage,
+    isNextHistoryError: history.isFetchNextPageError,
+    loadNextHistory: () => {
+      if (history.hasNextPage && !history.isFetchingNextPage) void history.fetchNextPage()
+    },
 
     // 수정 모달
     formTarget,

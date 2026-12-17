@@ -1,7 +1,7 @@
 import type {
   VendorListRequest,
   VendorOptionsRequest,
-  VendorPurchaseOrdersRequest,
+  VendorPurchaseOrdersFilter,
 } from '@/features/vendors/model/vendor.types'
 
 export const vendorKeys = {
@@ -11,6 +11,6 @@ export const vendorKeys = {
   list: (request: VendorListRequest) => [...vendorKeys.lists(), request] as const,
   details: () => [...vendorKeys.all, 'detail'] as const,
   detail: (vendorId: number) => [...vendorKeys.details(), vendorId] as const,
-  purchaseOrders: (vendorId: number, request: VendorPurchaseOrdersRequest) =>
-    [...vendorKeys.detail(vendorId), 'purchaseOrders', request] as const,
+  purchaseOrders: (vendorId: number, filter: VendorPurchaseOrdersFilter) =>
+    [...vendorKeys.detail(vendorId), 'purchaseOrders', filter] as const,
 }

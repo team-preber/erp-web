@@ -318,13 +318,6 @@
   text-align: center;
 }
 
-.cardFooter {
-  display: flex;
-  justify-content: flex-end;
-  padding: var(--space-2) var(--space-4);
-  border-top: var(--border-width) solid var(--color-border);
-}
-
 .skeleton {
   display: block;
   height: var(--space-8);

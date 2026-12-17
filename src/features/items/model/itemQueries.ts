@@ -1,10 +1,8 @@
 import {
   keepPreviousData,
-  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
-  type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query'
 import type {
@@ -20,14 +18,11 @@ import { itemRepository } from '@/features/items/model/itemRepository'
 // 분류는 거의 바뀌지 않아 한 번 받으면 오래 재사용한다
 const CATEGORY_STALE_TIME = 10 * 60 * 1000
 
-// 부품목록. 페이지 번호 이동 + 스크롤 이어 보기
+// 부품 목록. 페이지 번호로 이동
 export function useItemList(request: ItemListRequest) {
-  return useInfiniteQuery({
+  return useQuery({
     queryKey: itemKeys.list(request),
-    queryFn: ({ pageParam, signal }) =>
-      itemRepository.getList({ ...request, page: pageParam }, signal),
-    initialPageParam: request.page,
-    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.page + 1 : undefined),
+    queryFn: ({ signal }) => itemRepository.getList(request, signal),
     // 조건을 바꿔 다시 조회하는 동안 이전 목록을 유지해 표가 깜빡이지 않게 한다
     placeholderData: keepPreviousData,
   })
@@ -52,25 +47,18 @@ export function useChildCategories(parentCategoryId: number | null) {
   })
 }
 
-function replaceItemInPages(
-  data: InfiniteData<ItemPage, number> | undefined,
-  updated: Item,
-): InfiniteData<ItemPage, number> | undefined {
+function replaceItemInPage(data: ItemPage | undefined, updated: Item): ItemPage | undefined {
   if (!data) return data
   return {
     ...data,
-    pages: data.pages.map((page) => ({
-      ...page,
-      items: page.items.map((item) => (item.id === updated.id ? updated : item)),
-    })),
+    items: data.items.map((item) => (item.id === updated.id ? updated : item)),
   }
 }
 
 // 수정,상태 변경 후: 목록은 해당 행만 갱신하고 재조회하지 않는다 (스크롤 위치 유지)
 function applyUpdatedItem(queryClient: QueryClient, updated: Item) {
-  queryClient.setQueriesData<InfiniteData<ItemPage, number>>(
-    { queryKey: itemKeys.lists() },
-    (data) => replaceItemInPages(data, updated),
+  queryClient.setQueriesData<ItemPage>({ queryKey: itemKeys.lists() }, (data) =>
+    replaceItemInPage(data, updated),
   )
   queryClient.setQueryData(itemKeys.detail(updated.id), updated)
   // 다른 조건의 목록(예: 상태 필터)은 다음에 볼 때 새로 받도록 표시만 한다

@@ -4,7 +4,7 @@ import { WarehouseFormModal } from '@/features/warehouses/view/components/Wareho
 import { WarehouseFilterBar } from '@/features/warehouses/view/components/WarehouseFilterBar/WarehouseFilterBar'
 import { WarehouseTable } from '@/features/warehouses/view/components/WarehouseTable/WarehouseTable'
 import { useWarehouseListViewModel } from '@/features/warehouses/viewmodel/useWarehouseListViewModel'
-import { Badge, Button, ConfirmDialog, ErrorState, Pagination, Select } from '@/shared/ui'
+import { Badge, Button, ConfirmDialog, ListCard } from '@/shared/ui'
 import styles from './WarehouseListPage.module.css'
 
 export function WarehouseListPage() {
@@ -40,52 +40,35 @@ export function WarehouseListPage() {
         onReset={vm.reset}
       />
 
-      <section className={styles.listCard} aria-label="창고 목록">
-        {vm.isError && <ErrorState message={vm.errorMessage} onRetry={vm.retry} />}
-        {vm.isEmpty && (
-          <div className={styles.empty}>
-            <p>검색 조건에 맞는 창고가 없습니다.</p>
-            <Button type="button" variant="secondary" onClick={vm.reset}>
-              필터 초기화
-            </Button>
-          </div>
-        )}
-        {!vm.isError && !vm.isEmpty && (
-          <WarehouseTable
-            rows={vm.rows}
-            sortField={vm.sortField}
-            sortDirection={vm.sortDirection}
-            isLoading={vm.isLoading}
-            canWrite={vm.canWrite}
-            onSortChange={vm.toggleSort}
-            onOpenDetail={vm.openDetail}
-            onEdit={vm.openEdit}
-            onRequestStatusChange={vm.openStatusChange}
-          />
-        )}
-
-        <div className={styles.listFooter}>
-          <span>
-            총 <strong className={styles.count}>{vm.totalElements}</strong>개
-          </span>
-          <span className={styles.hint}>행을 누르면 창고 상세가 열립니다</span>
-          <span className={styles.pageSizeLabel}>페이지당</span>
-          <Select
-            aria-label="페이지당 개수"
-            className={styles.pageSize}
-            options={vm.pageSizeOptions}
-            value={vm.pageSize}
-            onValueChange={vm.changePageSize}
-          />
-          {vm.totalElements > 0 && (
-            <Pagination
-              page={vm.currentPage}
-              totalPages={vm.totalPages}
-              onPageChange={vm.goToPage}
-            />
-          )}
-        </div>
-      </section>
+      <ListCard
+        label="창고 목록"
+        isError={vm.isError}
+        errorMessage={vm.errorMessage}
+        onRetry={vm.retry}
+        isEmpty={vm.isEmpty}
+        emptyMessage="검색 조건에 맞는 창고가 없습니다."
+        onReset={vm.reset}
+        totalElements={vm.totalElements}
+        unit="개"
+        hint="행을 누르면 창고 상세가 열립니다"
+        pageSize={vm.pageSize}
+        onPageSizeChange={vm.changePageSize}
+        page={vm.currentPage}
+        totalPages={vm.totalPages}
+        onPageChange={vm.goToPage}
+      >
+        <WarehouseTable
+          rows={vm.rows}
+          sortField={vm.sortField}
+          sortDirection={vm.sortDirection}
+          isLoading={vm.isLoading}
+          canWrite={vm.canWrite}
+          onSortChange={vm.toggleSort}
+          onOpenDetail={vm.openDetail}
+          onEdit={vm.openEdit}
+          onRequestStatusChange={vm.openStatusChange}
+        />
+      </ListCard>
 
       {vm.detailId !== null && (
         // 창고마다 새로 그려서 담당 지점 표가 1페이지부터 시작하게 한다
