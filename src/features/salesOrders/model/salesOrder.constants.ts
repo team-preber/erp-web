@@ -65,6 +65,18 @@ export const SALES_ORDER_REASON_LABEL: Record<RejectReason | CancelReason, strin
   OTHER: '기타',
 }
 
+// 상세 품목 표의 라인 상태 (주문 상태 기준)
+// 본사 화면의 REQUESTED(승인 가능 · 재고 부족)는 가용 재고가 필요해서 본사 쪽에서 따로 계산한다
+export const SALES_ORDER_LINE_STATE_LABEL: Record<SalesOrderStatus, string> = {
+  REQUESTED: '요청됨',
+  APPROVED: '출고 완료',
+  RECEIVED: '입고 완료',
+  REJECTED: '거절',
+  CANCELED: '취소',
+}
+
+// 목록 정렬 (서버가 허용하는 3가지)
+
 // 목록 정렬 (서버가 허용하는 3가지)
 export const SALES_ORDER_SORT_OPTIONS = [
   { value: 'requestedAt,desc', label: '정렬: 요청일 최신순' },
