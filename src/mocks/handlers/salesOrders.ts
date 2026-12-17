@@ -29,7 +29,8 @@ import { findMockWarehouse } from '@/mocks/data/warehouses'
 import { API_URL, errorResponse, getRequestUser, ok } from '@/mocks/mockUtils'
 
 // 판매 주문(SO) API SO-01~08. 명세: .claude-local/api-spec/sales-service
-// 오류 코드는 명세의 SALES- 접두사 안을 따른다 (백엔드 확정 전). 오류 본문은 공통 { status, code, message, errors? }
+// 오류 코드 · 페이지 크기는 erp-sales 실제 코드(dev 33d0e62)를 따른다: 접두사 없음, size 기본 10 · 최대 50
+// SO-05~08(승인 · 반려 · 취소 · 도착)은 아직 백엔드에 없어 명세 기준이다. 오류 본문은 공통 { status, code, message, errors? }
 
 const STATUSES: MockSalesOrderStatus[] = [
   'REQUESTED',
@@ -54,7 +55,8 @@ const RECENT_DAYS = 30
 const MEMO_MAX_LENGTH = 500
 const MAX_LINES = 50
 const MAX_ARRIVAL_DAYS = 60
-const MAX_PAGE_SIZE = 100
+const MAX_PAGE_SIZE = 50
+const DEFAULT_PAGE_SIZE = 10
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 type CreateBody = {
@@ -91,11 +93,11 @@ function authorize(request: Request): MockUser | Response {
 }
 
 function forbidden() {
-  return errorResponse(403, 'COMMON-FORBIDDEN', '권한이 없습니다')
+  return errorResponse(403, 'ACCESS_DENIED', '권한이 없습니다')
 }
 
 function notFound() {
-  return errorResponse(404, 'SALES-NOT_FOUND', '판매 주문을 찾을 수 없습니다')
+  return errorResponse(404, 'SALES_ORDER_NOT_FOUND', '지점 발주를 찾을 수 없습니다')
 }
 
 function invalidInput(fieldErrors: FieldError[], message = '입력값을 확인해 주세요') {
@@ -119,12 +121,12 @@ function checkTransition(
     return invalidInput([{ field: 'version', message: 'version은 필수입니다' }])
   }
   if (order.status !== expected) {
-    return errorResponse(409, 'SALES-INVALID_STATUS', '현재 상태에서는 처리할 수 없는 주문입니다')
+    return errorResponse(409, 'INVALID_STATUS', '현재 상태에서는 처리할 수 없는 주문입니다')
   }
   if (order.version !== version) {
     return errorResponse(
       409,
-      'SALES-VERSION_CONFLICT',
+      'VERSION_CONFLICT',
       '다른 사용자가 먼저 주문을 변경했습니다. 다시 조회해 주세요',
     )
   }
@@ -140,7 +142,7 @@ function checkReason(body: ReasonBody, allowed: string[]): Response | undefined 
     return invalidInput([{ field: 'memo', message: '메모는 500자 이내로 입력해 주세요' }])
   }
   if (body.reasonCode === 'OTHER' && memo.length === 0) {
-    return errorResponse(400, 'SALES-MEMO_REQUIRED', '기타 사유는 메모를 입력해 주세요')
+    return errorResponse(400, 'MEMO_REQUIRED', '기타 사유는 메모를 입력해 주세요')
   }
 }
 
@@ -225,21 +227,21 @@ function parseListQuery(user: MockUser, params: URLSearchParams): ListQuery | Re
   const to = params.get('to') ?? today
   const from = params.get('from') ?? addDays(to, -DEFAULT_PERIOD_DAYS)
   if (!DATE_PATTERN.test(from) || !DATE_PATTERN.test(to)) {
-    return errorResponse(400, 'SALES-INVALID_PERIOD', '조회 기간 형식이 올바르지 않습니다')
+    return errorResponse(400, 'INVALID_PERIOD', '조회 기간 형식이 올바르지 않습니다')
   }
   if (from > to || daysBetween(from, to) > MAX_PERIOD_DAYS) {
-    return errorResponse(400, 'SALES-INVALID_PERIOD', '조회 기간은 최대 365일입니다')
+    return errorResponse(400, 'INVALID_PERIOD', '조회 기간은 최대 365일입니다')
   }
 
   const [sortField = 'requestedAt', sortDirection = 'desc'] = (
     params.get('sort') ?? 'requestedAt,desc'
   ).split(',')
   if (!isSortField(sortField) || (sortDirection !== 'asc' && sortDirection !== 'desc')) {
-    return invalidInput([{ field: 'sort', message: '허용하지 않는 정렬입니다' }])
+    return errorResponse(400, 'SORT_NOT_ALLOWED', '허용하지 않는 정렬입니다')
   }
 
   const page = Number(params.get('page') ?? 0)
-  const size = Number(params.get('size') ?? 20)
+  const size = Number(params.get('size') ?? DEFAULT_PAGE_SIZE)
   if (
     !Number.isInteger(page) ||
     page < 0 ||
@@ -401,7 +403,7 @@ export const salesOrderHandlers: AnyHandler[] = [
     ) {
       return errorResponse(
         400,
-        'SALES-INVALID_ARRIVAL_DATE',
+        'INVALID_ARRIVAL_DATE',
         '도착 희망일은 내일부터 60일 이내로 선택해 주세요',
       )
     }
@@ -415,7 +417,7 @@ export const salesOrderHandlers: AnyHandler[] = [
       return invalidInput([{ field: 'lines', message: '부품을 1개 이상 추가해 주세요' }])
     }
     if (lines.length > MAX_LINES) {
-      return errorResponse(400, 'SALES-TOO_MANY_LINES', '부품은 50개까지 요청할 수 있습니다')
+      return errorResponse(400, 'TOO_MANY_LINES', '부품은 50개까지 요청할 수 있습니다')
     }
     const lineErrors = lines.flatMap((line, index): FieldError[] => {
       if (!Number.isInteger(line.quantity) || (line.quantity ?? 0) < 1) {
@@ -431,7 +433,7 @@ export const salesOrderHandlers: AnyHandler[] = [
     if (lineErrors.length > 0) return invalidInput(lineErrors)
     const itemIds = lines.map((line) => line.itemId)
     if (new Set(itemIds).size !== itemIds.length) {
-      return errorResponse(400, 'SALES-DUPLICATE_ITEM', '같은 부품을 두 번 요청할 수 없습니다')
+      return errorResponse(400, 'DUPLICATE_ITEM', '같은 부품을 두 번 요청할 수 없습니다')
     }
     const unavailable = lines.flatMap((line, index): FieldError[] => {
       const item = mockItems.find((candidate) => candidate.id === line.itemId)
@@ -442,7 +444,7 @@ export const salesOrderHandlers: AnyHandler[] = [
     if (unavailable.length > 0) {
       return errorResponse(
         400,
-        'SALES-ITEM_UNAVAILABLE',
+        'ITEM_UNAVAILABLE',
         '비활성 또는 미등록 부품이 있습니다',
         unavailable,
       )
@@ -454,7 +456,7 @@ export const salesOrderHandlers: AnyHandler[] = [
     if (!branch?.active || !shipping?.active) {
       return errorResponse(
         409,
-        'SALES-SHIP_WAREHOUSE_NOT_MAPPED',
+        'SHIP_WAREHOUSE_NOT_MAPPED',
         '지점의 담당 출고 창고를 찾을 수 없습니다. 본사에 문의해 주세요',
       )
     }
@@ -539,7 +541,7 @@ export const salesOrderHandlers: AnyHandler[] = [
     if (shortages.length > 0) {
       return errorResponse(
         409,
-        'SALES-INSUFFICIENT_STOCK',
+        'INSUFFICIENT_STOCK',
         '출고 창고의 가용 재고가 부족한 부품이 있습니다',
         shortages,
       )
@@ -611,7 +613,7 @@ export const salesOrderHandlers: AnyHandler[] = [
     if (!DATE_PATTERN.test(arrivalDate) || arrivalDate < approvedDate || arrivalDate > todayKst()) {
       return errorResponse(
         400,
-        'SALES-INVALID_ARRIVAL_DATE',
+        'INVALID_ARRIVAL_DATE',
         '도착 일자는 승인일부터 오늘까지만 선택할 수 있습니다',
       )
     }
