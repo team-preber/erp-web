@@ -162,20 +162,11 @@ export const router = createBrowserRouter(
                       element: <PlaceholderPage />,
                     },
                     {
-                      path: ROUTES.soDetail(':soNo'),
+                      path: ROUTES.soDetail(':salesOrderId'),
                       handle: {
                         screenId: 'SO-02',
                         title: '발주 상세',
                         roles: PERMISSIONS['so.view'],
-                      } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
-                    },
-                    {
-                      path: ROUTES.soShip(':soNo'),
-                      handle: {
-                        screenId: 'SO-03',
-                        title: '출고 처리',
-                        roles: PERMISSIONS['so.approve'],
                       } satisfies RouteHandle,
                       element: <PlaceholderPage />,
                     },
@@ -200,7 +191,7 @@ export const router = createBrowserRouter(
                       element: <PlaceholderPage />,
                     },
                     {
-                      path: ROUTES.branchOrderDetail(':soNo'),
+                      path: ROUTES.branchOrderDetail(':salesOrderId'),
                       handle: {
                         screenId: 'SO-02',
                         title: '발주 상세',
@@ -209,7 +200,7 @@ export const router = createBrowserRouter(
                       element: <PlaceholderPage />,
                     },
                     {
-                      path: ROUTES.branchOrderReceive(':soNo'),
+                      path: ROUTES.branchOrderReceive(':salesOrderId'),
                       handle: {
                         screenId: 'SO-06',
                         title: '입고 확인',
