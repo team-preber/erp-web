@@ -4,6 +4,12 @@ import { unwrap } from '@/shared/api/unwrap'
 import { toAuthSession, type AuthResponseDto } from '@/shared/auth/types'
 import { ApiError, toApiError } from '@/shared/api/apiError.ts'
 import { getSessionVersion, useAuthStore } from '@/shared/auth/authStore.ts'
+import {
+  traceRefreshFailure,
+  traceRefreshSend,
+  traceRefreshSuccess,
+  traceRefreshWait,
+} from '@/shared/auth/devAuthLogger'
 
 // 요청 도중 로그아웃 · 새 로그인으로 세션이 바뀌었을 때 refresh 결과를 버리며 던지는 오류
 export const SESSION_CHANGED_CODE = 'SESSION_CHANGED'
@@ -27,18 +33,21 @@ export function refreshSession(): Promise<string> {
 }
 
 async function requestRefresh(version: number): Promise<string> {
+  // 개발 모드에서만 refresh 대기 · 요청 · 결과와 토큰 순번을 콘솔에 찍는다 (배포 빌드에서는 null)
+  const trace = traceRefreshWait()
   try {
     // RTR: 같은 refresh 토큰이 두 번 쓰이면 계열 전체가 폐기되므로 탭 사이에서도 하나씩 보낸다
-    const response = await navigator.locks.request('auth-refresh', () =>
+    const response = await navigator.locks.request('auth-refresh', async () => {
+      traceRefreshSend(trace)
       // client를 쓰면 401 인터셉터로 다시 들어오므로 기본 axios로 호출한다
-      axios.post<ApiResponse<AuthResponseDto>>(
+      const result = await axios.post<ApiResponse<AuthResponseDto>>(
         `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
         null,
-        {
-          withCredentials: true,
-        },
-      ),
-    )
+        { withCredentials: true },
+      )
+      traceRefreshSuccess(trace)
+      return result
+    })
     // 락을 기다리거나 응답을 받는 사이 로그아웃 · 새 로그인이 있었으면 이 결과는 쓰지 않는다
     if (getSessionVersion() !== version) {
       throw new ApiError(401, SESSION_CHANGED_CODE, '세션이 바뀌어 요청을 취소했습니다')
@@ -47,6 +56,7 @@ async function requestRefresh(version: number): Promise<string> {
     useAuthStore.getState().updateSession(session)
     return session.accessToken
   } catch (error) {
+    traceRefreshFailure(trace, error)
     // 401 · 403(비활성) · 네트워크 오류 모두 세션을 끝낸다. 단, 그새 시작된 다른 세션은 건드리지 않는다
     if (getSessionVersion() === version) useAuthStore.getState().clearSession()
     throw toApiError(error)
