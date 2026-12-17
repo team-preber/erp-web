@@ -106,14 +106,6 @@ export const SALES_ORDER_MEMO_MAX_LENGTH = 500
 export const SALES_ORDER_MAX_LINES = 50
 // 도착 희망일: KST 내일부터 이 일수 이내
 export const SALES_ORDER_MAX_ARRIVAL_DAYS = 60
-// 목록 페이지 크기 (서버 기본 10, 최대 50)
-export const SALES_ORDER_PAGE_SIZE = 10
-
-export const SALES_ORDER_PAGE_SIZE_OPTIONS = [
-  { value: '10', label: '10' },
-  { value: '20', label: '20' },
-  { value: '50', label: '50' },
-] as const
 
 // 목록 상태 기본값 = 서버 기본값 (반려 · 취소 제외)
 export const SALES_ORDER_DEFAULT_STATUSES: readonly SalesOrderStatus[] = [

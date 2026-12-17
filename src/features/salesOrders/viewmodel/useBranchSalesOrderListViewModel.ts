@@ -5,8 +5,6 @@ import {
   SALES_ORDER_DEFAULT_SORT,
   SALES_ORDER_DEFAULT_STATUSES,
   SALES_ORDER_MAX_DAYS,
-  SALES_ORDER_PAGE_SIZE,
-  SALES_ORDER_PAGE_SIZE_OPTIONS,
   SALES_ORDER_SORT_OPTIONS,
   SALES_ORDER_STATUS,
   SALES_ORDER_STATUSES,
@@ -23,6 +21,7 @@ import {
 import { isApiError } from '@/shared/api/apiError'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { usePermission } from '@/shared/auth/usePermission'
+import { LIST_DEFAULT_PAGE_SIZE, toListPageSize } from '@/shared/constants/pagination'
 import { ROUTES } from '@/shared/constants/routes'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
@@ -97,10 +96,6 @@ function isSortOption(value: string): boolean {
   return SALES_ORDER_SORT_OPTIONS.some((option) => option.value === value)
 }
 
-function isPageSize(value: number): boolean {
-  return SALES_ORDER_PAGE_SIZE_OPTIONS.some((option) => option.value === String(value))
-}
-
 function toRow(order: SalesOrderSummary): BranchSalesOrderRow {
   return {
     id: order.id,
@@ -128,7 +123,7 @@ export function useBranchSalesOrderListViewModel() {
     from: range.from,
     to: range.to,
     sort: SALES_ORDER_DEFAULT_SORT,
-    size: SALES_ORDER_PAGE_SIZE,
+    size: LIST_DEFAULT_PAGE_SIZE,
     page: 1,
   })
   const branchName = useAuthStore((state) => state.user?.tenancy.name ?? '')
@@ -140,7 +135,7 @@ export function useBranchSalesOrderListViewModel() {
   const statuses = parseStatuses(params.status)
   const isOverdueOnly = params.overdue === 'true'
   const sort = isSortOption(params.sort) ? params.sort : SALES_ORDER_DEFAULT_SORT
-  const size = isPageSize(params.size) ? params.size : SALES_ORDER_PAGE_SIZE
+  const size = toListPageSize(params.size)
   const isUrlRangeValid = rangeErrorOf(params.from, params.to) === ''
   const from = isUrlRangeValid ? params.from : range.from
   const to = isUrlRangeValid ? params.to : range.to
@@ -287,12 +282,11 @@ export function useBranchSalesOrderListViewModel() {
       : '발주 요청 목록을 불러오지 못했습니다.',
     retry: () => void orderList.refetch(),
     isEmpty,
-    totalText: formatNumber(totalElements),
+    totalElements,
 
     // 페이지
-    pageSize: String(size),
-    pageSizeOptions: SALES_ORDER_PAGE_SIZE_OPTIONS,
-    changePageSize: (next: string) => setParams({ size: Number(next), page: 1 }),
+    pageSize: size,
+    changePageSize: (next: number) => setParams({ size: next, page: 1 }),
     currentPage: Math.min(page, Math.max(totalPages, 1)),
     totalPages,
     goToPage: (next: number) => setParams({ page: next }),
