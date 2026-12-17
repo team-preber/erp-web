@@ -28,6 +28,7 @@ function toSalesOrderSummary(dto: SalesOrderSummaryDto): SalesOrderSummary {
     status: dto.status,
     isUrgent: dto.urgency === URGENCY.URGENT,
     branchWarehouseName: dto.branchWarehouseName,
+    requestedByUserId: dto.requestedByUserId,
     requestedByName: dto.requestedByName,
     requestedAt: dto.requestedAt,
     desiredArrivalDate: dto.desiredArrivalDate,

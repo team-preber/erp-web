@@ -1,27 +1,16 @@
 // 판매 주문(지점 주문) 상태. 승인 = 본사 출고, APPROVED = 지점 도착 대기
+// 순서 = 상태 칩 순서 (진행 → 완료 → 반려 · 취소)
 export const SALES_ORDER_STATUS = {
   REQUESTED: 'REQUESTED',
   APPROVED: 'APPROVED',
+  RECEIVED: 'RECEIVED',
   REJECTED: 'REJECTED',
   CANCELED: 'CANCELED',
-  RECEIVED: 'RECEIVED',
 } as const
 
 export type SalesOrderStatus = (typeof SALES_ORDER_STATUS)[keyof typeof SALES_ORDER_STATUS]
 
 export const SALES_ORDER_STATUSES: readonly SalesOrderStatus[] = Object.values(SALES_ORDER_STATUS)
-
-// 상태 배지 색 (배지 글자는 영문 코드 그대로)
-export const SALES_ORDER_STATUS_TONE: Record<
-  SalesOrderStatus,
-  'neutral' | 'success' | 'primary' | 'outline' | 'warning'
-> = {
-  REQUESTED: 'warning',
-  APPROVED: 'primary',
-  REJECTED: 'neutral',
-  CANCELED: 'outline',
-  RECEIVED: 'success',
-}
 
 // 라인 긴급도, 주문의 긴급은 서버가 "긴급 라인이 하나라도 있으면 URGENT" 계산해줌
 export const URGENCY = {
@@ -76,11 +65,23 @@ export const SALES_ORDER_REASON_LABEL: Record<RejectReason | CancelReason, strin
   OTHER: '기타',
 }
 
+// 상세 품목 표의 라인 상태 (주문 상태 기준)
+// 본사 화면의 REQUESTED(승인 가능 · 재고 부족)는 가용 재고가 필요해서 본사 쪽에서 따로 계산한다
+export const SALES_ORDER_LINE_STATE_LABEL: Record<SalesOrderStatus, string> = {
+  REQUESTED: '요청됨',
+  APPROVED: '출고 완료',
+  RECEIVED: '입고 완료',
+  REJECTED: '거절',
+  CANCELED: '취소',
+}
+
+// 목록 정렬 (서버가 허용하는 3가지)
+
 // 목록 정렬 (서버가 허용하는 3가지)
 export const SALES_ORDER_SORT_OPTIONS = [
-  { value: 'requestedAt,desc', label: '최근 요청순' },
-  { value: 'desiredArrivalDate,asc', label: '도착 희망일 빠른순' },
-  { value: 'urgency,desc', label: '긴급 먼저' },
+  { value: 'requestedAt,desc', label: '정렬: 요청일 최신순' },
+  { value: 'desiredArrivalDate,asc', label: '정렬: 도착 희망일 빠른순' },
+  { value: 'urgency,desc', label: '정렬: 긴급 먼저' },
 ] as const
 
 export const SALES_ORDER_DEFAULT_SORT = 'requestedAt,desc'
@@ -106,5 +107,17 @@ export const SALES_ORDER_MEMO_MAX_LENGTH = 500
 export const SALES_ORDER_MAX_LINES = 50
 // 도착 희망일: KST 내일부터 이 일수 이내
 export const SALES_ORDER_MAX_ARRIVAL_DAYS = 60
-// 목록 페이지 크기 (서버 기본 10, 최대 50)
-export const SALES_ORDER_PAGE_SIZE = 10
+
+// 목록 상태 기본값 = 서버 기본값 (반려 · 취소 제외)
+export const SALES_ORDER_DEFAULT_STATUSES: readonly SalesOrderStatus[] = [
+  SALES_ORDER_STATUS.REQUESTED,
+  SALES_ORDER_STATUS.APPROVED,
+  SALES_ORDER_STATUS.RECEIVED,
+]
+
+// 요청일 기간: 기본 최근 90일, 최대 365일 (서버: 종료일 포함 일수)
+export const SALES_ORDER_DEFAULT_DAYS = 90
+export const SALES_ORDER_MAX_DAYS = 365
+
+// 검색어 (주문 번호 · 요청자 이름) 최대 길이
+export const SALES_ORDER_KEYWORD_MAX_LENGTH = 50

@@ -20,6 +20,7 @@ import { StockListPage, StockMovementListPage } from '@/features/stocks'
 import { VendorDetailPage, VendorListPage } from '@/features/vendors'
 import { WarehouseListPage } from '@/features/warehouses'
 import { UserDetailPage, UserListPage } from '@/features/users'
+import { BranchSalesOrderListPage, SalesOrderDetailPage } from '@/features/salesOrders'
 
 // handle.roles를 생략한 화면은 로그인한 모든 역할이 볼 수 있다 (부품 · 창고 · 재고 조회 등)
 // 화면을 구현하면 element의 PlaceholderPage를 해당 도메인의 Page로 바꾼다
@@ -162,20 +163,11 @@ export const router = createBrowserRouter(
                       element: <PlaceholderPage />,
                     },
                     {
-                      path: ROUTES.soDetail(':soNo'),
+                      path: ROUTES.soDetail(':salesOrderId'),
                       handle: {
                         screenId: 'SO-02',
                         title: '발주 상세',
                         roles: PERMISSIONS['so.view'],
-                      } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
-                    },
-                    {
-                      path: ROUTES.soShip(':soNo'),
-                      handle: {
-                        screenId: 'SO-03',
-                        title: '출고 처리',
-                        roles: PERMISSIONS['so.approve'],
                       } satisfies RouteHandle,
                       element: <PlaceholderPage />,
                     },
@@ -188,7 +180,7 @@ export const router = createBrowserRouter(
                         title: '내 지점 발주',
                         roles: BRANCH_ROLES,
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <BranchSalesOrderListPage />,
                     },
                     {
                       path: ROUTES.branchOrderCreate,
@@ -200,16 +192,16 @@ export const router = createBrowserRouter(
                       element: <PlaceholderPage />,
                     },
                     {
-                      path: ROUTES.branchOrderDetail(':soNo'),
+                      path: ROUTES.branchOrderDetail(':salesOrderId'),
                       handle: {
                         screenId: 'SO-02',
                         title: '발주 상세',
                         roles: BRANCH_ROLES,
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <SalesOrderDetailPage />,
                     },
                     {
-                      path: ROUTES.branchOrderReceive(':soNo'),
+                      path: ROUTES.branchOrderReceive(':salesOrderId'),
                       handle: {
                         screenId: 'SO-06',
                         title: '입고 확인',

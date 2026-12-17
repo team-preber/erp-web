@@ -121,4 +121,8 @@
     --color-info: #1d4ed8; /* blue.700 CONFIRMED 배지 */
     --color-info-subtle: #eff6ff; /* blue.50 */
     --color-warning-border: #fdba74; /* orange.300 확인 필요 KPI 카드 */
+
+    /* 판매 주문 */
+    --color-info-border: #93c5fd; /* blue.300 도착 대기 KPI 카드 */
+    --color-row-highlight: #f8faff; /* 도착 대기(APPROVED) 행 배경 */
 }
