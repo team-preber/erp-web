@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import {
   STOCK_DEFAULT_SORT,
   STOCK_LIST_DEFAULT_PARAMS,
-  STOCK_PAGE_SIZE,
   STOCK_SORT_CUSTOM,
   STOCK_SORT_CUSTOM_OPTION,
   STOCK_SORT_FIELD,
@@ -29,6 +28,7 @@ import { isApiError } from '@/shared/api/apiError'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { isBranchRole } from '@/shared/auth/permissions'
 import { usePermission } from '@/shared/auth/usePermission'
+import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { formatNumber } from '@/shared/lib/format/number'
@@ -143,6 +143,7 @@ export function useStockListViewModel() {
     : (activeWarehouses.data ?? [])
 
   const status = isStatusFilter(params.status) ? params.status : STOCK_STATUS_FILTER.ALL
+  const size = toListPageSize(params.size)
   const sort = isAllowedSort(params.sort) ? params.sort : STOCK_DEFAULT_SORT
   const warehouseId = /^\d+$/.test(params.warehouse) ? Number(params.warehouse) : undefined
 
@@ -152,7 +153,7 @@ export function useStockListViewModel() {
     status: status === STOCK_STATUS_FILTER.ALL ? undefined : status,
     sort,
     page: params.page - 1,
-    size: STOCK_PAGE_SIZE,
+    size,
   }
   const stockList = useStockList(request)
   const overview = useStockOverview()
@@ -165,11 +166,6 @@ export function useStockListViewModel() {
   const isOutOfRange = !stockList.isPending && totalPages > 0 && params.page > totalPages
   const isEmpty = !stockList.isPending && !stockList.isError && totalElements === 0
   const selectedRow = rows.find((row) => row.id === pickedStockId) ?? rows[0] ?? null
-  const rangeStart = (currentPage - 1) * STOCK_PAGE_SIZE + 1
-  const rangeText =
-    totalElements > 0
-      ? `${formatNumber(rangeStart)}–${formatNumber(Math.min(currentPage * STOCK_PAGE_SIZE, totalElements))}`
-      : '0'
 
   const columnSort = parseColumnSort(sort)
   const isPresetSort = STOCK_SORT_OPTIONS.some((option) => option.value === sort)
@@ -276,8 +272,7 @@ export function useStockListViewModel() {
 
     // 목록
     rows,
-    totalText: formatNumber(totalElements),
-    rangeText,
+    totalElements,
     totalPages,
     currentPage,
     isLoading: stockList.isPending,
@@ -288,6 +283,9 @@ export function useStockListViewModel() {
     retry: () => void stockList.refetch(),
     isEmpty,
     goToPage: (page: number) => setParams({ page }),
+    pageSize: size,
+    // 페이지 크기를 바꾸면 1페이지부터
+    changePageSize: (nextSize: number) => setParams({ size: nextSize, page: 1 }),
 
     // 행 선택 → 오른쪽 상세
     selectedStockId: selectedRow?.id ?? null,

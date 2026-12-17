@@ -2,16 +2,17 @@ import clsx from 'clsx'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import styles from './Pagination.module.css'
 
-const PAGE_GROUP_SIZE = 10
+// 번호는 5개씩 묶어서 (1~5, 6~10 …)
+const PAGE_GROUP_SIZE = 5
 
 type PaginationProps = {
-    // 현재 페이지 (1부터)
+  // 현재 페이지 (1부터)
   page: number
   totalPages: number
   onPageChange: (page: number) => void
 }
 
-// 페이지네이션(페이지당 10개씩)
+// 페이지 번호
 export function Pagination({ page, totalPages, onPageChange }: PaginationProps) {
   // 2. 계산값
   const groupStart = Math.floor((page - 1) / PAGE_GROUP_SIZE) * PAGE_GROUP_SIZE + 1

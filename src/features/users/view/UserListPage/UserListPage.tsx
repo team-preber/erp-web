@@ -3,7 +3,7 @@ import { TemporaryPasswordModal } from '@/features/users/view/components/Tempora
 import { UserFilterBar } from '@/features/users/view/components/UserFilterBar/UserFilterBar'
 import { UserTable } from '@/features/users/view/components/UserTable/UserTable'
 import { useUserListViewModel } from '@/features/users/viewmodel/useUserListViewModel'
-import { Button, ConfirmDialog, ErrorState, Pagination, Select } from '@/shared/ui'
+import { Button, ConfirmDialog, ListCard } from '@/shared/ui'
 import styles from './UserListPage.module.css'
 import { UserCreateModal } from '@/features/users/view/components/UserCreateModal/UserCreateModal'
 
@@ -40,51 +40,30 @@ export function UserListPage() {
         onReset={vm.reset}
       />
 
-      <section className={styles.listCard} aria-label="사용자 목록">
-        <div className={styles.listHeader}>
-          검색 결과 <strong className={styles.count}>{vm.totalElements}</strong>명
-        </div>
-
-        {vm.isError && <ErrorState message={vm.errorMessage} onRetry={vm.retry} />}
-        {vm.isEmpty && (
-          <div className={styles.empty}>
-            <p>검색 조건에 맞는 사용자가 없습니다.</p>
-            <Button type="button" variant="secondary" onClick={vm.reset}>
-              필터 초기화
-            </Button>
-          </div>
-        )}
-        {!vm.isError && !vm.isEmpty && (
-          <UserTable
-            rows={vm.rows}
-            isLoading={vm.isLoading}
-            onOpenDetail={vm.openDetail}
-            onRequestPasswordReset={vm.openPasswordReset}
-            onRequestStatusChange={vm.openStatusChange}
-          />
-        )}
-
-        <div className={styles.listFooter}>
-          <span>
-            총 <strong className={styles.count}>{vm.totalElements}</strong>명
-          </span>
-          <span className={styles.pageSizeLabel}>페이지당</span>
-          <Select
-            aria-label="페이지당 사용자 수"
-            className={styles.pageSize}
-            options={vm.pageSizeOptions}
-            value={vm.pageSize}
-            onValueChange={vm.changePageSize}
-          />
-          {vm.totalElements > 0 && (
-            <Pagination
-              page={vm.currentPage}
-              totalPages={vm.totalPages}
-              onPageChange={vm.goToPage}
-            />
-          )}
-        </div>
-      </section>
+      <ListCard
+        label="사용자 목록"
+        isError={vm.isError}
+        errorMessage={vm.errorMessage}
+        onRetry={vm.retry}
+        isEmpty={vm.isEmpty}
+        emptyMessage="검색 조건에 맞는 사용자가 없습니다."
+        onReset={vm.reset}
+        totalElements={vm.totalElements}
+        unit="명"
+        pageSize={vm.pageSize}
+        onPageSizeChange={vm.changePageSize}
+        page={vm.currentPage}
+        totalPages={vm.totalPages}
+        onPageChange={vm.goToPage}
+      >
+        <UserTable
+          rows={vm.rows}
+          isLoading={vm.isLoading}
+          onOpenDetail={vm.openDetail}
+          onRequestPasswordReset={vm.openPasswordReset}
+          onRequestStatusChange={vm.openStatusChange}
+        />
+      </ListCard>
 
       {vm.isCreateOpen && <UserCreateModal onClose={vm.closeCreate} />}
 

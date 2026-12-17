@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
-  WAREHOUSE_DEFAULT_PAGE_SIZE,
   WAREHOUSE_DEFAULT_SORT,
   WAREHOUSE_LIST_DEFAULT_PARAMS,
-  WAREHOUSE_PAGE_SIZE_OPTIONS,
   WAREHOUSE_SORT_FIELD,
   WAREHOUSE_STATUS_FILTER,
   WAREHOUSE_STATUS_FILTER_OPTIONS,
@@ -25,6 +23,7 @@ import {
 import type { WarehouseFormTarget } from '@/features/warehouses/viewmodel/useWarehouseFormViewModel'
 import { isApiError } from '@/shared/api/apiError'
 import { usePermission } from '@/shared/auth/usePermission'
+import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { toast } from '@/shared/ui'
 
@@ -61,12 +60,6 @@ function parseSort(sort: string): { field: WarehouseSortField; direction: SortDi
   return { field, direction }
 }
 
-function parsePageSize(size: number): number {
-  return WAREHOUSE_PAGE_SIZE_OPTIONS.some((option) => Number(option.value) === size)
-    ? size
-    : WAREHOUSE_DEFAULT_PAGE_SIZE
-}
-
 function toTypeRequest(type: WarehouseTypeFilter): WarehouseType | undefined {
   if (type === WAREHOUSE_TYPE_FILTER.HQ) return WAREHOUSE_TYPE.HQ
   if (type === WAREHOUSE_TYPE_FILTER.BRANCH) return WAREHOUSE_TYPE.BRANCH
@@ -100,7 +93,7 @@ export function useWarehouseListViewModel() {
   const { params, setParams, resetParams } = useListParams(WAREHOUSE_LIST_DEFAULT_PARAMS)
   const type = isTypeFilter(params.type) ? params.type : WAREHOUSE_TYPE_FILTER.ALL
   const status = isStatusFilter(params.status) ? params.status : WAREHOUSE_STATUS_FILTER.ACTIVE
-  const size = parsePageSize(params.size)
+  const size = toListPageSize(params.size)
   // 검색어는 검색 버튼(Enter)을 누르기 전까지 입력 중인 값만 바뀐다
   const [keywordDraft, setKeywordDraft] = useState(params.q)
   // 상세 모달로 연 창고
@@ -221,10 +214,9 @@ export function useWarehouseListViewModel() {
     retry: () => void warehouseList.refetch(),
     isEmpty,
     goToPage: (page: number) => setParams({ page }),
-    pageSize: String(size),
-    pageSizeOptions: WAREHOUSE_PAGE_SIZE_OPTIONS,
+    pageSize: size,
     // 페이지 크기를 바꾸면 1페이지부터
-    changePageSize: (nextSize: string) => setParams({ size: Number(nextSize), page: 1 }),
+    changePageSize: (nextSize: number) => setParams({ size: nextSize, page: 1 }),
 
     // 상세 모달
     detailId,

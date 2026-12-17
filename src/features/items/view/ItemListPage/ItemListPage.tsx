@@ -3,7 +3,7 @@ import { ItemFormModal } from '@/features/items/view/components/ItemFormModal/It
 import { ItemFilterBar } from '@/features/items/view/components/ItemFilterBar/ItemFilterBar'
 import { ItemTable } from '@/features/items/view/components/ItemTable/ItemTable'
 import { useItemListViewModel } from '@/features/items/viewmodel/useItemListViewModel'
-import { Badge, Button, ConfirmDialog, ErrorState, Pagination } from '@/shared/ui'
+import { Badge, Button, ConfirmDialog, ListCard } from '@/shared/ui'
 import styles from './ItemListPage.module.css'
 
 export function ItemListPage() {
@@ -45,56 +45,36 @@ export function ItemListPage() {
         onReset={vm.reset}
       />
 
-      <section className={styles.listCard} aria-label="부품 목록">
-        <div className={styles.listHeader}>
-          <span>
-            검색 결과 <strong className={styles.count}>{vm.totalElements}</strong>건
-          </span>
-          <span className={styles.listHint}>
-            부품코드를 누르면 상세가 열립니다 · 아래로 스크롤하면 다음 10건을 이어 불러옵니다
-          </span>
-        </div>
-
-        {vm.isError && <ErrorState message={vm.errorMessage} onRetry={vm.retry} />}
-        {vm.isEmpty && (
-          <div className={styles.empty}>
-            <p>조회된 부품이 없습니다.</p>
-            <Button type="button" variant="secondary" onClick={vm.reset}>
-              필터 초기화
-            </Button>
-          </div>
-        )}
-        {!vm.isError && !vm.isEmpty && (
-          // 조회 조건이 바뀌면 새로 그려서 스크롤을 맨 위로 되돌린다
-          <ItemTable
-            key={vm.listKey}
-            rows={vm.rows}
-            sortField={vm.sortField}
-            sortDirection={vm.sortDirection}
-            canWrite={vm.canWrite}
-            isLoading={vm.isLoading}
-            hasNextPage={vm.hasNextPage}
-            isFetchingNextPage={vm.isFetchingNextPage}
-            isNextPageError={vm.isNextPageError}
-            onSortChange={vm.toggleSort}
-            onOpenDetail={vm.openDetail}
-            onRequestStatusChange={vm.openStatusChange}
-            onLoadMore={vm.loadNextPage}
-            onVisiblePageChange={vm.changeVisiblePage}
-          />
-        )}
-
-        <div className={styles.listFooter}>
-          <span className={styles.footerText}>총 {vm.totalElements}건 · 한 페이지 10건</span>
-          {vm.totalElements > 0 && (
-            <Pagination
-              page={vm.currentPage}
-              totalPages={vm.totalPages}
-              onPageChange={vm.goToPage}
-            />
-          )}
-        </div>
-      </section>
+      <ListCard
+        label="부품 목록"
+        isError={vm.isError}
+        errorMessage={vm.errorMessage}
+        onRetry={vm.retry}
+        isEmpty={vm.isEmpty}
+        emptyMessage="조회된 부품이 없습니다."
+        onReset={vm.reset}
+        totalElements={vm.totalElements}
+        unit="건"
+        hint="부품코드를 누르면 상세가 열립니다"
+        pageSize={vm.pageSize}
+        onPageSizeChange={vm.changePageSize}
+        page={vm.currentPage}
+        totalPages={vm.totalPages}
+        onPageChange={vm.goToPage}
+      >
+        {/* 조회 조건, 페이지가 바뀌면 새로 그려서 스크롤을 맨 위로 되돌린다 */}
+        <ItemTable
+          key={vm.listKey}
+          rows={vm.rows}
+          sortField={vm.sortField}
+          sortDirection={vm.sortDirection}
+          canWrite={vm.canWrite}
+          isLoading={vm.isLoading}
+          onSortChange={vm.toggleSort}
+          onOpenDetail={vm.openDetail}
+          onRequestStatusChange={vm.openStatusChange}
+        />
+      </ListCard>
 
       {vm.formTarget && (
         <ItemFormModal target={vm.formTarget} onClose={vm.closeForm} onCreated={vm.showFirstPage} />

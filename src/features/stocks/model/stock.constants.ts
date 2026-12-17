@@ -1,3 +1,5 @@
+import { LIST_DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination'
+
 // 재고 상태 (서버가 현재고,안전재고로 계산)
 export const STOCK_STATUS = {
   NORMAL: 'NORMAL',
@@ -60,8 +62,6 @@ export const STOCK_SORT_OPTIONS = [
 
 export const STOCK_SORT_CUSTOM_OPTION = { value: STOCK_SORT_CUSTOM, label: '정렬: 열 제목 기준' }
 
-export const STOCK_PAGE_SIZE = 10 // 화면 10건 고정
-
 export const STOCK_KEYWORD_MAX_LENGTH = 50
 
 // URL 값은 아무 문자열이나 올 수 있어 string으로 두고, ViewModel에서 허용 값인지 확인
@@ -72,6 +72,7 @@ export const STOCK_LIST_DEFAULT_PARAMS = {
   status: STOCK_STATUS_FILTER.ALL as string,
   sort: STOCK_DEFAULT_SORT,
   page: 1,
+  size: LIST_DEFAULT_PAGE_SIZE,
 }
 
 // 입고,출고,현장 출고,조정

@@ -1,3 +1,5 @@
+import { LIST_DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination'
+
 // 부품 단위 총 6개
 export const ITEM_UNIT = {
   EA: 'EA',
@@ -26,9 +28,6 @@ export const ITEM_SKU_MAX_LENGTH = 20
 export const ITEM_NAME_MAX_LENGTH = 100
 export const ITEM_DESCRIPTION_MAX_LENGTH = 500
 export const ITEM_PRICE_MAX_DIGITS = 15 // 단가 입력은 15자리까지만
-
-// IM 화면은 한 페이지 10건 고정
-export const ITEM_PAGE_SIZE = 10
 
 export const ITEM_STATUS_FILTER = {
   ALL: '',
@@ -85,6 +84,7 @@ export const ITEM_LIST_DEFAULT_PARAMS = {
   status: ITEM_STATUS_FILTER.ALL as string,
   sort: ITEM_DEFAULT_SORT,
   page: 1,
+  size: LIST_DEFAULT_PAGE_SIZE,
 }
 
 export const ITEM_KEYWORD_MAX_LENGTH = 100

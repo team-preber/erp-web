@@ -1,8 +1,15 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { VENDOR_PURCHASE_ORDER_PAGE_SIZE } from '@/features/vendors/model/vendor.constants'
 import type {
   VendorListRequest,
   VendorOptionsRequest,
-  VendorPurchaseOrdersRequest,
+  VendorPurchaseOrdersFilter,
   VendorWriteRequest,
 } from '@/features/vendors/model/vendor.types'
 import { vendorKeys } from '@/features/vendors/model/vendorKeys'
@@ -35,13 +42,19 @@ export function useVendorDetail(vendorId: number) {
   })
 }
 
-// 공급사 거래 이력. 페이지 번호로 이동한다
-export function useVendorPurchaseOrders(vendorId: number, request: VendorPurchaseOrdersRequest) {
-  return useQuery({
-    queryKey: vendorKeys.purchaseOrders(vendorId, request),
-    queryFn: ({ signal }) => vendorRepository.getPurchaseOrders(vendorId, request, signal),
+// 공급사 거래 이력. 10건씩 스크롤로 이어 받는다
+export function useVendorPurchaseOrders(vendorId: number, filter: VendorPurchaseOrdersFilter) {
+  return useInfiniteQuery({
+    queryKey: vendorKeys.purchaseOrders(vendorId, filter),
+    queryFn: ({ pageParam, signal }) =>
+      vendorRepository.getPurchaseOrders(
+        vendorId,
+        { ...filter, page: pageParam, size: VENDOR_PURCHASE_ORDER_PAGE_SIZE },
+        signal,
+      ),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.page + 1 : undefined),
     enabled: vendorId > 0,
-    placeholderData: keepPreviousData,
   })
 }
 

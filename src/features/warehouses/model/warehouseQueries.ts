@@ -1,5 +1,12 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import {
+  WAREHOUSE_BRANCH_PAGE_SIZE,
   WAREHOUSE_DEFAULT_SORT,
   WAREHOUSE_TYPE,
 } from '@/features/warehouses/model/warehouse.constants'
@@ -30,20 +37,24 @@ export function useWarehouse(warehouseId: number | null) {
   })
 }
 
-// 권역의 담당 지점 표
-export function useWarehouseBranches(hqId: number | null, page: number, size: number) {
-  const request: WarehouseListRequest = {
-    type: WAREHOUSE_TYPE.BRANCH,
-    supplyWarehouseId: hqId ?? undefined,
-    sort: WAREHOUSE_DEFAULT_SORT,
-    page,
-    size,
-  }
-  return useQuery({
-    queryKey: warehouseKeys.list(request),
-    queryFn: ({ signal }) => warehouseRepository.getList(request, signal),
+// 권역의 담당 지점 표. 10건씩 스크롤로 이어 받는다
+export function useWarehouseBranches(hqId: number | null) {
+  return useInfiniteQuery({
+    queryKey: warehouseKeys.branches(hqId ?? 0),
+    queryFn: ({ pageParam, signal }) =>
+      warehouseRepository.getList(
+        {
+          type: WAREHOUSE_TYPE.BRANCH,
+          supplyWarehouseId: hqId ?? undefined,
+          sort: WAREHOUSE_DEFAULT_SORT,
+          page: pageParam,
+          size: WAREHOUSE_BRANCH_PAGE_SIZE,
+        },
+        signal,
+      ),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.page + 1 : undefined),
     enabled: hqId !== null,
-    placeholderData: keepPreviousData,
   })
 }
 

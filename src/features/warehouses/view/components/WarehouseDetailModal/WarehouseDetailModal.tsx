@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { WarehouseTypeTag } from '@/features/warehouses/view/components/WarehouseTypeTag/WarehouseTypeTag'
 import { useWarehouseDetailViewModel } from '@/features/warehouses/viewmodel/useWarehouseDetailViewModel'
-import { Badge, Button, ErrorState, Modal, Pagination, Select } from '@/shared/ui'
+import { Badge, Button, ErrorState, LoadMore, Modal } from '@/shared/ui'
 import styles from './WarehouseDetailModal.module.css'
 
 type WarehouseDetailModalProps = {
@@ -119,25 +119,14 @@ export function WarehouseDetailModal({ warehouseId, onClose, onEdit }: Warehouse
             </table>
           )}
 
-          {vm.branchCount > 0 && (
-            <div className={styles.branchFooter}>
-              <span>
-                총 <strong className={styles.count}>{vm.branchCount}</strong>곳
-              </span>
-              <span className={styles.pageSizeLabel}>페이지당</span>
-              <Select
-                aria-label="담당 지점 페이지당 개수"
-                className={styles.pageSize}
-                options={vm.branchPageSizeOptions}
-                value={vm.branchPageSize}
-                onValueChange={vm.changeBranchPageSize}
-              />
-              <Pagination
-                page={vm.branchPage}
-                totalPages={vm.branchTotalPages}
-                onPageChange={vm.goToBranchPage}
-              />
-            </div>
+          {!vm.isBranchError && !vm.isBranchLoading && (
+            <LoadMore
+              hasNextPage={vm.hasNextBranches}
+              isFetchingNextPage={vm.isFetchingNextBranches}
+              isError={vm.isNextBranchesError}
+              hasItems={vm.branchRows.length > 0}
+              onLoadMore={vm.loadNextBranches}
+            />
           )}
         </section>
       )}

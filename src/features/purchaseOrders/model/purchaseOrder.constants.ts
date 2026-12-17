@@ -53,15 +53,6 @@ export const PURCHASE_ORDER_SORT_CUSTOM_OPTION = {
   label: '정렬: 열 제목 기준',
 }
 
-export const PURCHASE_ORDER_PAGE_SIZE_OPTIONS = [
-  { value: '10', label: '10' },
-  { value: '20', label: '20' },
-  { value: '50', label: '50' },
-] as const
-
-// 화면 첫 요청은 20건
-export const PURCHASE_ORDER_DEFAULT_PAGE_SIZE = 20
-
 // 기본 조회 기간 90일, 최대 조회 기간 1년 (등록일 기준)
 export const PURCHASE_ORDER_DEFAULT_DAYS = 90
 export const PURCHASE_ORDER_MAX_DAYS = 365

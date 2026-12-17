@@ -4,7 +4,7 @@ import { PurchaseOrderFilterBar } from '@/features/purchaseOrders/view/component
 import { PurchaseOrderKpiCards } from '@/features/purchaseOrders/view/components/PurchaseOrderKpiCards/PurchaseOrderKpiCards'
 import { PurchaseOrderTable } from '@/features/purchaseOrders/view/components/PurchaseOrderTable/PurchaseOrderTable'
 import { usePurchaseOrderListViewModel } from '@/features/purchaseOrders/viewmodel/usePurchaseOrderListViewModel'
-import { Badge, Button, ErrorState, Pagination, Select } from '@/shared/ui'
+import { Badge, ListCard } from '@/shared/ui'
 import styles from './PurchaseOrderListPage.module.css'
 
 export function PurchaseOrderListPage() {
@@ -58,53 +58,32 @@ export function PurchaseOrderListPage() {
         onReset={vm.reset}
       />
 
-      <section className={styles.listCard} aria-label="구매 주문 목록">
-        <div className={styles.scroll}>
-          {vm.isRangeReversed && (
-            <p className={styles.blocked}>시작일이 종료일보다 늦어 조회할 수 없습니다.</p>
-          )}
-          {vm.isError && <ErrorState message={vm.errorMessage} onRetry={vm.retry} />}
-          {vm.isEmpty && (
-            <div className={styles.empty}>
-              <p>조건에 맞는 구매 주문이 없습니다</p>
-              <Button type="button" variant="secondary" onClick={vm.reset}>
-                필터 초기화
-              </Button>
-            </div>
-          )}
-          {!vm.isRangeReversed && !vm.isError && !vm.isEmpty && (
-            <PurchaseOrderTable
-              rows={vm.rows}
-              sortField={vm.sortField}
-              sortDirection={vm.sortDirection}
-              isLoading={vm.isLoading}
-              onSortChange={vm.toggleSort}
-            />
-          )}
-        </div>
-
-        <div className={styles.listFooter}>
-          <span className={styles.total}>
-            총 <strong className={styles.count}>{vm.totalText}</strong>건
-          </span>
-          <span className={styles.hint}>PO 번호나 상세를 누르면 상세 화면으로 이동합니다</span>
-          <span className={styles.pageSizeLabel}>페이지당</span>
-          <Select
-            aria-label="페이지 크기"
-            className={styles.pageSize}
-            options={vm.pageSizeOptions}
-            value={vm.pageSize}
-            onValueChange={vm.changePageSize}
-          />
-          {vm.totalPages > 0 && (
-            <Pagination
-              page={vm.currentPage}
-              totalPages={vm.totalPages}
-              onPageChange={vm.goToPage}
-            />
-          )}
-        </div>
-      </section>
+      <ListCard
+        label="구매 주문 목록"
+        notice={vm.isRangeReversed ? '시작일이 종료일보다 늦어 조회할 수 없습니다.' : undefined}
+        isError={vm.isError}
+        errorMessage={vm.errorMessage}
+        onRetry={vm.retry}
+        isEmpty={vm.isEmpty}
+        emptyMessage="조건에 맞는 구매 주문이 없습니다"
+        onReset={vm.reset}
+        totalElements={vm.totalElements}
+        unit="건"
+        hint="PO 번호나 상세를 누르면 상세 화면으로 이동합니다"
+        pageSize={vm.pageSize}
+        onPageSizeChange={vm.changePageSize}
+        page={vm.currentPage}
+        totalPages={vm.totalPages}
+        onPageChange={vm.goToPage}
+      >
+        <PurchaseOrderTable
+          rows={vm.rows}
+          sortField={vm.sortField}
+          sortDirection={vm.sortDirection}
+          isLoading={vm.isLoading}
+          onSortChange={vm.toggleSort}
+        />
+      </ListCard>
     </div>
   )
 }

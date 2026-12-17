@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import {
   ITEM_DEFAULT_SORT,
   ITEM_LIST_DEFAULT_PARAMS,
-  ITEM_PAGE_SIZE,
   ITEM_SORT_DROPDOWN_FIELDS,
   ITEM_SORT_FIELD,
   ITEM_SORT_FIELD_LABEL,
@@ -22,6 +21,7 @@ import {
 import type { ItemFormTarget } from '@/features/items/viewmodel/useItemFormViewModel'
 import { isApiError } from '@/shared/api/apiError'
 import { usePermission } from '@/shared/auth/usePermission'
+import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { formatNumber } from '@/shared/lib/format/number'
@@ -44,7 +44,6 @@ export type ItemListRow = {
   isActive: boolean
   statusLabel: string
   updatedText: string
-  pageNumber: number
 }
 
 const SORT_DIRECTION_LABEL: Record<SortDirection, string> = { asc: '오름차순', desc: '내림차순' }
@@ -71,7 +70,7 @@ function toActiveFilter(status: ItemStatusFilter): boolean | undefined {
   return undefined
 }
 
-function toRow(item: Item, pageNumber: number): ItemListRow {
+function toRow(item: Item): ItemListRow {
   return {
     id: item.id,
     sku: item.sku,
@@ -83,7 +82,6 @@ function toRow(item: Item, pageNumber: number): ItemListRow {
     isActive: item.isActive,
     statusLabel: item.isActive ? '활성' : '비활성',
     updatedText: formatDate(item.updatedAt),
-    pageNumber,
   }
 }
 
@@ -91,6 +89,7 @@ export function useItemListViewModel() {
   // 1. 훅
   const { params, setParams, resetParams } = useListParams(ITEM_LIST_DEFAULT_PARAMS)
   const status = isStatusFilter(params.status) ? params.status : ITEM_STATUS_FILTER.ALL
+  const size = toListPageSize(params.size)
   // 검색 버튼을 누르기 전까지는 입력 중인 값만 바뀐다
   const [draft, setDraft] = useState<ItemFilterDraft>({
     q: params.q,
@@ -98,8 +97,6 @@ export function useItemListViewModel() {
     subCategory: params.subCategory,
     status,
   })
-  // 스크롤로 바뀌는 현재 페이지 표시. 조회 조건이 바뀌면 시작 페이지로 돌아가도록 조건과 함께 기억한다
-  const [scrolledPage, setScrolledPage] = useState<{ listKey: string; page: number } | null>(null)
   const [statusTarget, setStatusTarget] = useState<Item | null>(null)
   // 모달 안에서 편집 모드로 바뀐다
   const [formTarget, setFormTarget] = useState<ItemFormTarget | null>(null)
@@ -111,7 +108,7 @@ export function useItemListViewModel() {
     active: toActiveFilter(status),
     sort: params.sort,
     page: params.page - 1,
-    size: ITEM_PAGE_SIZE,
+    size,
   }
   const itemList = useItemList(request)
   const rootCategories = useRootCategories()
@@ -121,20 +118,13 @@ export function useItemListViewModel() {
   const canWrite = usePermission('item.write')
 
   // 2. 계산값
+  // 조회 조건, 페이지가 바뀌면 표를 새로 그려 스크롤을 맨 위로 되돌린다
   const listKey = JSON.stringify(request)
-  const firstPage = itemList.data?.pages[0]
-  const totalElements = firstPage?.totalElements ?? 0
-  const totalPages = firstPage?.totalPages ?? 0
-  const rows = (itemList.data?.pages ?? []).flatMap((page) =>
-    page.items.map((item) => toRow(item, page.page + 1)),
-  )
-  const itemsById = new Map(
-    (itemList.data?.pages ?? []).flatMap((page) => page.items).map((item) => [item.id, item]),
-  )
-  const currentPage =
-    scrolledPage?.listKey === listKey
-      ? scrolledPage.page
-      : Math.min(params.page, Math.max(totalPages, 1))
+  const items = itemList.data?.items ?? []
+  const totalElements = itemList.data?.totalElements ?? 0
+  const totalPages = itemList.data?.totalPages ?? 0
+  const rows = items.map(toRow)
+  const currentPage = Math.min(params.page, Math.max(totalPages, 1))
   const sort = parseSort(params.sort)
   const sortValue = `${sort.field},${sort.direction}`
   const dropdownOptions = ITEM_SORT_DROPDOWN_FIELDS.flatMap((field) =>
@@ -214,7 +204,7 @@ export function useItemListViewModel() {
       setDraft({ q: '', category: '', subCategory: '', status: ITEM_STATUS_FILTER.ALL })
       resetParams()
     },
-    isSearching: itemList.isFetching && !itemList.isFetchingNextPage,
+    isSearching: itemList.isFetching,
 
     // 정렬 (드롭다운,컬럼 헤더가 같은 값을 공유, 바꾸면 즉시 1페이지부터)
     sortField: sort.field,
@@ -240,24 +230,21 @@ export function useItemListViewModel() {
     totalPages,
     currentPage,
     isLoading: itemList.isPending,
-    isError: itemList.isError && !itemList.isFetchNextPageError,
+    isError: itemList.isError,
     errorMessage: isApiError(itemList.error)
       ? itemList.error.message
       : '부품 목록을 불러오지 못했습니다.',
     retry: () => void itemList.refetch(),
     isEmpty,
-    hasNextPage: itemList.hasNextPage,
-    isFetchingNextPage: itemList.isFetchingNextPage,
-    isNextPageError: itemList.isFetchNextPageError,
-    loadNextPage: () => {
-      if (itemList.hasNextPage && !itemList.isFetchingNextPage) void itemList.fetchNextPage()
-    },
-    changeVisiblePage: (page: number) => setScrolledPage({ listKey, page }),
     goToPage: (page: number) => setParams({ page }),
+    pageSize: size,
+    // 페이지 크기를 바꾸면 1페이지부터
+    changePageSize: (nextSize: number) => setParams({ size: nextSize, page: 1 }),
     openDetail: (itemId: number) => setFormTarget({ mode: 'view', itemId }),
 
     // 활성 상태 변경 (⋮ 메뉴 → 확인 다이얼로그)
-    openStatusChange: (itemId: number) => setStatusTarget(itemsById.get(itemId) ?? null),
+    openStatusChange: (itemId: number) =>
+      setStatusTarget(items.find((item) => item.id === itemId) ?? null),
     statusTarget,
     isChangingStatus: changeStatus.isPending,
     closeStatusChange: () => setStatusTarget(null),

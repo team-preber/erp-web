@@ -5,7 +5,7 @@ import { PurchaseOrderStatusBadge } from '@/features/purchaseOrders/view/compone
 import { VendorFormModal } from '@/features/vendors/view/components/VendorFormModal/VendorFormModal'
 import { VendorStatusDialog } from '@/features/vendors/view/components/VendorStatusDialog/VendorStatusDialog'
 import { useVendorDetailViewModel } from '@/features/vendors/viewmodel/useVendorDetailViewModel'
-import { Badge, Button, ErrorState, Pagination } from '@/shared/ui'
+import { Badge, Button, ErrorState, LoadMore } from '@/shared/ui'
 import styles from './VendorDetailPage.module.css'
 
 const INFO_SKELETON_COUNT = 8
@@ -189,14 +189,14 @@ export function VendorDetailPage() {
           </table>
         )}
         {vm.isHistoryEmpty && <p className={styles.empty}>{vm.historyEmptyText}</p>}
-        {vm.historyTotalPages > 0 && (
-          <div className={styles.cardFooter}>
-            <Pagination
-              page={vm.historyPage}
-              totalPages={vm.historyTotalPages}
-              onPageChange={vm.goToHistoryPage}
-            />
-          </div>
+        {!vm.isHistoryError && !vm.isHistoryLoading && (
+          <LoadMore
+            hasNextPage={vm.hasNextHistory}
+            isFetchingNextPage={vm.isFetchingNextHistory}
+            isError={vm.isNextHistoryError}
+            hasItems={vm.historyRows.length > 0}
+            onLoadMore={vm.loadNextHistory}
+          />
         )}
       </section>
 

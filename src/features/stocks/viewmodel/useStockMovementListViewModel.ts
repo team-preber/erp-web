@@ -7,10 +7,8 @@ import {
 } from '@/features/stocks/model/stock.constants'
 import {
   STOCK_MOVEMENT_DEFAULT_DAYS,
-  STOCK_MOVEMENT_DEFAULT_PAGE_SIZE,
   STOCK_MOVEMENT_DEFAULT_SORT,
   STOCK_MOVEMENT_MAX_DAYS,
-  STOCK_MOVEMENT_PAGE_SIZE_OPTIONS,
   STOCK_MOVEMENT_SORT_FIELD,
   STOCK_MOVEMENT_TYPE_FILTER,
   STOCK_MOVEMENT_TYPE_FILTER_OPTIONS,
@@ -31,6 +29,7 @@ import { useAllWarehouses, useMyWarehouse } from '@/features/warehouses/model/wa
 import { isApiError } from '@/shared/api/apiError'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { isBranchRole } from '@/shared/auth/permissions'
+import { LIST_DEFAULT_PAGE_SIZE, toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatNumber } from '@/shared/lib/format/number'
 import type { SearchSelectOption } from '@/shared/ui'
@@ -166,7 +165,7 @@ export function useStockMovementListViewModel() {
     from: range.from,
     to: range.to,
     sort: STOCK_MOVEMENT_DEFAULT_SORT,
-    size: STOCK_MOVEMENT_DEFAULT_PAGE_SIZE,
+    size: LIST_DEFAULT_PAGE_SIZE,
     page: 1,
   })
   const user = useAuthStore((state) => state.user)
@@ -189,11 +188,7 @@ export function useStockMovementListViewModel() {
   const type = isTypeFilter(params.type) ? params.type : STOCK_MOVEMENT_TYPE_FILTER.ALL
   const { field: sortField, direction: sortDirection } = parseSort(params.sort)
   const sort = `${sortField},${sortDirection}`
-  const size = STOCK_MOVEMENT_PAGE_SIZE_OPTIONS.some(
-    (option) => option.value === String(params.size),
-  )
-    ? params.size
-    : STOCK_MOVEMENT_DEFAULT_PAGE_SIZE
+  const size = toListPageSize(params.size)
   const warehouseId = /^\d+$/.test(params.warehouse) ? Number(params.warehouse) : undefined
   const itemId = /^[1-9]\d*$/.test(params.itemId) ? Number(params.itemId) : undefined
   const to = isDate(params.to) ? params.to : range.to
@@ -286,8 +281,7 @@ export function useStockMovementListViewModel() {
     isSearching: movementList.isFetching,
 
     // 목록
-    periodText: `${from} ~ ${to}`,
-    totalText: formatNumber(totalElements),
+    totalElements,
     items: toListItems(data?.movements ?? [], isGrouped),
     isLoading: !isRangeReversed && movementList.isPending,
     isError: !isRangeReversed && movementList.isError,
@@ -313,9 +307,8 @@ export function useStockMovementListViewModel() {
     },
 
     // 페이지
-    pageSize: String(size),
-    pageSizeOptions: STOCK_MOVEMENT_PAGE_SIZE_OPTIONS,
-    changePageSize: (nextSize: string) => setParams({ size: Number(nextSize), page: 1 }),
+    pageSize: size,
+    changePageSize: (nextSize: number) => setParams({ size: nextSize, page: 1 }),
     currentPage,
     totalPages,
     goToPage: (page: number) => setParams({ page }),

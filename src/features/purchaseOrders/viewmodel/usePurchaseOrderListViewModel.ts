@@ -2,11 +2,9 @@ import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import {
   PURCHASE_ORDER_DEFAULT_DAYS,
-  PURCHASE_ORDER_DEFAULT_PAGE_SIZE,
   PURCHASE_ORDER_DEFAULT_SORT,
   PURCHASE_ORDER_DEFAULT_STATUSES,
   PURCHASE_ORDER_MAX_DAYS,
-  PURCHASE_ORDER_PAGE_SIZE_OPTIONS,
   PURCHASE_ORDER_SOON_DAYS,
   PURCHASE_ORDER_SORT_CUSTOM,
   PURCHASE_ORDER_SORT_CUSTOM_OPTION,
@@ -34,6 +32,7 @@ import { useAllWarehouses } from '@/features/warehouses/model/warehouseQueries'
 import { isApiError } from '@/shared/api/apiError'
 import { usePermission } from '@/shared/auth/usePermission'
 import { ROUTES } from '@/shared/constants/routes'
+import { LIST_DEFAULT_PAGE_SIZE, toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { formatNumber, formatWon } from '@/shared/lib/format/number'
@@ -192,7 +191,7 @@ export function usePurchaseOrderListViewModel() {
     from: range.from,
     to: range.to,
     sort: PURCHASE_ORDER_DEFAULT_SORT,
-    size: PURCHASE_ORDER_DEFAULT_PAGE_SIZE,
+    size: LIST_DEFAULT_PAGE_SIZE,
     page: 1,
   })
   const canCreate = usePermission('po.create')
@@ -209,11 +208,7 @@ export function usePurchaseOrderListViewModel() {
   const warehouseId = toId(params.warehouse)
   const sortParam = parseSort(params.sort)
   const sort = `${sortParam.field},${sortParam.direction}`
-  const size = PURCHASE_ORDER_PAGE_SIZE_OPTIONS.some(
-    (option) => option.value === String(params.size),
-  )
-    ? params.size
-    : PURCHASE_ORDER_DEFAULT_PAGE_SIZE
+  const size = toListPageSize(params.size)
   const to = isDate(params.to) ? params.to : range.to
   const from = isDate(params.from) ? clampFrom(params.from, to) : range.from
   // 시작일이 종료일보다 늦으면 조회 x
@@ -391,7 +386,7 @@ export function usePurchaseOrderListViewModel() {
     isSearching: orderList.isFetching,
 
     // 목록
-    totalText: formatNumber(totalElements),
+    totalElements,
     rows: (data?.orders ?? []).map((order) => toRow(order, today)),
     isLoading: !isRangeReversed && orderList.isPending,
     isError: !isRangeReversed && orderList.isError,
@@ -411,9 +406,8 @@ export function usePurchaseOrderListViewModel() {
     },
 
     // 페이지
-    pageSize: String(size),
-    pageSizeOptions: PURCHASE_ORDER_PAGE_SIZE_OPTIONS,
-    changePageSize: (next: string) => setParams({ size: Number(next), page: 1 }),
+    pageSize: size,
+    changePageSize: (next: number) => setParams({ size: next, page: 1 }),
     currentPage,
     totalPages,
     goToPage: (page: number) => setParams({ page }),

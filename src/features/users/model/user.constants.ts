@@ -1,5 +1,6 @@
 import { USER_STATUS, type UserStatus } from '@/shared/auth/types.ts'
 import { ROLE, ROLE_LABEL } from '@/shared/auth/permissions.ts'
+import { LIST_DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination'
 
 export const USER_STATUS_LABEL: Record<UserStatus, string> = {
   ACTIVE: '활성',
@@ -48,13 +49,6 @@ export const USER_POSITION_OPTIONS = USER_POSITIONS.map((position) => ({
 // 지점은 활성 지점 창고 목록(warehouses의 useBranchWarehouses)으로 채운다
 export const HQ_TENANCY = { id: 'HQ', name: '본사' } as const
 
-export const USER_PAGE_SIZE_OPTIONS = [
-  { value: '10', label: '10' },
-  { value: '20', label: '20' },
-  { value: '50', label: '50' },
-] as const
-export const USER_DEFAULT_PAGE_SIZE = 20
-
 // 서버 sort 필드명을 그대로 URL에 쓴다 (sort=createdAt,desc)
 export const USER_SORT_FIELD = {
   EMPLOYEE_NO: 'employeeNumber',
@@ -72,7 +66,7 @@ export const USER_LIST_DEFAULT_PARAMS = {
   status: '',
   sort: USER_DEFAULT_SORT,
   page: 1,
-  size: USER_DEFAULT_PAGE_SIZE,
+  size: LIST_DEFAULT_PAGE_SIZE,
 }
 
 export const USER_KEYWORD_MAX_LENGTH = 50

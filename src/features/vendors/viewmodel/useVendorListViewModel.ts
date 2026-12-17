@@ -5,10 +5,8 @@ import {
   PAYMENT_TERMS_LABEL,
   VENDOR_CATEGORY_ALL,
   VENDOR_CATEGORY_CHIP_MAX,
-  VENDOR_DEFAULT_PAGE_SIZE,
   VENDOR_DEFAULT_SORT,
   VENDOR_LIST_DEFAULT_PARAMS,
-  VENDOR_PAGE_SIZE_OPTIONS,
   VENDOR_SORT_FIELD,
   VENDOR_STATUS_FILTER,
   VENDOR_STATUS_FILTER_OPTIONS,
@@ -25,6 +23,7 @@ import {
 import type { VendorFormTarget } from '@/features/vendors/viewmodel/useVendorFormViewModel'
 import { isApiError } from '@/shared/api/apiError'
 import { ROUTES } from '@/shared/constants/routes'
+import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { toast } from '@/shared/ui'
@@ -65,12 +64,6 @@ function parseSort(sort: string): { field: VendorSortField; direction: SortDirec
   return { field, direction }
 }
 
-function parsePageSize(size: number): number {
-  return VENDOR_PAGE_SIZE_OPTIONS.some((option) => Number(option.value) === size)
-    ? size
-    : VENDOR_DEFAULT_PAGE_SIZE
-}
-
 // 'all'이나 숫자가 아닌 값은 전체로 본다
 function parseCategory(category: string): string {
   return /^[1-9]\d*$/.test(category) ? category : VENDOR_CATEGORY_ALL
@@ -109,7 +102,7 @@ export function useVendorListViewModel() {
   const { params, setParams, resetParams } = useListParams(VENDOR_LIST_DEFAULT_PARAMS)
   const category = parseCategory(params.category)
   const status = isStatusFilter(params.status) ? params.status : VENDOR_STATUS_FILTER.ACTIVE
-  const size = parsePageSize(params.size)
+  const size = toListPageSize(params.size)
   // 검색어는 검색 버튼(Enter)을 누르기 전까지 입력 중인 값만 바뀐다
   const [keywordDraft, setKeywordDraft] = useState(params.q)
   // 추가 모달
@@ -225,10 +218,9 @@ export function useVendorListViewModel() {
     retry: () => void vendorList.refetch(),
     isEmpty,
     goToPage: (page: number) => setParams({ page }),
-    pageSize: String(size),
-    pageSizeOptions: VENDOR_PAGE_SIZE_OPTIONS,
+    pageSize: size,
     // 페이지 크기를 바꾸면 1페이지부터
-    changePageSize: (nextSize: string) => setParams({ size: Number(nextSize), page: 1 }),
+    changePageSize: (nextSize: number) => setParams({ size: nextSize, page: 1 }),
 
     // 상세 (공급사명 링크, ⋮ 상세 보기)
     openDetail: (vendorId: number) => void navigate(ROUTES.vendorDetail(String(vendorId))),

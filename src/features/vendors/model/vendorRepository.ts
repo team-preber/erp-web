@@ -138,7 +138,7 @@ async function getPurchaseOrders(
     purchaseOrders: data.content.map(toVendorPurchaseOrder),
     page: data.page,
     totalElements: data.totalElements,
-    totalPages: data.totalPages,
+    hasNext: data.hasNext,
   }
 }
 
