@@ -24,7 +24,7 @@ import { usePermission } from '@/shared/auth/usePermission'
 import { LIST_DEFAULT_PAGE_SIZE, toListPageSize } from '@/shared/constants/pagination'
 import { ROUTES } from '@/shared/constants/routes'
 import { useListParams } from '@/shared/hooks/useListParams'
-import { formatDate } from '@/shared/lib/format/date'
+import { formatDateTime } from '@/shared/lib/format/date'
 import { formatNumber } from '@/shared/lib/format/number'
 
 export type BranchSalesOrderRow = {
@@ -32,13 +32,18 @@ export type BranchSalesOrderRow = {
   orderNumber: string
   href: string
   requestedByName: string
+  // 로그인 사용자가 작성한 요청
+  isMine: boolean
   requestedText: string
   desiredArrivalText: string
-  // 지연이면 'D+3', 아니면 ''
+  // 지연이면 '지연 D+3', 아니면 ''
   overdueText: string
   isUrgent: boolean
-  itemsText: string
+  lineCountText: string
   status: SalesOrderStatus
+  // 도착 대기(APPROVED) 행은 옅은 배경, 반려 · 취소 행은 흐린 글자
+  isAwaitingArrival: boolean
+  isMuted: boolean
 }
 
 export type BranchSalesOrderKpiCard = {
@@ -96,19 +101,23 @@ function isSortOption(value: string): boolean {
   return SALES_ORDER_SORT_OPTIONS.some((option) => option.value === value)
 }
 
-function toRow(order: SalesOrderSummary): BranchSalesOrderRow {
+function toRow(order: SalesOrderSummary, userId: number | undefined): BranchSalesOrderRow {
   return {
     id: order.id,
     orderNumber: order.orderNumber,
     href: ROUTES.branchOrderDetail(String(order.id)),
     requestedByName: order.requestedByName,
-    requestedText: formatDate(order.requestedAt),
+    isMine: order.requestedByUserId === userId,
+    requestedText: formatDateTime(order.requestedAt),
     desiredArrivalText: order.desiredArrivalDate,
     // 지연 일수는 서버가 KST 기준으로 계산해 준다
-    overdueText: order.isOverdue ? `D+${order.overdueDays}` : '',
+    overdueText: order.isOverdue ? `지연 D+${order.overdueDays}` : '',
     isUrgent: order.isUrgent,
-    itemsText: `${formatNumber(order.lineCount)}종 · ${formatNumber(order.totalQuantity)}개`,
+    lineCountText: formatNumber(order.lineCount),
     status: order.status,
+    isAwaitingArrival: order.status === SALES_ORDER_STATUS.APPROVED,
+    isMuted:
+      order.status === SALES_ORDER_STATUS.REJECTED || order.status === SALES_ORDER_STATUS.CANCELED,
   }
 }
 
@@ -127,6 +136,7 @@ export function useBranchSalesOrderListViewModel() {
     page: 1,
   })
   const branchName = useAuthStore((state) => state.user?.tenancy.name ?? '')
+  const userId = useAuthStore((state) => state.user?.id)
   const canCreate = usePermission('branchOrder.create')
   const [keywordDraft, setKeywordDraft] = useState(params.q)
   const [rangeError, setRangeError] = useState('')
@@ -170,7 +180,7 @@ export function useBranchSalesOrderListViewModel() {
       key: 'active',
       label: '진행 중',
       valueText: kpiValue(counts?.activeCount),
-      sub: '승인 대기 + 도착 대기',
+      sub: 'REQUESTED + APPROVED',
       isPressed: false,
       isFlagged: false,
     },
@@ -178,9 +188,7 @@ export function useBranchSalesOrderListViewModel() {
       key: 'requested',
       label: '승인 대기',
       valueText: kpiValue(counts?.requestedCount),
-      sub: counts
-        ? `본사 검토 중 · 긴급 ${formatNumber(counts.requestedUrgentCount)}건`
-        : '본사 검토 중',
+      sub: 'REQUESTED, 본사 검토 중',
       isPressed: isRequestedOnly,
       isFlagged: false,
     },
@@ -188,7 +196,7 @@ export function useBranchSalesOrderListViewModel() {
       key: 'approved',
       label: '도착 대기',
       valueText: kpiValue(counts?.approvedCount),
-      sub: counts ? `출고 완료 · 지연 ${formatNumber(counts.approvedOverdueCount)}건` : '출고 완료',
+      sub: 'APPROVED, 승인 완료 미수령 → 도착 확인',
       isPressed: isApprovedOnly,
       isFlagged: (counts?.approvedCount ?? 0) > 0,
     },
@@ -262,6 +270,10 @@ export function useBranchSalesOrderListViewModel() {
         : SALES_ORDER_STATUSES.filter((current) => current === status || statuses.includes(current))
       changeStatuses(next, isOverdueOnly)
     },
+    // 상태별 건수 (완료 · 취소/거절은 서버 기준 최근 30일)
+    activeCountText: kpiValue(counts?.activeCount),
+    receivedCountText: kpiValue(counts?.receivedCount),
+    closedCountText: kpiValue(counts?.rejectedOrCanceledCount),
     isOverdueOnly,
     clearOverdue: () => setParams({ overdue: '', page: 1 }),
 
@@ -274,7 +286,7 @@ export function useBranchSalesOrderListViewModel() {
     isSearching: orderList.isFetching,
 
     // 목록
-    rows: (orderList.data?.orders ?? []).map(toRow),
+    rows: (orderList.data?.orders ?? []).map((order) => toRow(order, userId)),
     isLoading: orderList.isPending,
     isError: orderList.isError,
     errorMessage: isApiError(orderList.error)

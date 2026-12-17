@@ -1,0 +1,39 @@
+.badge {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  align-items: center;
+  height: var(--space-6);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.REQUESTED {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.APPROVED {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+.RECEIVED {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.REJECTED {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.CANCELED {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}

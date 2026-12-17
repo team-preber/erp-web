@@ -141,6 +141,8 @@ export type SalesOrderSummary = {
   status: SalesOrderStatus
   isUrgent: boolean
   branchWarehouseName: string
+  // 로그인 사용자와 비교해 '내 요청' 표시
+  requestedByUserId: number
   requestedByName: string
   requestedAt: string
   desiredArrivalDate: string
