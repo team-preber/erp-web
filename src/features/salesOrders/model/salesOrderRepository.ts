@@ -43,6 +43,7 @@ function toSalesOrderSummary(dto: SalesOrderSummaryDto): SalesOrderSummary {
 function toSalesOrderDetail(dto: SalesOrderDetailDto): SalesOrderDetail {
   return {
     ...toSalesOrderSummary(dto),
+    shippingWarehouseId: dto.shippingWarehouseId,
     shippingWarehouseName: dto.shippingWarehouseName,
     requestMemo: dto.requestMemo ?? '',
     approvedByName: dto.approvedByName ?? '',
@@ -54,6 +55,7 @@ function toSalesOrderDetail(dto: SalesOrderDetailDto): SalesOrderDetail {
     version: dto.version,
     lines: dto.lines.map((line) => ({
       lineNumber: line.lineNumber,
+      itemId: line.itemId,
       itemSku: line.itemSku,
       itemName: line.itemName,
       unit: line.unit,

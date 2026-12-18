@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
-import { BranchSalesOrderFilterBar } from '@/features/salesOrders/view/components/BranchSalesOrderFilterBar/BranchSalesOrderFilterBar'
-import { BranchSalesOrderKpiCards } from '@/features/salesOrders/view/components/BranchSalesOrderKpiCards/BranchSalesOrderKpiCards'
-import { BranchSalesOrderTable } from '@/features/salesOrders/view/components/BranchSalesOrderTable/BranchSalesOrderTable'
+import { SalesOrderFilterBar } from '@/features/salesOrders/view/components/SalesOrderFilterBar/SalesOrderFilterBar'
+import { SalesOrderKpiCards } from '@/features/salesOrders/view/components/SalesOrderKpiCards/SalesOrderKpiCards'
+import { SalesOrderTable } from '@/features/salesOrders/view/components/SalesOrderTable/SalesOrderTable'
 import { useBranchSalesOrderListViewModel } from '@/features/salesOrders/viewmodel/useBranchSalesOrderListViewModel'
 import { Badge, ListCard } from '@/shared/ui'
 import styles from './BranchSalesOrderListPage.module.css'
@@ -25,9 +25,9 @@ export function BranchSalesOrderListPage() {
         )}
       </div>
 
-      <BranchSalesOrderKpiCards cards={vm.kpiCards} onPress={vm.pressKpi} />
+      <SalesOrderKpiCards cards={vm.kpiCards} onPress={vm.pressKpi} />
 
-      <BranchSalesOrderFilterBar
+      <SalesOrderFilterBar
         keyword={vm.keywordDraft}
         from={vm.from}
         to={vm.to}
@@ -67,7 +67,7 @@ export function BranchSalesOrderListPage() {
         totalPages={vm.totalPages}
         onPageChange={vm.goToPage}
       >
-        <BranchSalesOrderTable rows={vm.rows} isLoading={vm.isLoading} />
+        <SalesOrderTable rows={vm.rows} isLoading={vm.isLoading} />
       </ListCard>
     </div>
   )

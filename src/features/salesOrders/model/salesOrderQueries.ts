@@ -16,6 +16,7 @@ import type {
 } from '@/features/salesOrders/model/salesOrder.types'
 import { salesOrderKeys } from '@/features/salesOrders/model/salesOrderKeys'
 import { salesOrderRepository } from '@/features/salesOrders/model/salesOrderRepository'
+import { stockKeys } from '@/features/stocks/model/stockKeys'
 import { isApiError } from '@/shared/api/apiError'
 
 // API SO-01 목록
@@ -85,8 +86,18 @@ export function useApproveSalesOrder() {
       request: SalesOrderApproveRequest
     }) => salesOrderRepository.approve(salesOrderId, request),
     meta: { skipErrorToast: true },
-    onSuccess: (_result, { salesOrderId }) => invalidateOrder(queryClient, salesOrderId),
-    onError: (error, { salesOrderId }) => invalidateOnConflict(queryClient, error, salesOrderId),
+    // 승인 = 출고라 출고 창고 재고(조회, 이력, 가용 재고)도 다시 받는다
+    onSuccess: (_result, { salesOrderId }) => {
+      invalidateOrder(queryClient, salesOrderId)
+      void queryClient.invalidateQueries({ queryKey: stockKeys.all })
+    },
+    // 409(재고 부족 포함)면 상세와 가용 재고를 다시 받아 부족 라인을 최신 값으로 보여 준다
+    onError: (error, { salesOrderId }) => {
+      invalidateOnConflict(queryClient, error, salesOrderId)
+      if (isApiError(error) && error.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: stockKeys.all })
+      }
+    },
   })
 }
 
@@ -136,7 +147,11 @@ export function useReceiveSalesOrder() {
       request: SalesOrderReceiveRequest
     }) => salesOrderRepository.receive(salesOrderId, request),
     meta: { skipErrorToast: true },
-    onSuccess: (_result, { salesOrderId }) => invalidateOrder(queryClient, salesOrderId),
+    // 도착 확인 = 지점 입고라 재고도 다시 받는다
+    onSuccess: (_result, { salesOrderId }) => {
+      invalidateOrder(queryClient, salesOrderId)
+      void queryClient.invalidateQueries({ queryKey: stockKeys.all })
+    },
     onError: (error, { salesOrderId }) => invalidateOnConflict(queryClient, error, salesOrderId),
   })
 }

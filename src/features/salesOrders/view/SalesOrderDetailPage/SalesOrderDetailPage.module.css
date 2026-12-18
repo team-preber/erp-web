@@ -74,6 +74,15 @@
     margin-left: auto;
 }
 
+.blockedNotice {
+    padding: calc(var(--border-width) * 2) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-danger-subtle);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-danger);
+}
+
 .dangerText {
     color: var(--color-danger);
 }

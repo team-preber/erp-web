@@ -20,7 +20,11 @@ import { StockListPage, StockMovementListPage } from '@/features/stocks'
 import { VendorDetailPage, VendorListPage } from '@/features/vendors'
 import { WarehouseListPage } from '@/features/warehouses'
 import { UserDetailPage, UserListPage } from '@/features/users'
-import { BranchSalesOrderListPage, SalesOrderDetailPage } from '@/features/salesOrders'
+import {
+  BranchSalesOrderListPage,
+  SalesOrderDetailPage,
+  SalesOrderListPage,
+} from '@/features/salesOrders'
 
 // handle.roles를 생략한 화면은 로그인한 모든 역할이 볼 수 있다 (부품 · 창고 · 재고 조회 등)
 // 화면을 구현하면 element의 PlaceholderPage를 해당 도메인의 Page로 바꾼다
@@ -160,7 +164,7 @@ export const router = createBrowserRouter(
                         title: '발주 요청',
                         roles: PERMISSIONS['so.view'],
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <SalesOrderListPage />,
                     },
                     {
                       path: ROUTES.soDetail(':salesOrderId'),
@@ -169,7 +173,7 @@ export const router = createBrowserRouter(
                         title: '발주 상세',
                         roles: PERMISSIONS['so.view'],
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <SalesOrderDetailPage />,
                     },
 
                     // sales-orders (지점)

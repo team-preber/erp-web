@@ -3,8 +3,8 @@ import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { SalesOrderStatusBadge } from '@/features/salesOrders/view/components/SalesOrderStatusBadge/SalesOrderStatusBadge'
 import { SalesOrderUrgentBadge } from '@/features/salesOrders/view/components/SalesOrderUrgentBadge/SalesOrderUrgentBadge'
-import type { BranchSalesOrderRow } from '@/features/salesOrders/viewmodel/useBranchSalesOrderListViewModel'
-import styles from './BranchSalesOrderTable.module.css'
+import type { SalesOrderListRow } from '@/features/salesOrders/viewmodel/salesOrderListShared'
+import styles from './SalesOrderTable.module.css'
 
 type Column = {
   key: string
@@ -12,30 +12,49 @@ type Column = {
   className?: string
 }
 
-// 디자인 SOListRow(지점 = 지점 열 없음) 기준. 요청자만 남는 폭을 쓰고 나머지는 고정 폭
-const COLUMNS: readonly Column[] = [
-  { key: 'orderNumber', label: '요청번호', className: styles.colNumber },
-  { key: 'requestedBy', label: '요청자' },
-  { key: 'requestedAt', label: '요청일', className: styles.colDate },
-  { key: 'desiredArrival', label: '도착 희망일', className: styles.colArrival },
-  { key: 'lineCount', label: '품목', className: clsx(styles.colLines, styles.numeric) },
-  { key: 'status', label: '상태', className: styles.colStatus },
-  { key: 'action', label: '상세', className: clsx(styles.colAction, styles.center) },
-]
+// 디자인 SOListRow 기준 (본사 = 지점 열 있음, 지점 = 없음)
+// 지점 열이 있으면 지점이, 없으면 요청자가 남는 폭을 쓰고 나머지는 고정 폭
+function toColumns(showBranch: boolean, actionLabel: string): Column[] {
+  return [
+    { key: 'orderNumber', label: '요청번호', className: styles.colNumber },
+    ...(showBranch ? [{ key: 'branch', label: '지점' }] : []),
+    {
+      key: 'requestedBy',
+      label: '요청자',
+      className: showBranch ? styles.colRequester : undefined,
+    },
+    { key: 'requestedAt', label: '요청일', className: styles.colDate },
+    { key: 'desiredArrival', label: '도착 희망일', className: styles.colArrival },
+    { key: 'lineCount', label: '품목', className: clsx(styles.colLines, styles.numeric) },
+    { key: 'status', label: '상태', className: styles.colStatus },
+    { key: 'action', label: actionLabel, className: clsx(styles.colAction, styles.center) },
+  ]
+}
 
 const SKELETON_ROW_COUNT = 10
 
-type BranchSalesOrderTableProps = {
-  rows: readonly BranchSalesOrderRow[]
+type SalesOrderTableProps = {
+  rows: readonly SalesOrderListRow[]
   isLoading: boolean
+  // 본사 목록: 지점 열을 보이고, 마지막 열은 '검토'
+  showBranch?: boolean
+  actionLabel?: string
 }
 
-export function BranchSalesOrderTable({ rows, isLoading }: BranchSalesOrderTableProps) {
+// 발주 요청 목록 표 (본사 목록, 지점 목록 공용)
+export function SalesOrderTable({
+  rows,
+  isLoading,
+  showBranch = false,
+  actionLabel = '상세',
+}: SalesOrderTableProps) {
+  const columns = toColumns(showBranch, actionLabel)
+
   return (
     <table className={styles.table}>
       <thead>
         <tr>
-          {COLUMNS.map((column) => (
+          {columns.map((column) => (
             <th key={column.key} scope="col" className={clsx(styles.th, column.className)}>
               {column.label}
             </th>
@@ -46,7 +65,7 @@ export function BranchSalesOrderTable({ rows, isLoading }: BranchSalesOrderTable
         {isLoading
           ? Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
               <tr key={`skeleton-${index}`} className={styles.row} aria-hidden>
-                <td colSpan={COLUMNS.length} className={styles.td}>
+                <td colSpan={columns.length} className={styles.td}>
                   <span className={styles.skeleton} />
                 </td>
               </tr>
@@ -68,9 +87,19 @@ export function BranchSalesOrderTable({ rows, isLoading }: BranchSalesOrderTable
                     {row.isUrgent && <SalesOrderUrgentBadge />}
                   </span>
                 </td>
+                {showBranch && (
+                  <td className={styles.td}>
+                    <span className={styles.ellipsis} title={row.branchName}>
+                      {row.branchName}
+                    </span>
+                  </td>
+                )}
                 <td className={styles.td}>
                   <span className={styles.inline}>
-                    <span className={styles.ellipsis} title={row.requestedByName}>
+                    <span
+                      className={clsx(styles.ellipsis, showBranch && styles.subText)}
+                      title={row.requestedByName}
+                    >
                       {row.requestedByName}
                     </span>
                     {row.isMine && (
@@ -95,8 +124,8 @@ export function BranchSalesOrderTable({ rows, isLoading }: BranchSalesOrderTable
                   <Link
                     to={row.href}
                     className={styles.action}
-                    title="상세"
-                    aria-label={`${row.orderNumber} 상세`}
+                    title={actionLabel}
+                    aria-label={`${row.orderNumber} ${actionLabel}`}
                   >
                     <ChevronRight className={styles.actionIcon} aria-hidden />
                   </Link>

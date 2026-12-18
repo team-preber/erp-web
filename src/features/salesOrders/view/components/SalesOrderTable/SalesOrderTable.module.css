@@ -151,6 +151,16 @@
   width: calc(var(--space-8) * 5.5);
 }
 
+.colRequester {
+  width: calc(var(--space-8) * 3.75);
+}
+
+/* 본사 목록의 요청자: 지점 아래 정보라 작고 흐리게 */
+.subText {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
 .colDate {
   width: calc(var(--space-8) * 5.5);
 }

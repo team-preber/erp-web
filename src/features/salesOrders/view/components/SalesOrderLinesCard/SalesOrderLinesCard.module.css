@@ -67,6 +67,10 @@
     width: calc(var(--space-8) * 2.5);
 }
 
+.colAvailable {
+    width: calc(var(--space-8) * 3.5);
+}
+
 .colState {
     width: calc(var(--space-8) * 3.25);
 }
@@ -157,6 +161,82 @@
 .CANCELED {
     background: var(--color-bg);
     color: var(--color-text-muted);
+}
+
+/* 본사 승인 대기: 가용 재고 기준 라인 상태 */
+.ok {
+    background: var(--color-success-subtle);
+    color: var(--color-success);
+}
+
+.short {
+    background: var(--color-danger-subtle);
+    color: var(--color-danger);
+}
+
+.pending {
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+}
+
+.danger {
+    color: var(--color-danger);
+}
+
+.availableNote {
+    display: block;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+/* 가용 재고 조회 기준 + 새로고침 (카드 머리 오른쪽) */
+.stockNote {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+.refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: calc(var(--space-6) + var(--space-1));
+    padding: 0 var(--space-2);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+.refresh:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.refresh:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.refreshIcon {
+    width: calc(var(--icon-size-md) - var(--space-1));
+    height: calc(var(--icon-size-md) - var(--space-1));
+}
+
+.spinning {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* 요청 메모 | 입고 메모 */
