@@ -14,6 +14,7 @@ import type {
   SalesOrderHistory,
 } from '@/features/salesOrders/model/salesOrder.types'
 import { useSalesOrderDetail } from '@/features/salesOrders/model/salesOrderQueries'
+import { useCurrentStocks } from '@/features/stocks/model/stockQueries'
 import { isApiError } from '@/shared/api/apiError'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { ROLE_LABEL } from '@/shared/auth/permissions'
@@ -32,6 +33,9 @@ export type SalesOrderActionButton = {
   tone: 'primary' | 'danger' | 'secondary'
   // 값이 있으면 버튼 대신 링크 (도착 확인 → SO-06)
   href: string
+  // 승인: 가용 재고가 부족하거나 아직 확인 전이면 끈다 (이유는 title)
+  isDisabled: boolean
+  disabledReason: string
 }
 
 export type SalesOrderInfoField = {
@@ -50,6 +54,13 @@ export type SalesOrderLineRow = {
   quantityText: string
   stateText: string
   status: SalesOrderStatus
+  // 본사 승인 대기 화면만: 출고 창고 가용 재고와 승인 가능 여부
+  availableText: string
+  // '부족 6' / '충분'
+  availableNote: string
+  isShort: boolean
+  // 라인 상태 색: 비우면 주문 상태 색, ok = 승인 가능, short = 재고 부족, pending = 확인 중
+  stateTone: '' | 'ok' | 'short' | 'pending'
 }
 
 export type SalesOrderHistoryRow = {
@@ -74,6 +85,7 @@ function toActionButton(
   action: SalesOrderAction,
   order: SalesOrderDetail,
   isBranch: boolean,
+  approveBlockedReason: string,
 ): SalesOrderActionButton {
   if (action === SALES_ORDER_ACTION.CANCEL) {
     return {
@@ -81,17 +93,35 @@ function toActionButton(
       label: isBranch ? '요청 취소' : '취소',
       tone: isBranch ? 'danger' : 'secondary',
       href: '',
+      isDisabled: false,
+      disabledReason: '',
     }
   }
   if (action === SALES_ORDER_ACTION.REJECT)
-    return { action, label: '거절', tone: 'danger', href: '' }
+    return {
+      action,
+      label: '거절',
+      tone: 'danger',
+      href: '',
+      isDisabled: false,
+      disabledReason: '',
+    }
   if (action === SALES_ORDER_ACTION.APPROVE)
-    return { action, label: '승인', tone: 'primary', href: '' }
+    return {
+      action,
+      label: '승인',
+      tone: 'primary',
+      href: '',
+      isDisabled: approveBlockedReason !== '',
+      disabledReason: approveBlockedReason,
+    }
   return {
     action,
     label: '도착 확인',
     tone: 'primary',
     href: ROUTES.branchOrderReceive(String(order.id)),
+    isDisabled: false,
+    disabledReason: '',
   }
 }
 
@@ -176,15 +206,44 @@ export function useSalesOrderDetailViewModel() {
   const isBranch = useAuthStore((state) => state.user?.tenancy.type === TENANCY_TYPE.BRANCH)
   const [dialog, setDialog] = useState<SalesOrderDialog>(null)
   const detail = useSalesOrderDetail(salesOrderId)
+  const order = detail.data
+
+  // 본사가 승인 대기 주문을 볼 때만 출고 창고 가용 재고(= 현재고, 예약 없음)를 라인마다 조회한다
+  const isStockCheck = !isBranch && order?.status === SALES_ORDER_STATUS.REQUESTED
+  const stocks = useCurrentStocks(
+    (order?.lines ?? []).map((line) => line.itemId),
+    order?.shippingWarehouseId ?? 0,
+    isStockCheck,
+  )
 
   // 2. 계산값
-  const order = detail.data
   const today = dayjs().format('YYYY-MM-DD')
+  const isStockLoading = isStockCheck && stocks.some((stock) => stock.isPending)
+  const isStockError = isStockCheck && stocks.some((stock) => stock.isError)
+  const availableOf = (index: number) => stocks[index]?.data?.currentQuantity
+  const shortLineCount = isStockCheck
+    ? (order?.lines ?? []).filter((line, index) => {
+        const available = availableOf(index)
+        return available !== undefined && available < line.quantity
+      }).length
+    : 0
+  // 부분 승인은 없어서 한 라인이라도 부족하면 승인할 수 없다 (최종 판단은 서버)
+  const approveBlockedReason = !isStockCheck
+    ? ''
+    : isStockLoading
+      ? '가용 재고를 확인하는 중입니다'
+      : isStockError
+        ? '가용 재고를 불러오지 못했습니다. 새로고침 후 다시 시도하세요'
+        : shortLineCount > 0
+          ? '가용 재고가 요청 수량보다 부족한 라인이 있습니다'
+          : ''
+  const stockCheckedAt = Math.max(0, ...stocks.map((stock) => stock.dataUpdatedAt))
   const actionButtons = order
     ? ACTION_ORDER.filter((action) => order.actions.includes(action)).map((action) =>
-        toActionButton(action, order, isBranch),
+        toActionButton(action, order, isBranch, approveBlockedReason),
       )
     : []
+  const canApprove = order?.actions.includes(SALES_ORDER_ACTION.APPROVE) ?? false
   const arrivalMemo = order ? toArrivalMemo(order) : { text: '', isEmpty: true }
   const isShipped =
     order?.status === SALES_ORDER_STATUS.APPROVED || order?.status === SALES_ORDER_STATUS.RECEIVED
@@ -225,16 +284,61 @@ export function useSalesOrderDetailViewModel() {
 
     // 요청 품목
     lineCountText: formatNumber(order?.lines.length ?? 0),
-    lineRows: (order?.lines ?? []).map((line): SalesOrderLineRow => ({
-      key: line.lineNumber,
-      itemName: line.itemName,
-      itemSku: line.itemSku,
-      isUrgent: line.isUrgent,
-      unit: line.unit,
-      quantityText: formatNumber(line.quantity),
-      stateText: order ? SALES_ORDER_LINE_STATE_LABEL[order.status] : '',
-      status: order?.status ?? SALES_ORDER_STATUS.REQUESTED,
-    })),
+    lineRows: (order?.lines ?? []).map((line, index): SalesOrderLineRow => {
+      const available = availableOf(index)
+      const isShort = available !== undefined && available < line.quantity
+      const base = {
+        key: line.lineNumber,
+        itemName: line.itemName,
+        itemSku: line.itemSku,
+        isUrgent: line.isUrgent,
+        unit: line.unit,
+        quantityText: formatNumber(line.quantity),
+        status: order?.status ?? SALES_ORDER_STATUS.REQUESTED,
+        isShort,
+      }
+      if (!isStockCheck) {
+        return {
+          ...base,
+          stateText: order ? SALES_ORDER_LINE_STATE_LABEL[order.status] : '',
+          availableText: '',
+          availableNote: '',
+          stateTone: '',
+        }
+      }
+      // 본사 승인 대기: 가용 재고와 비교해 승인 가능 / 재고 부족
+      if (available === undefined) {
+        const isFailed = stocks[index]?.isError ?? false
+        return {
+          ...base,
+          stateText: isFailed ? '조회 실패' : '확인 중',
+          availableText: '—',
+          availableNote: '',
+          stateTone: 'pending',
+        }
+      }
+      return {
+        ...base,
+        stateText: isShort ? '재고 부족' : '승인 가능',
+        availableText: formatNumber(available),
+        availableNote: isShort ? `부족 ${formatNumber(line.quantity - available)}` : '충분',
+        stateTone: isShort ? 'short' : 'ok',
+      }
+    }),
+    // 가용 재고 열 (본사 승인 대기만)
+    showAvailable: isStockCheck,
+    stockNote: order
+      ? `가용 재고 = 담당 창고(${order.shippingWarehouseName}) 기준${
+          stockCheckedAt > 0 ? `, ${dayjs(stockCheckedAt).format('HH:mm')} 조회` : ''
+        }`
+      : '',
+    isStockRefreshing: stocks.some((stock) => stock.isFetching),
+    refreshStock: () => stocks.forEach((stock) => void stock.refetch()),
+    shortageTotalText: isStockCheck ? `${formatNumber(shortLineCount)}건` : '—',
+    isShortageTotalDanger: shortLineCount > 0,
+    // 상단 안내: 승인할 수 있는 사람에게만 (조회 전용 HQ_STAFF는 표만 본다)
+    approveBlockedNotice:
+      canApprove && shortLineCount > 0 ? '가용 재고 부족 라인이 있어 승인할 수 없습니다' : '',
     requestMemoText: order?.requestMemo || '메모 없음',
     isRequestMemoEmpty: !order?.requestMemo,
     arrivalMemoText: arrivalMemo.text,

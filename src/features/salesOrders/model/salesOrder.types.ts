@@ -156,6 +156,8 @@ export type SalesOrderSummary = {
 
 export type SalesOrderLine = {
   lineNumber: number
+  // 가용 재고 조회용 (본사 승인 화면)
+  itemId: number
   itemSku: string
   itemName: string
   unit: string
@@ -178,6 +180,8 @@ export type SalesOrderHistory = {
 }
 
 export type SalesOrderDetail = SalesOrderSummary & {
+  // 가용 재고 조회용 (본사 승인 화면)
+  shippingWarehouseId: number
   shippingWarehouseName: string
   requestMemo: string
   approvedByName: string

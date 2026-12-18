@@ -156,6 +156,11 @@
   white-space: nowrap;
 }
 
+.branch {
+  flex-shrink: 0;
+  width: calc(var(--space-8) * 5.5);
+}
+
 .sort {
   flex-shrink: 0;
   width: calc(var(--space-8) * 5.5);

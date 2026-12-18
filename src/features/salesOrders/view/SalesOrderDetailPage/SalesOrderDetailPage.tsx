@@ -1,8 +1,10 @@
 import clsx from 'clsx'
 import { ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router'
+import { SalesOrderApproveModal } from '@/features/salesOrders/view/components/SalesOrderApproveModal/SalesOrderApproveModal'
 import { SalesOrderHistoryCard } from '@/features/salesOrders/view/components/SalesOrderHistoryCard/SalesOrderHistoryCard'
 import { SalesOrderLinesCard } from '@/features/salesOrders/view/components/SalesOrderLinesCard/SalesOrderLinesCard'
+import { SalesOrderRejectModal } from '@/features/salesOrders/view/components/SalesOrderRejectModal/SalesOrderRejectModal'
 import { SalesOrderStatusBadge } from '@/features/salesOrders/view/components/SalesOrderStatusBadge/SalesOrderStatusBadge'
 import { SalesOrderUrgentBadge } from '@/features/salesOrders/view/components/SalesOrderUrgentBadge/SalesOrderUrgentBadge'
 import { useSalesOrderDetailViewModel } from '@/features/salesOrders/viewmodel/useSalesOrderDetailViewModel'
@@ -30,6 +32,11 @@ export function SalesOrderDetailPage() {
             {vm.status && <SalesOrderStatusBadge status={vm.status} />}
             {vm.isUrgent && <SalesOrderUrgentBadge />}
             {vm.isViewOnly && <span className={styles.viewOnly}>조회 전용</span>}
+            {vm.approveBlockedNotice && (
+              <span className={styles.blockedNotice} role="status">
+                {vm.approveBlockedNotice}
+              </span>
+            )}
           </div>
         </div>
         <div className={styles.actions}>
@@ -43,9 +50,15 @@ export function SalesOrderDetailPage() {
                 key={button.action}
                 type="button"
                 variant={button.tone === 'primary' ? 'primary' : 'secondary'}
+                disabled={button.isDisabled}
+                title={button.disabledReason || undefined}
                 onClick={() => vm.pressAction(button.action)}
               >
-                <span className={clsx(button.tone === 'danger' && styles.dangerText)}>
+                <span
+                  className={clsx(
+                    button.tone === 'danger' && !button.isDisabled && styles.dangerText,
+                  )}
+                >
                   {button.label}
                 </span>
               </Button>
@@ -95,6 +108,12 @@ export function SalesOrderDetailPage() {
             isArrivalMemoEmpty={vm.isArrivalMemoEmpty}
             requestedTotalText={vm.requestedTotalText}
             approvedTotalText={vm.approvedTotalText}
+            showAvailable={vm.showAvailable}
+            stockNote={vm.stockNote}
+            isStockRefreshing={vm.isStockRefreshing}
+            onRefreshStock={vm.refreshStock}
+            shortageTotalText={vm.shortageTotalText}
+            isShortageTotalDanger={vm.isShortageTotalDanger}
           />
         </div>
 
@@ -104,6 +123,16 @@ export function SalesOrderDetailPage() {
       {/* 모달: 취소(SalesOrderCancelModal) · 승인(SalesOrderApproveModal) · 반려(SalesOrderRejectModal)
           각자 별도 파일로 만들고 여기에 한 줄씩 붙인다. 예)
           {vm.dialog === 'cancel' && vm.order && <SalesOrderCancelModal order={vm.order} onClose={vm.closeDialog} />} */}
+      {vm.dialog === 'approve' && vm.order && (
+        <SalesOrderApproveModal order={vm.order} onClose={vm.closeDialog} />
+      )}
+      {vm.dialog === 'reject' && vm.order && (
+        <SalesOrderRejectModal
+          order={vm.order}
+          hasShortage={vm.isShortageTotalDanger}
+          onClose={vm.closeDialog}
+        />
+      )}
     </div>
   )
 }
