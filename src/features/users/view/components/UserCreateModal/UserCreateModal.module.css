@@ -16,6 +16,11 @@
     grid-column: span 2;
 }
 
+/* 소속 지점 검색 선택: 다른 입력 칸(lg)과 높이를 맞춘다 */
+.branchSelect {
+    height: var(--control-height-lg);
+}
+
 .notice {
     display: flex;
     align-items: flex-start;

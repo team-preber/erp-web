@@ -22,11 +22,22 @@ import { useCreateUser } from '@/features/users/model/userQueries'
 import { useBranchWarehouses } from '@/features/warehouses'
 import { isApiError } from '@/shared/api/apiError'
 import { ROLE_LABEL, type Role } from '@/shared/auth/permissions'
-import type { SelectOption } from '@/shared/ui'
+import { TENANCY_TYPE, type TenancyType } from '@/shared/auth/types'
+import type { SearchSelectOption, SelectOption } from '@/shared/ui'
 
 const EMPTY_VALUE = '—'
 
 const POSITION_OPTIONS = [{ value: '', label: '직급 선택' }, ...USER_POSITION_OPTIONS]
+
+// 소속은 본사 / 지점 중 먼저 고르고, 지점이면 소속 지점을 한 번 더 고른다
+const TENANCY_TYPE_OPTIONS: SelectOption<TenancyType | ''>[] = [
+  { value: '', label: '소속 선택' },
+  { value: TENANCY_TYPE.HQ, label: HQ_TENANCY.name },
+  { value: TENANCY_TYPE.BRANCH, label: '지점' },
+]
+
+// 지점을 아직 고르지 않았어도 지점 권한을 보여 주기 위한 값 (isRoleAllowed는 본사 id가 아니면 지점으로 본다)
+const BRANCH_ROLE_SCOPE = TENANCY_TYPE.BRANCH
 
 export type CreatedUserInfoItem = {
   label: string
@@ -64,6 +75,7 @@ export function useUserCreateModalViewModel({ onClose }: UseUserCreateModalViewM
   // 1. 훅
   const [created, setCreated] = useState<CreatedUser | null>(null)
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false)
+  const [tenancyType, setTenancyType] = useState<TenancyType | ''>('')
   const branches = useBranchWarehouses()
   const createUser = useCreateUser()
 
@@ -85,26 +97,41 @@ export function useUserCreateModalViewModel({ onClose }: UseUserCreateModalViewM
   })
 
   // 2. 계산값
-  const tenancyOptions = [
-    { value: '', label: '소속 선택' },
-    { value: HQ_TENANCY.id, label: HQ_TENANCY.name },
+  const isBranch = tenancyType === TENANCY_TYPE.BRANCH
+  const branchOptions: SearchSelectOption[] = [
+    { value: '', label: '지점 선택' },
     ...(branches.data ?? []).map((branch) => ({ value: String(branch.id), label: branch.name })),
   ]
+  // 권한 선택지를 정하는 소속. 지점은 어느 지점이든 같은 권한이라 지점을 고르기 전에도 지점 권한을 보여 준다
+  const roleScope =
+    tenancyType === TENANCY_TYPE.HQ ? HQ_TENANCY.id : isBranch ? BRANCH_ROLE_SCOPE : ''
+  // 지점을 고르지 않고 등록하면 '소속을 선택하세요' 대신 지점 칸에 안내한다
+  const tenancyError = errors.tenancyId?.message ?? ''
+  const branchError =
+    isBranch && errors.tenancyId ? (tenancyId ? tenancyError : '지점을 선택하세요') : ''
 
   // 소속에 맞는 권한만 보여 준다 (본사 → 관리자 · 본사 권한, 지점 → 지점 권한)
   const roleOptions: SelectOption<Role | ''>[] = [
-    { value: '', label: tenancyId ? '권한 선택' : '소속을 먼저 선택하세요' },
-    ...USER_ROLE_OPTIONS.filter((option) => isRoleAllowed(option.value, tenancyId)),
+    { value: '', label: roleScope ? '권한 선택' : '소속을 먼저 선택하세요' },
+    ...USER_ROLE_OPTIONS.filter((option) => isRoleAllowed(option.value, roleScope)),
   ]
 
   // Select는 register를 못 써서 setValue로 넣는다. 한 번 제출한 뒤부터는 바꿀 때마다 다시 검증
   const setOptions = { shouldDirty: true, shouldValidate: isSubmitted }
 
   // 3. 동작
-  const changeTenancy = (next: string) => {
-    setValue('tenancyId', next, setOptions)
+  // 본사면 소속이 바로 정해지고, 지점이면 소속 지점을 고를 때까지 비워 둔다
+  const changeTenancyType = (next: TenancyType | '') => {
+    setTenancyType(next)
+    setValue('tenancyId', next === TENANCY_TYPE.HQ ? HQ_TENANCY.id : '', setOptions)
     // 본사 ↔ 지점으로 바뀌어 지금 권한이 맞지 않으면 비운다
-    if (role !== '' && !isRoleAllowed(role, next)) setValue('role', '', setOptions)
+    const nextScope =
+      next === TENANCY_TYPE.HQ
+        ? HQ_TENANCY.id
+        : next === TENANCY_TYPE.BRANCH
+          ? BRANCH_ROLE_SCOPE
+          : ''
+    if (role !== '' && !isRoleAllowed(role, nextScope)) setValue('role', '', setOptions)
   }
 
   const submit = (values: UserFormValues) => {
@@ -140,13 +167,20 @@ export function useUserCreateModalViewModel({ onClose }: UseUserCreateModalViewM
     errors,
     employeeNoMaxLength: USER_EMPLOYEE_NO_MAX_LENGTH,
     nameMaxLength: USER_NAME_MAX_LENGTH,
-    tenancyId,
-    tenancyOptions,
-    tenancyLoadError: branches.isError ? '지점 목록을 불러오지 못했습니다' : '',
-    changeTenancy,
+    tenancyType,
+    tenancyTypeOptions: TENANCY_TYPE_OPTIONS,
+    tenancyTypeError: isBranch ? '' : tenancyError,
+    changeTenancyType,
+    isBranchSelectVisible: isBranch,
+    branchId: isBranch ? tenancyId : '',
+    branchOptions,
+    branchError: branchError || (branches.isError ? '지점 목록을 불러오지 못했습니다' : ''),
+    isBranchLoading: branches.isLoading,
+    isBranchLoadError: branches.isError,
+    changeBranch: (next: string) => setValue('tenancyId', next, setOptions),
     role,
     roleOptions,
-    isRoleDisabled: tenancyId === '',
+    isRoleDisabled: roleScope === '',
     changeRole: (next: Role | '') => setValue('role', next, setOptions),
     position,
     positionOptions: POSITION_OPTIONS,

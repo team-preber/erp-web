@@ -2,7 +2,15 @@ import styles from './UserCreateModal.module.css'
 import { useUserCreateModalViewModel } from '@/features/users/viewmodel/useUserCreateModalViewModel.ts'
 import { useId } from 'react'
 import { Check, Info } from 'lucide-react'
-import { Button, ConfirmDialog, FormField, InputBox, Modal, Select } from '@/shared/ui'
+import {
+  Button,
+  ConfirmDialog,
+  FormField,
+  InputBox,
+  Modal,
+  SearchSelect,
+  Select,
+} from '@/shared/ui'
 import clsx from 'clsx'
 import { TemporaryPasswordBox } from '@/features/users/view/components/TemporaryPasswordBox/TemporaryPasswordBox.tsx'
 
@@ -101,22 +109,35 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
             ></InputBox>
           </FormField>
           {/* 소속 */}
-          <FormField
-            label={'소속'}
-            htmlFor="us-02-tenancy"
-            isRequired
-            error={vm.errors.tenancyId?.message || vm.tenancyLoadError}
-          >
+          <FormField label={'소속'} htmlFor="us-02-tenancy" isRequired error={vm.tenancyTypeError}>
             <Select
               id={'us-02-tenancy'}
               size={'lg'}
-              options={vm.tenancyOptions}
-              value={vm.tenancyId}
-              isInvalid={Boolean(vm.errors.tenancyId)}
-              onValueChange={vm.changeTenancy}
+              options={vm.tenancyTypeOptions}
+              value={vm.tenancyType}
+              isInvalid={Boolean(vm.tenancyTypeError)}
+              onValueChange={vm.changeTenancyType}
               aria-describedby={'us-02-tenancy-message'}
             ></Select>
           </FormField>
+
+          {/* 소속 지점: 소속이 지점일 때만 */}
+          {vm.isBranchSelectVisible && (
+            <FormField label={'소속 지점'} htmlFor="us-02-branch" isRequired error={vm.branchError}>
+              <SearchSelect
+                id={'us-02-branch'}
+                className={styles.branchSelect}
+                options={vm.branchOptions}
+                value={vm.branchId}
+                onValueChange={vm.changeBranch}
+                searchPlaceholder="지점명 검색"
+                emptyText="일치하는 지점이 없습니다"
+                isLoading={vm.isBranchLoading}
+                isError={vm.isBranchLoadError}
+                isInvalid={Boolean(vm.branchError)}
+              />
+            </FormField>
+          )}
 
           {/* 권한 */}
           <FormField label={'권한'} htmlFor="us-02-role" isRequired error={vm.errors.role?.message}>
