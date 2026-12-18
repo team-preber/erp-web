@@ -1,8 +1,8 @@
-name: Deploy develop
+name: Deploy dev
 
 on:
   push:
-    branches: [develop]
+    branches: [dev]
   workflow_dispatch:
 
 permissions:
