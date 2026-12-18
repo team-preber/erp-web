@@ -1,7 +1,7 @@
 import { Outlet, useMatches, useNavigate } from 'react-router'
 import { AppHeader } from '@/app/layouts/AppHeader/AppHeader'
 import { AppSidebar } from '@/app/layouts/AppSidebar/AppSidebar'
-import { getMenusForRole } from '@/app/layouts/AppSidebar/menuConfig'
+import { getMenuGroupsForRole } from '@/app/layouts/AppSidebar/menuConfig'
 import { getRouteTitle } from '@/app/routeHandle'
 import { useAuthStore } from '@/shared/auth/authStore'
 import styles from './AppLayout.module.css'
@@ -31,7 +31,7 @@ export function AppLayout() {
   // 5. JSX
   return (
     <div className={styles.layout}>
-      <AppSidebar menus={getMenusForRole(user.role)} />
+      <AppSidebar groups={getMenuGroupsForRole(user.role)} />
       <div className={styles.main}>
         <AppHeader
           title={title}

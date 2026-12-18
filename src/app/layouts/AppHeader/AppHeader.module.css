@@ -20,7 +20,7 @@
   gap: var(--space-4);
 }
 
-/* 알림 · 사용자 · 로그아웃 사이 세로 구분선 */
+/* 사용자, 로그아웃 사이 세로 구분선 */
 .divider {
   width: var(--border-width);
   height: var(--layout-header-divider-height);

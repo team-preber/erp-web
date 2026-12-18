@@ -232,22 +232,6 @@ export const router = createBrowserRouter(
                       element: <PlaceholderPage />,
                     },
 
-                    // notifications · sales-report
-                    {
-                      path: ROUTES.notifications,
-                      handle: { screenId: 'NT-01', title: '알림' } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
-                    },
-                    {
-                      path: ROUTES.salesReport,
-                      handle: {
-                        screenId: 'RP-01',
-                        title: '지점 매출',
-                        roles: PERMISSIONS['salesReport.view'],
-                      } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
-                    },
-
                     {
                       path: '*',
                       handle: { screenId: '404', title: '페이지 없음' } satisfies RouteHandle,

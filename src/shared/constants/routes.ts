@@ -30,7 +30,4 @@ export const ROUTES = {
   branchOrderDetail: (salesOrderId: string) => `/branch-orders/${salesOrderId}`,
   branchOrderReceive: (salesOrderId: string) => `/branch-orders/${salesOrderId}/receive`,
   fieldOutbound: '/field-outbound',
-
-  notifications: '/notifications',
-  salesReport: '/sales-report',
 } as const
