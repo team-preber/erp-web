@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { RotateCw } from 'lucide-react'
 import type { SalesOrderLineRow } from '@/features/salesOrders/viewmodel/useSalesOrderDetailViewModel'
 import styles from './SalesOrderLinesCard.module.css'
 
@@ -11,6 +12,13 @@ type SalesOrderLinesCardProps = {
   isArrivalMemoEmpty: boolean
   requestedTotalText: string
   approvedTotalText: string
+  // 본사 승인 대기만: 가용 재고 열, 조회 기준 안내, 새로고침, 재고 부족 합계
+  showAvailable?: boolean
+  stockNote?: string
+  isStockRefreshing?: boolean
+  onRefreshStock?: () => void
+  shortageTotalText?: string
+  isShortageTotalDanger?: boolean
 }
 
 export function SalesOrderLinesCard({
@@ -22,6 +30,12 @@ export function SalesOrderLinesCard({
   isArrivalMemoEmpty,
   requestedTotalText,
   approvedTotalText,
+  showAvailable = false,
+  stockNote = '',
+  isStockRefreshing = false,
+  onRefreshStock,
+  shortageTotalText = '',
+  isShortageTotalDanger = false,
 }: SalesOrderLinesCardProps) {
   return (
     <section className={styles.card} aria-labelledby="so-detail-lines">
@@ -30,6 +44,23 @@ export function SalesOrderLinesCard({
           요청 품목
         </h2>
         <span className={styles.countBadge}>{lineCountText} 라인</span>
+        {showAvailable && (
+          <span className={styles.stockNote}>
+            {stockNote}
+            <button
+              type="button"
+              className={styles.refresh}
+              disabled={isStockRefreshing}
+              onClick={onRefreshStock}
+            >
+              <RotateCw
+                className={clsx(styles.refreshIcon, isStockRefreshing && styles.spinning)}
+                aria-hidden
+              />
+              새로고침
+            </button>
+          </span>
+        )}
       </div>
 
       <table className={styles.table}>
@@ -47,6 +78,11 @@ export function SalesOrderLinesCard({
             <th scope="col" className={clsx(styles.th, styles.colQuantity, styles.right)}>
               요청 수량
             </th>
+            {showAvailable && (
+              <th scope="col" className={clsx(styles.th, styles.colAvailable, styles.right)}>
+                가용 재고
+              </th>
+            )}
             <th scope="col" className={clsx(styles.th, styles.colState)}>
               상태
             </th>
@@ -68,8 +104,25 @@ export function SalesOrderLinesCard({
                 <span className={styles.unit}>{line.unit}</span>
               </td>
               <td className={clsx(styles.td, styles.right, styles.bold)}>{line.quantityText}</td>
+              {showAvailable && (
+                <td className={clsx(styles.td, styles.right)}>
+                  <span className={clsx(styles.bold, line.isShort && styles.danger)}>
+                    {line.availableText}
+                  </span>
+                  {line.availableNote && (
+                    <span className={clsx(styles.availableNote, line.isShort && styles.danger)}>
+                      {line.availableNote}
+                    </span>
+                  )}
+                </td>
+              )}
               <td className={styles.td}>
-                <span className={clsx(styles.lineState, styles[line.status])}>
+                <span
+                  className={clsx(
+                    styles.lineState,
+                    line.stateTone ? styles[line.stateTone] : styles[line.status],
+                  )}
+                >
                   {line.stateText}
                 </span>
               </td>
@@ -114,6 +167,14 @@ export function SalesOrderLinesCard({
           <dt className={styles.totalLabel}>승인 합계</dt>
           <dd className={clsx(styles.totalValue, styles.primary)}>{approvedTotalText}</dd>
         </div>
+        {showAvailable && (
+          <div className={styles.total}>
+            <dt className={styles.totalLabel}>재고 부족</dt>
+            <dd className={clsx(styles.totalValue, isShortageTotalDanger && styles.danger)}>
+              {shortageTotalText}
+            </dd>
+          </div>
+        )}
       </dl>
     </section>
   )

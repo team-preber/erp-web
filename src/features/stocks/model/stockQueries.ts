@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type { StockAdjustmentRequest, StockListRequest } from '@/features/stocks/model/stock.types'
 import { stockKeys } from '@/features/stocks/model/stockKeys'
 import { stockRepository } from '@/features/stocks/model/stockRepository'
@@ -37,6 +43,24 @@ export function useCurrentStock(itemId: number, warehouseId: number) {
     queryFn: ({ signal }) => stockRepository.getCurrentQuantity(itemId, warehouseId, signal),
     staleTime: 0,
     gcTime: 0,
+  })
+}
+
+// 한 창고의 여러 부품 현재고 (발주 요청 승인 화면의 가용 재고). 부품마다 한 번씩 부른다
+// 묶어 받는 API가 생기면 여기만 바꾸면 된다
+export function useCurrentStocks(
+  itemIds: readonly number[],
+  warehouseId: number,
+  isEnabled: boolean,
+) {
+  return useQueries({
+    queries: itemIds.map((itemId) => ({
+      queryKey: stockKeys.currentQuantity(itemId, warehouseId),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        stockRepository.getCurrentQuantity(itemId, warehouseId, signal),
+      enabled: isEnabled && warehouseId > 0,
+      staleTime: 0,
+    })),
   })
 }
 

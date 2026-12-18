@@ -1,132 +1,44 @@
-import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import {
-  SALES_ORDER_DEFAULT_DAYS,
   SALES_ORDER_DEFAULT_SORT,
   SALES_ORDER_DEFAULT_STATUSES,
-  SALES_ORDER_MAX_DAYS,
   SALES_ORDER_SORT_OPTIONS,
   SALES_ORDER_STATUS,
   SALES_ORDER_STATUSES,
   type SalesOrderStatus,
 } from '@/features/salesOrders/model/salesOrder.constants'
-import type {
-  SalesOrderListRequest,
-  SalesOrderSummary,
-} from '@/features/salesOrders/model/salesOrder.types'
+import type { SalesOrderListRequest } from '@/features/salesOrders/model/salesOrder.types'
 import {
   useSalesOrderList,
   useSalesOrderOverview,
 } from '@/features/salesOrders/model/salesOrderQueries'
+import {
+  SALES_ORDER_DEFAULT_STATUS_PARAM,
+  defaultSalesOrderRange,
+  isOnlyStatus,
+  isSalesOrderSortOption,
+  kpiValueText,
+  parseSalesOrderStatuses,
+  salesOrderRangeError,
+  toSalesOrderListRow,
+  toggledStatuses,
+  type SalesOrderKpiCard,
+  type SalesOrderStatusChip,
+} from '@/features/salesOrders/viewmodel/salesOrderListShared'
 import { isApiError } from '@/shared/api/apiError'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { usePermission } from '@/shared/auth/usePermission'
 import { LIST_DEFAULT_PAGE_SIZE, toListPageSize } from '@/shared/constants/pagination'
 import { ROUTES } from '@/shared/constants/routes'
 import { useListParams } from '@/shared/hooks/useListParams'
-import { formatDateTime } from '@/shared/lib/format/date'
-import { formatNumber } from '@/shared/lib/format/number'
 
-export type BranchSalesOrderRow = {
-  id: number
-  orderNumber: string
-  href: string
-  requestedByName: string
-  // 로그인 사용자가 작성한 요청
-  isMine: boolean
-  requestedText: string
-  desiredArrivalText: string
-  // 지연이면 '지연 D+3', 아니면 ''
-  overdueText: string
-  isUrgent: boolean
-  lineCountText: string
-  status: SalesOrderStatus
-  // 도착 대기(APPROVED) 행은 옅은 배경, 반려 · 취소 행은 흐린 글자
-  isAwaitingArrival: boolean
-  isMuted: boolean
-}
-
-export type BranchSalesOrderKpiCard = {
-  key: 'active' | 'requested' | 'approved'
-  label: string
-  valueText: string
-  sub: string
-  isPressed: boolean
-  // 도착 대기가 있으면 "확인 필요" 표시
-  isFlagged: boolean
-}
-
-export type SalesOrderStatusChip = {
-  status: SalesOrderStatus
-  isPressed: boolean
-}
-
-const DATE_FORMAT = 'YYYY-MM-DD'
-const DEFAULT_STATUS_PARAM = SALES_ORDER_DEFAULT_STATUSES.join(',')
-
-function isDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && dayjs(value).isValid()
-}
-
-// 오늘 포함 90일
-function defaultRange() {
-  const today = dayjs()
-  return {
-    from: today.subtract(SALES_ORDER_DEFAULT_DAYS - 1, 'day').format(DATE_FORMAT),
-    to: today.format(DATE_FORMAT),
-  }
-}
-
-// 서버 INVALID_PERIOD와 같은 규칙. 문제가 없으면 ''
-function rangeErrorOf(from: string, to: string): string {
-  if (!isDate(from) || !isDate(to)) return '기간을 입력하세요'
-  if (dayjs(from).isAfter(dayjs(to))) return '시작일이 종료일보다 늦습니다'
-  if (dayjs(to).diff(dayjs(from), 'day') + 1 > SALES_ORDER_MAX_DAYS) {
-    return `조회 기간은 최대 ${SALES_ORDER_MAX_DAYS}일입니다`
-  }
-  return ''
-}
-
-// URL의 "REQUESTED,APPROVED" → 상태 배열 (틀린 값은 버리고, 하나도 없으면 기본값)
-function parseStatuses(value: string): SalesOrderStatus[] {
-  const picked = SALES_ORDER_STATUSES.filter((status) => value.split(',').includes(status))
-  return picked.length > 0 ? picked : [...SALES_ORDER_DEFAULT_STATUSES]
-}
-
-function isOnly(statuses: readonly SalesOrderStatus[], status: SalesOrderStatus): boolean {
-  return statuses.length === 1 && statuses[0] === status
-}
-
-function isSortOption(value: string): boolean {
-  return SALES_ORDER_SORT_OPTIONS.some((option) => option.value === value)
-}
-
-function toRow(order: SalesOrderSummary, userId: number | undefined): BranchSalesOrderRow {
-  return {
-    id: order.id,
-    orderNumber: order.orderNumber,
-    href: ROUTES.branchOrderDetail(String(order.id)),
-    requestedByName: order.requestedByName,
-    isMine: order.requestedByUserId === userId,
-    requestedText: formatDateTime(order.requestedAt),
-    desiredArrivalText: order.desiredArrivalDate,
-    // 지연 일수는 서버가 KST 기준으로 계산해 준다
-    overdueText: order.isOverdue ? `지연 D+${order.overdueDays}` : '',
-    isUrgent: order.isUrgent,
-    lineCountText: formatNumber(order.lineCount),
-    status: order.status,
-    isAwaitingArrival: order.status === SALES_ORDER_STATUS.APPROVED,
-    isMuted:
-      order.status === SALES_ORDER_STATUS.REJECTED || order.status === SALES_ORDER_STATUS.CANCELED,
-  }
-}
-
+// SO-04 지점 발주 목록. 목록 행, 기간, 상태 칩 계산은 본사 목록과 공용 (salesOrderListShared)
 export function useBranchSalesOrderListViewModel() {
   // 1. 훅
-  const range = defaultRange()
+  const range = defaultSalesOrderRange()
   const { params, setParams, resetParams } = useListParams({
     q: '',
-    status: DEFAULT_STATUS_PARAM,
+    status: SALES_ORDER_DEFAULT_STATUS_PARAM,
     // 'true'면 지연만
     overdue: '',
     from: range.from,
@@ -142,11 +54,11 @@ export function useBranchSalesOrderListViewModel() {
   const [rangeError, setRangeError] = useState('')
 
   // URL 값 검증 (틀리면 기본값)
-  const statuses = parseStatuses(params.status)
+  const statuses = parseSalesOrderStatuses(params.status)
   const isOverdueOnly = params.overdue === 'true'
-  const sort = isSortOption(params.sort) ? params.sort : SALES_ORDER_DEFAULT_SORT
+  const sort = isSalesOrderSortOption(params.sort) ? params.sort : SALES_ORDER_DEFAULT_SORT
   const size = toListPageSize(params.size)
-  const isUrlRangeValid = rangeErrorOf(params.from, params.to) === ''
+  const isUrlRangeValid = salesOrderRangeError(params.from, params.to) === ''
   const from = isUrlRangeValid ? params.from : range.from
   const to = isUrlRangeValid ? params.to : range.to
   const page = Math.max(params.page, 1)
@@ -172,33 +84,35 @@ export function useBranchSalesOrderListViewModel() {
   const isEmpty = !orderList.isPending && !orderList.isError && totalElements === 0
 
   const counts = overview.data
-  const kpiValue = (value: number | undefined) => (value === undefined ? '-' : formatNumber(value))
-  const isRequestedOnly = isOnly(statuses, SALES_ORDER_STATUS.REQUESTED) && !isOverdueOnly
-  const isApprovedOnly = isOnly(statuses, SALES_ORDER_STATUS.APPROVED) && !isOverdueOnly
-  const kpiCards: BranchSalesOrderKpiCard[] = [
+  const isRequestedOnly = isOnlyStatus(statuses, SALES_ORDER_STATUS.REQUESTED) && !isOverdueOnly
+  const isApprovedOnly = isOnlyStatus(statuses, SALES_ORDER_STATUS.APPROVED) && !isOverdueOnly
+  const kpiCards: SalesOrderKpiCard[] = [
     {
       key: 'active',
       label: '진행 중',
-      valueText: kpiValue(counts?.activeCount),
+      valueText: kpiValueText(counts?.activeCount),
       sub: 'REQUESTED + APPROVED',
       isPressed: false,
       isFlagged: false,
+      flagTone: 'info',
     },
     {
       key: 'requested',
       label: '승인 대기',
-      valueText: kpiValue(counts?.requestedCount),
+      valueText: kpiValueText(counts?.requestedCount),
       sub: 'REQUESTED, 본사 검토 중',
       isPressed: isRequestedOnly,
       isFlagged: false,
+      flagTone: 'info',
     },
     {
       key: 'approved',
       label: '도착 대기',
-      valueText: kpiValue(counts?.approvedCount),
+      valueText: kpiValueText(counts?.approvedCount),
       sub: 'APPROVED, 승인 완료 미수령 → 도착 확인',
       isPressed: isApprovedOnly,
       isFlagged: (counts?.approvedCount ?? 0) > 0,
+      flagTone: 'info',
     },
   ]
 
@@ -219,7 +133,7 @@ export function useBranchSalesOrderListViewModel() {
 
   // 잘못된 기간은 URL에 넣지 않고 안내만 한다 (입력칸은 이전 값으로 돌아감)
   const changeRange = (nextFrom: string, nextTo: string) => {
-    const error = rangeErrorOf(nextFrom, nextTo)
+    const error = salesOrderRangeError(nextFrom, nextTo)
     setRangeError(error)
     if (!error) setParams({ from: nextFrom, to: nextTo, page: 1 })
   }
@@ -231,7 +145,7 @@ export function useBranchSalesOrderListViewModel() {
 
     // KPI: '진행 중'은 처음 조건으로, 나머지는 그 상태만 보기 ↔ 다시 누르면 해제
     kpiCards,
-    pressKpi: (key: BranchSalesOrderKpiCard['key']) => {
+    pressKpi: (key: SalesOrderKpiCard['key']) => {
       if (key === 'active') reset()
       else if (key === 'requested')
         changeStatuses(
@@ -263,17 +177,13 @@ export function useBranchSalesOrderListViewModel() {
       isPressed: statuses.includes(status),
     })),
     toggleStatus: (status: SalesOrderStatus) => {
-      const isOn = statuses.includes(status)
-      if (isOn && statuses.length === 1) return
-      const next = isOn
-        ? statuses.filter((current) => current !== status)
-        : SALES_ORDER_STATUSES.filter((current) => current === status || statuses.includes(current))
-      changeStatuses(next, isOverdueOnly)
+      const next = toggledStatuses(statuses, status)
+      if (next) changeStatuses(next, isOverdueOnly)
     },
     // 상태별 건수 (완료 · 취소/거절은 서버 기준 최근 30일)
-    activeCountText: kpiValue(counts?.activeCount),
-    receivedCountText: kpiValue(counts?.receivedCount),
-    closedCountText: kpiValue(counts?.rejectedOrCanceledCount),
+    activeCountText: kpiValueText(counts?.activeCount),
+    receivedCountText: kpiValueText(counts?.receivedCount),
+    closedCountText: kpiValueText(counts?.rejectedOrCanceledCount),
     isOverdueOnly,
     clearOverdue: () => setParams({ overdue: '', page: 1 }),
 
@@ -286,7 +196,9 @@ export function useBranchSalesOrderListViewModel() {
     isSearching: orderList.isFetching,
 
     // 목록
-    rows: (orderList.data?.orders ?? []).map((order) => toRow(order, userId)),
+    rows: (orderList.data?.orders ?? []).map((order) =>
+      toSalesOrderListRow(order, userId, ROUTES.branchOrderDetail(String(order.id))),
+    ),
     isLoading: orderList.isPending,
     isError: orderList.isError,
     errorMessage: isApiError(orderList.error)

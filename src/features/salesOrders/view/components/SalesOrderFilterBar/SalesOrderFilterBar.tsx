@@ -5,12 +5,28 @@ import {
   SALES_ORDER_KEYWORD_MAX_LENGTH,
   type SalesOrderStatus,
 } from '@/features/salesOrders/model/salesOrder.constants'
-import type { SalesOrderStatusChip } from '@/features/salesOrders/viewmodel/useBranchSalesOrderListViewModel'
-import { Button, Select, type SelectOption } from '@/shared/ui'
-import styles from './BranchSalesOrderFilterBar.module.css'
+import type { SalesOrderStatusChip } from '@/features/salesOrders/viewmodel/salesOrderListShared'
+import {
+  Button,
+  SearchSelect,
+  Select,
+  type SearchSelectOption,
+  type SelectOption,
+} from '@/shared/ui'
+import styles from './SalesOrderFilterBar.module.css'
 
-type BranchSalesOrderFilterBarProps = {
+// 본사 목록만: 요청 지점 선택 (지점 목록은 넘기지 않는다)
+type BranchFilter = {
+  value: string
+  options: readonly SearchSelectOption[]
+  isLoading: boolean
+  isError: boolean
+  onChange: (branch: string) => void
+}
+
+type SalesOrderFilterBarProps = {
   keyword: string
+  branchFilter?: BranchFilter
   from: string
   to: string
   rangeError: string
@@ -32,8 +48,10 @@ type BranchSalesOrderFilterBarProps = {
   onReset: () => void
 }
 
-export function BranchSalesOrderFilterBar({
+// 발주 요청 목록 검색, 필터 (본사 목록, 지점 목록 공용)
+export function SalesOrderFilterBar({
   keyword,
+  branchFilter,
   from,
   to,
   rangeError,
@@ -53,7 +71,7 @@ export function BranchSalesOrderFilterBar({
   onOverdueClear,
   onSortChange,
   onReset,
-}: BranchSalesOrderFilterBarProps) {
+}: SalesOrderFilterBarProps) {
   // 3. 핸들러
   // form submit으로 검색 버튼 클릭과 검색어 Enter를 함께 처리
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -80,6 +98,20 @@ export function BranchSalesOrderFilterBar({
         <Button type="submit" disabled={isSearching}>
           검색
         </Button>
+        {branchFilter && (
+          <SearchSelect
+            aria-label="요청 지점"
+            className={styles.branch}
+            options={branchFilter.options}
+            value={branchFilter.value}
+            onValueChange={branchFilter.onChange}
+            searchPlaceholder="지점명 검색"
+            emptyText="일치하는 지점이 없습니다"
+            footerNote="비활성 지점의 지난 요청도 조회됩니다"
+            isLoading={branchFilter.isLoading}
+            isError={branchFilter.isError}
+          />
+        )}
         <div className={styles.period}>
           <span className={styles.label}>요청일</span>
           <input
