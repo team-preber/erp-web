@@ -26,11 +26,26 @@
     box-shadow: inset var(--focus-ring);
 }
 
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-2);
+}
+
+/* 메뉴 그룹 제목 (메뉴, 관리, 마스터, 재고, 구매/발주) */
+.groupTitle {
+    padding: 0 var(--space-3);
+    margin-bottom: var(--space-1);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+}
+
 .menuList {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    padding: var(--space-3) var(--space-2);
 }
 
 .menuLink {

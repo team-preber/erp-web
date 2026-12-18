@@ -76,9 +76,7 @@ src/
 | inventory | IV-01~03 | 2 |
 | purchase-orders | PO-01~03 | 2 |
 | sales-orders | SO-01~07 (SO-02 상세는 본사 · 지점 공용, SO-07 현장 출고 등록) | 2 |
-| notifications | NT-01, 헤더 알림 드롭다운(공개) | 2 |
 | dashboard | DA-01 · DA-02 | 3 |
-| sales-report | RP-01 | 3 |
 
 **이름 규칙**: 도메인 폴더는 복수형 kebab-case, 파일 접두어는 단수형 camelCase(긴 이름은 po · so), 컴포넌트 · 페이지는 PascalCase 폴더
 
