@@ -91,14 +91,9 @@ export function BranchSalesOrderCreatePage() {
               </span>
             )}
           </div>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={vm.isAddDisabled}
-            onClick={vm.openAddPicker}
-          >
+          <Button type="button" disabled={vm.isAddDisabled} onClick={vm.openAddPicker}>
             <Search className={styles.buttonIcon} aria-hidden />
-            부품 검색, 라인 추가
+            부품 추가
           </Button>
         </div>
 
@@ -200,7 +195,7 @@ export function BranchSalesOrderCreatePage() {
           </table>
           {vm.rows.length === 0 && (
             <p className={styles.empty}>
-              '부품 검색, 라인 추가'로 요청할 부품을 추가하세요. (요청 제출에는 1라인 이상 필요)
+              '부품 추가'로 요청할 부품을 넣으세요. (요청 제출에는 1라인 이상 필요)
             </p>
           )}
         </div>

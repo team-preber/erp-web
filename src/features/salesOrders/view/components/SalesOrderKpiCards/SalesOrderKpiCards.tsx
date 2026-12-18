@@ -7,7 +7,7 @@ type SalesOrderKpiCardsProps = {
   onPress: (key: SalesOrderKpiCard['key']) => void
 }
 
-// 상단 KPI (지점 3개, 본사 4개). 누르면 상태 필터가 바로 바뀐다
+// 상단 KPI (지점 3개, 본사 4개). 누르면 그 조건만 + 기간 365일로 보고, 다시 누르면 처음 조건으로
 export function SalesOrderKpiCards({ cards, onPress }: SalesOrderKpiCardsProps) {
   return (
     <section className={styles.grid} aria-label="발주 요청 요약">
@@ -21,14 +21,8 @@ export function SalesOrderKpiCards({ cards, onPress }: SalesOrderKpiCardsProps) 
             card.isFlagged && styles[card.flagTone],
             card.isPressed && styles.pressed,
           )}
-          aria-pressed={card.key === 'active' ? undefined : card.isPressed}
-          title={
-            card.key === 'active'
-              ? '처음 조건으로'
-              : card.isPressed
-                ? '상태 필터 해제'
-                : `${card.label}만 보기`
-          }
+          aria-pressed={card.isPressed}
+          title={card.isPressed ? '처음 조건으로' : `${card.label}만 보기`}
           onClick={() => onPress(card.key)}
         >
           <span className={styles.label}>

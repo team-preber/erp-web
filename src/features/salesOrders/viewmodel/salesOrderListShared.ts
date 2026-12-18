@@ -56,6 +56,12 @@ export type SalesOrderStatusChip = {
 const DATE_FORMAT = 'YYYY-MM-DD'
 export const SALES_ORDER_DEFAULT_STATUS_PARAM = SALES_ORDER_DEFAULT_STATUSES.join(',')
 
+// '진행 중' KPI · 지연 기준 = 요청 + 승인 (overview activeCount와 같은 기준)
+export const SALES_ORDER_ACTIVE_STATUSES: readonly SalesOrderStatus[] = [
+  SALES_ORDER_STATUS.REQUESTED,
+  SALES_ORDER_STATUS.APPROVED,
+]
+
 function isDate(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && dayjs(value).isValid()
 }
@@ -65,6 +71,15 @@ export function defaultSalesOrderRange() {
   const today = dayjs()
   return {
     from: today.subtract(SALES_ORDER_DEFAULT_DAYS - 1, 'day').format(DATE_FORMAT),
+    to: today.format(DATE_FORMAT),
+  }
+}
+
+// 오늘 포함 365일 (서버가 받는 최대 기간). KPI는 기간과 상관없이 세므로, 카드를 누르면 이 기간으로 넓힌다
+export function widestSalesOrderRange() {
+  const today = dayjs()
+  return {
+    from: today.subtract(SALES_ORDER_MAX_DAYS - 1, 'day').format(DATE_FORMAT),
     to: today.format(DATE_FORMAT),
   }
 }
@@ -83,6 +98,14 @@ export function salesOrderRangeError(from: string, to: string): string {
 export function parseSalesOrderStatuses(value: string): SalesOrderStatus[] {
   const picked = SALES_ORDER_STATUSES.filter((status) => value.split(',').includes(status))
   return picked.length > 0 ? picked : [...SALES_ORDER_DEFAULT_STATUSES]
+}
+
+// 고른 상태가 target과 정확히 같은지 (순서 무관)
+export function isSameStatuses(
+  statuses: readonly SalesOrderStatus[],
+  target: readonly SalesOrderStatus[],
+): boolean {
+  return statuses.length === target.length && target.every((status) => statuses.includes(status))
 }
 
 export function isOnlyStatus(

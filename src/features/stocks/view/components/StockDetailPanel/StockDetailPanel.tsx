@@ -147,53 +147,55 @@ export function StockDetailPanel({ itemId, canAdjust, onAdjust }: StockDetailPan
           </div>
         </div>
 
-        <section>
-          <div className={styles.sectionHead}>
-            <h3 className={styles.sectionTitle}>창고별 재고</h3>
+        {vm.isWarehouseSectionVisible && (
+          <section>
+            <div className={styles.sectionHead}>
+              <h3 className={styles.sectionTitle}>창고별 재고</h3>
+              {vm.hasBranchToggle && (
+                <button
+                  type="button"
+                  className={styles.headToggle}
+                  aria-expanded={vm.isBranchOpen}
+                  aria-controls={BRANCH_LIST_ID}
+                  aria-label={vm.isBranchOpen ? '지점 재고 접기' : '지점 재고 펼치기'}
+                  onClick={vm.toggleBranch}
+                >
+                  지점 {vm.branchCount}곳
+                  <ChevronRight
+                    className={clsx(styles.chevron, vm.isBranchOpen && styles.chevronRight)}
+                    aria-hidden
+                  />
+                </button>
+              )}
+            </div>
+            {vm.hasWarehouses ? (
+              <WarehouseStockTable rows={vm.warehouseRows} hasHeader />
+            ) : (
+              <p className={styles.emptyText}>재고가 있는 창고가 없습니다</p>
+            )}
+            {vm.isBranchOpen && (
+              <div id={BRANCH_LIST_ID} className={styles.branchList}>
+                <div className={styles.branchHead}>지점</div>
+                <WarehouseStockTable rows={vm.branchRows} hasHeader={false} />
+              </div>
+            )}
             {vm.hasBranchToggle && (
               <button
                 type="button"
-                className={styles.headToggle}
+                className={styles.footToggle}
                 aria-expanded={vm.isBranchOpen}
                 aria-controls={BRANCH_LIST_ID}
-                aria-label={vm.isBranchOpen ? '지점 재고 접기' : '지점 재고 펼치기'}
                 onClick={vm.toggleBranch}
               >
-                지점 {vm.branchCount}곳
-                <ChevronRight
-                  className={clsx(styles.chevron, vm.isBranchOpen && styles.chevronRight)}
+                {vm.isBranchOpen ? '지점 접기' : `지점 ${vm.branchCount}곳 펼치기`}
+                <ChevronDown
+                  className={clsx(styles.chevron, vm.isBranchOpen && styles.chevronUp)}
                   aria-hidden
                 />
               </button>
             )}
-          </div>
-          {vm.hasWarehouses ? (
-            <WarehouseStockTable rows={vm.warehouseRows} hasHeader />
-          ) : (
-            <p className={styles.emptyText}>재고가 있는 창고가 없습니다</p>
-          )}
-          {vm.isBranchOpen && (
-            <div id={BRANCH_LIST_ID} className={styles.branchList}>
-              <div className={styles.branchHead}>지점</div>
-              <WarehouseStockTable rows={vm.branchRows} hasHeader={false} />
-            </div>
-          )}
-          {vm.hasBranchToggle && (
-            <button
-              type="button"
-              className={styles.footToggle}
-              aria-expanded={vm.isBranchOpen}
-              aria-controls={BRANCH_LIST_ID}
-              onClick={vm.toggleBranch}
-            >
-              {vm.isBranchOpen ? '지점 접기' : `지점 ${vm.branchCount}곳 펼치기`}
-              <ChevronDown
-                className={clsx(styles.chevron, vm.isBranchOpen && styles.chevronUp)}
-                aria-hidden
-              />
-            </button>
-          )}
-        </section>
+          </section>
+        )}
 
         <section>
           <div className={styles.sectionHead}>

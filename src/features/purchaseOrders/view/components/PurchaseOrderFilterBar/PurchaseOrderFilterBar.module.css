@@ -108,6 +108,7 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-secondary);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -140,6 +141,7 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   color: var(--color-danger);
+  white-space: nowrap;
   cursor: pointer;
 }
 

@@ -10,3 +10,8 @@ body {
     font-family: var(--font-family-base);
     -webkit-font-smoothing: antialiased;
 }
+
+/* 날짜 입력은 숫자 폭을 같게 해 날짜가 바뀌어도 칸 너비가 그대로다 */
+input[type='date'] {
+    font-variant-numeric: tabular-nums;
+}

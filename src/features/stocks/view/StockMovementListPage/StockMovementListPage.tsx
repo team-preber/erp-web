@@ -2,7 +2,7 @@ import { StockMovementDetailModal } from '@/features/stocks/view/components/Stoc
 import { StockMovementFilterBar } from '@/features/stocks/view/components/StockMovementFilterBar/StockMovementFilterBar'
 import { StockMovementTable } from '@/features/stocks/view/components/StockMovementTable/StockMovementTable'
 import { useStockMovementListViewModel } from '@/features/stocks/viewmodel/useStockMovementListViewModel'
-import { ListCard } from '@/shared/ui'
+import { Badge, ListCard } from '@/shared/ui'
 import styles from './StockMovementListPage.module.css'
 
 export function StockMovementListPage() {
@@ -12,11 +12,13 @@ export function StockMovementListPage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <h1 className={styles.title}>재고 이력</h1>
+        {vm.branchScopeName && <Badge tone="primary">{vm.branchScopeName}</Badge>}
       </div>
 
       <StockMovementFilterBar
         keyword={vm.keywordDraft}
         itemSku={vm.itemSku}
+        canFilterWarehouse={vm.canFilterWarehouse}
         warehouse={vm.warehouse}
         warehouseOptions={vm.warehouseOptions}
         warehouseNote={vm.warehouseNote}

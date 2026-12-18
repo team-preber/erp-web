@@ -75,9 +75,9 @@ export function useStockDetailPanelViewModel(itemId: number | null) {
     1,
     ...warehouses.map((warehouse) => Math.max(warehouse.currentQuantity, warehouse.safetyQuantity)),
   )
-  // 지점 역할은 자기 지점 창고만 오므로 바로 보여 주고, 본사 역할은 권역 창고 먼저 + 지점은 펼치기
-  const mainWarehouses = isBranch ? warehouses : warehouses.filter((warehouse) => warehouse.isHq)
-  const branchWarehouses = isBranch ? [] : warehouses.filter((warehouse) => !warehouse.isHq)
+  // 본사 역할만: 권역 창고 먼저 + 지점은 펼치기. 지점 역할은 자기 지점 한 줄뿐이라 위 합계와 같아 영역을 숨긴다
+  const mainWarehouses = warehouses.filter((warehouse) => warehouse.isHq)
+  const branchWarehouses = warehouses.filter((warehouse) => !warehouse.isHq)
   const hasBranchToggle = branchWarehouses.length > 0
 
   return {
@@ -98,7 +98,8 @@ export function useStockDetailPanelViewModel(itemId: number | null) {
     totalSafetyText: formatNumber(data?.totalSafetyQuantity ?? 0),
     isTotalShort: data ? data.totalCurrentQuantity < data.totalSafetyQuantity : false,
 
-    // 창고별 재고
+    // 창고별 재고 (본사 역할만)
+    isWarehouseSectionVisible: !isBranch,
     warehouseRows: mainWarehouses.map((warehouse) => toWarehouseRow(warehouse, maxQuantity)),
     branchRows: isBranchOpen
       ? branchWarehouses.map((warehouse) => toWarehouseRow(warehouse, maxQuantity))

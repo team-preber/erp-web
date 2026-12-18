@@ -52,6 +52,8 @@
     /* Layout */
     --layout-header-height: 64px;  /* AppHeader 디자인 */
     --layout-sidebar-width: 240px; /* 로고 칸 폭 = 사이드바 폭 */
+    --layout-min-width: 1280px;    /* 이보다 좁은 창은 가로 스크롤 (요소가 겹치지 않게) */
+    --layout-min-height: 720px;    /* 이보다 낮은 창은 세로 스크롤 (표 영역이 사라지지 않게) */
     --layout-logo-width: 156px;    /* 상단 좌측 로고 */
     --layout-logo-padding-x: 20px;
     --layout-header-divider-height: 20px; /* 상단바 우측 구분선 */

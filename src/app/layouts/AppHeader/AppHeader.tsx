@@ -1,17 +1,26 @@
 import { Link } from 'react-router'
 import { LogOut, UserRound } from 'lucide-react'
 import { ROUTES } from '@/shared/constants/routes'
+import { Badge } from '@/shared/ui'
 import styles from './AppHeader.module.css'
 
 type AppHeaderProps = {
   title: string
   userName: string
+  /** 이름 오른쪽 권한 배지 (예: 지점 매니저) */
+  roleLabel: string
   /** 프로필 사진 주소. 없으면 기본 사람 아이콘을 보여 준다 */
   profileImageUrl?: string
   onLogout: () => void
 }
 
-export function AppHeader({ title, userName, profileImageUrl, onLogout }: AppHeaderProps) {
+export function AppHeader({
+  title,
+  userName,
+  roleLabel,
+  profileImageUrl,
+  onLogout,
+}: AppHeaderProps) {
   return (
     <header className={styles.header}>
       <h1 className={styles.title}>{title}</h1>
@@ -25,6 +34,7 @@ export function AppHeader({ title, userName, profileImageUrl, onLogout }: AppHea
             )}
           </span>
           <span className={styles.userName}>{userName}</span>
+          <Badge tone="primary">{roleLabel}</Badge>
         </Link>
         <span className={styles.divider} aria-hidden />
         <button type="button" className={styles.logoutButton} onClick={onLogout}>
