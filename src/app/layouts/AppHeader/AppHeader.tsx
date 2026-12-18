@@ -4,8 +4,8 @@ import { ROUTES } from '@/shared/constants/routes'
 import { Badge } from '@/shared/ui'
 import styles from './AppHeader.module.css'
 
+// 화면 제목은 각 화면 본문에 있으니 헤더에는 사용자 정보와 로그아웃만 둔다
 type AppHeaderProps = {
-  title: string
   userName: string
   /** 이름 오른쪽 권한 배지 (예: 지점 매니저) */
   roleLabel: string
@@ -14,16 +14,9 @@ type AppHeaderProps = {
   onLogout: () => void
 }
 
-export function AppHeader({
-  title,
-  userName,
-  roleLabel,
-  profileImageUrl,
-  onLogout,
-}: AppHeaderProps) {
+export function AppHeader({ userName, roleLabel, profileImageUrl, onLogout }: AppHeaderProps) {
   return (
     <header className={styles.header}>
-      <h1 className={styles.title}>{title}</h1>
       <div className={styles.actions}>
         <Link to={ROUTES.myPage} className={styles.user} title="마이페이지로 이동">
           <span className={styles.avatar} aria-hidden>

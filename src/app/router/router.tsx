@@ -104,11 +104,7 @@ export const router = createBrowserRouter(
                     },
                     {
                       path: ROUTES.warehouses,
-                      handle: {
-                        screenId: 'WH-01',
-                        title: '창고 관리',
-                        branchTitle: '창고 목록',
-                      } satisfies RouteHandle,
+                      handle: { screenId: 'WH-01', title: '창고 관리' } satisfies RouteHandle,
                       element: <WarehouseListPage />,
                     },
                     {

@@ -1,12 +1,9 @@
 import type { UIMatch } from 'react-router'
-import { isBranchRole } from '@/shared/auth/permissions'
 import type { Role } from '@/shared/auth/permissions'
 
 export type RouteHandle = {
     screenId: string
     title: string
-    // 지점 계정에서 쓰는 제목. 메뉴 이름(branchLabel)과 맞춘다
-    branchTitle?: string
     roles?: readonly Role[]
 }
 
@@ -24,14 +21,6 @@ function isRouteHandle(handle: unknown): handle is RouteHandle {
 export function getRouteHandle(matches: UIMatch[]): RouteHandle | undefined {
     const handles = matches.map((match) => match.handle).filter(isRouteHandle)
     return handles.at(-1)
-}
-
-// 일치한 라우트 중 가장 안쪽 화면의 title. 지점 계정은 branchTitle이 있으면 그것. 없으면 빈 문자열
-export function getRouteTitle(matches: UIMatch[], role?: Role): string {
-    const handle = getRouteHandle(matches)
-    if (!handle) return ''
-    if (role && isBranchRole(role) && handle.branchTitle) return handle.branchTitle
-    return handle.title
 }
 
 // 일치한 라우트 중 가장 안쪽 화면의 허용 역할. 지정하지 않았으면 undefined (로그인만 하면 접근 가능)
