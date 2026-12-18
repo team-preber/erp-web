@@ -17,7 +17,7 @@ export function AppLayout() {
   const logout = useLogout()
 
   // 2. 계산값
-  const title = getRouteTitle(matches)
+  const title = getRouteTitle(matches, user?.role)
 
   // 3. 핸들러
   const handleLogout = () => {
