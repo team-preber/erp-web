@@ -175,21 +175,18 @@ export function useStockMovementListViewModel() {
   const [isRangeCorrected, setIsRangeCorrected] = useState(false)
   const [detailId, setDetailId] = useState<number | null>(null)
 
-  // 본사 역할은 비활성 포함 전체 창고, 지점 역할은 내 소속 창고만
+  // 본사 역할은 비활성 포함 전체 창고를 선택지로. 지점 역할은 서버가 자기 지점만 주므로 창고 필터 없이 지점명만 표시
   const allWarehouses = useAllWarehouses(user !== null && !isBranch)
   const myWarehouse = useMyWarehouse(isBranch)
-  const warehouseQuery = isBranch ? myWarehouse : allWarehouses
-  const warehouseList: Warehouse[] = isBranch
-    ? myWarehouse.data
-      ? [myWarehouse.data]
-      : []
-    : (allWarehouses.data ?? [])
+  const warehouseList: Warehouse[] = allWarehouses.data ?? []
 
   const type = isTypeFilter(params.type) ? params.type : STOCK_MOVEMENT_TYPE_FILTER.ALL
   const { field: sortField, direction: sortDirection } = parseSort(params.sort)
   const sort = `${sortField},${sortDirection}`
   const size = toListPageSize(params.size)
-  const warehouseId = /^\d+$/.test(params.warehouse) ? Number(params.warehouse) : undefined
+  // 지점 역할은 URL에 창고가 남아 있어도 보내지 않는다 (다른 창고면 서버가 404)
+  const warehouseId =
+    !isBranch && /^\d+$/.test(params.warehouse) ? Number(params.warehouse) : undefined
   const itemId = /^[1-9]\d*$/.test(params.itemId) ? Number(params.itemId) : undefined
   const to = isDate(params.to) ? params.to : range.to
   const from = isDate(params.from) ? clampFrom(params.from, to) : range.from
@@ -244,13 +241,14 @@ export function useStockMovementListViewModel() {
     clearItemSku: () => setParams({ itemId: '', itemSku: '', page: 1 }),
 
     // 창고 (하나만, 창고명 검색)
+    // 창고 필터는 본사 역할만. 지점 역할은 제목 옆에 지점명
+    canFilterWarehouse: !isBranch,
+    branchScopeName: isBranch ? (myWarehouse.data?.name ?? '') : '',
     warehouse: warehouseId === undefined ? ALL_WAREHOUSES : String(warehouseId),
     warehouseOptions: toWarehouseOptions(warehouseList),
-    warehouseNote: isBranch
-      ? '자기 지점 창고만 표시됩니다'
-      : '비활성 창고의 지난 이력도 조회됩니다',
-    isWarehouseLoading: warehouseQuery.isPending && warehouseQuery.fetchStatus !== 'idle',
-    isWarehouseError: warehouseQuery.isError,
+    warehouseNote: '비활성 창고의 지난 이력도 조회됩니다',
+    isWarehouseLoading: allWarehouses.isPending && allWarehouses.fetchStatus !== 'idle',
+    isWarehouseError: allWarehouses.isError,
     changeWarehouse: (nextWarehouse: string) => setParams({ warehouse: nextWarehouse, page: 1 }),
 
     // 유형 (하나만)
