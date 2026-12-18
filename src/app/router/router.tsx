@@ -21,6 +21,7 @@ import { VendorDetailPage, VendorListPage } from '@/features/vendors'
 import { WarehouseListPage } from '@/features/warehouses'
 import { UserDetailPage, UserListPage } from '@/features/users'
 import {
+  BranchSalesOrderCreatePage,
   BranchSalesOrderListPage,
   SalesOrderDetailPage,
   SalesOrderListPage,
@@ -193,7 +194,7 @@ export const router = createBrowserRouter(
                         title: '발주 요청 등록',
                         roles: PERMISSIONS['branchOrder.create'],
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <BranchSalesOrderCreatePage />,
                     },
                     {
                       path: ROUTES.branchOrderDetail(':salesOrderId'),
