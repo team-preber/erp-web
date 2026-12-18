@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
   SALES_ORDER_DEFAULT_SORT,
-  SALES_ORDER_DEFAULT_STATUSES,
   SALES_ORDER_SORT_OPTIONS,
   SALES_ORDER_STATUS,
   SALES_ORDER_STATUS_LABEL,
@@ -14,15 +13,18 @@ import {
   useSalesOrderOverview,
 } from '@/features/salesOrders/model/salesOrderQueries'
 import {
+  SALES_ORDER_ACTIVE_STATUSES,
   SALES_ORDER_DEFAULT_STATUS_PARAM,
   defaultSalesOrderRange,
   isOnlyStatus,
+  isSameStatuses,
   isSalesOrderSortOption,
   kpiValueText,
   parseSalesOrderStatuses,
   salesOrderRangeError,
   toSalesOrderListRow,
   toggledStatuses,
+  widestSalesOrderRange,
   type SalesOrderKpiCard,
   type SalesOrderStatusChip,
 } from '@/features/salesOrders/viewmodel/salesOrderListShared'
@@ -38,12 +40,6 @@ import type { SearchSelectOption } from '@/shared/ui'
 
 // 지점 필터 '전체'
 const ALL = ''
-
-// 지연 카드: 도착 전(요청, 승인) 중 도착 희망일이 지난 건
-const OPEN_STATUSES: readonly SalesOrderStatus[] = [
-  SALES_ORDER_STATUS.REQUESTED,
-  SALES_ORDER_STATUS.APPROVED,
-]
 
 // 지점 창고 (비활성 지점은 흐리게 맨 아래, 지난 요청 조회용)
 function toBranchOptions(warehouses: readonly Warehouse[]): SearchSelectOption[] {
@@ -119,12 +115,13 @@ export function useSalesOrderListViewModel() {
   const counts = overview.data
   const isRequestedOnly = isOnlyStatus(statuses, SALES_ORDER_STATUS.REQUESTED) && !isOverdueOnly
   const isApprovedOnly = isOnlyStatus(statuses, SALES_ORDER_STATUS.APPROVED) && !isOverdueOnly
+  const isActiveOnly = isSameStatuses(statuses, SALES_ORDER_ACTIVE_STATUSES) && !isOverdueOnly
   const kpiCards: SalesOrderKpiCard[] = [
     {
       key: 'active',
       label: '진행 중',
       valueText: kpiValueText(counts?.activeCount),
-      isPressed: false,
+      isPressed: isActiveOnly,
       isFlagged: false,
       flagTone: 'info',
     },
@@ -169,6 +166,31 @@ export function useSalesOrderListViewModel() {
   const changeStatuses = (next: readonly SalesOrderStatus[], nextOverdue: boolean) =>
     setParams({ status: next.join(','), overdue: nextOverdue ? 'true' : '', page: 1 })
 
+  // KPI는 기간과 상관없이 세므로, 카드를 누르면 그 조건만 + 기간을 최대(365일)로 넓혀 숫자와 목록을 맞춘다
+  const showKpiStatuses = (next: readonly SalesOrderStatus[], nextOverdue: boolean) => {
+    const widest = widestSalesOrderRange()
+    setRangeError('')
+    setParams({
+      status: next.join(','),
+      overdue: nextOverdue ? 'true' : '',
+      from: widest.from,
+      to: widest.to,
+      page: 1,
+    })
+  }
+
+  // 눌린 카드를 다시 누르면 상태 · 기간만 처음으로 (지점 · 검색어는 유지)
+  const clearKpi = () => {
+    setRangeError('')
+    setParams({
+      status: SALES_ORDER_DEFAULT_STATUS_PARAM,
+      overdue: '',
+      from: range.from,
+      to: range.to,
+      page: 1,
+    })
+  }
+
   // 잘못된 기간은 URL에 넣지 않고 안내만 한다 (입력칸은 이전 값으로 돌아감)
   const changeRange = (nextFrom: string, nextTo: string) => {
     const error = salesOrderRangeError(nextFrom, nextTo)
@@ -177,22 +199,20 @@ export function useSalesOrderListViewModel() {
   }
 
   return {
-    // KPI: '진행 중'은 처음 조건으로, 나머지는 그 조건만 보기 ↔ 다시 누르면 해제
+    // KPI: 그 조건만 + 기간 365일로 보기 ↔ 다시 누르면 상태 · 기간만 처음으로
     kpiCards,
     pressKpi: (key: SalesOrderKpiCard['key']) => {
-      if (key === 'active') reset()
-      else if (key === 'requested')
-        changeStatuses(
-          isRequestedOnly ? SALES_ORDER_DEFAULT_STATUSES : [SALES_ORDER_STATUS.REQUESTED],
-          false,
-        )
-      else if (key === 'approved')
-        changeStatuses(
-          isApprovedOnly ? SALES_ORDER_DEFAULT_STATUSES : [SALES_ORDER_STATUS.APPROVED],
-          false,
-        )
-      else
-        changeStatuses(isOverdueOnly ? SALES_ORDER_DEFAULT_STATUSES : OPEN_STATUSES, !isOverdueOnly)
+      if (key === 'active') {
+        if (isActiveOnly) clearKpi()
+        else showKpiStatuses(SALES_ORDER_ACTIVE_STATUSES, false)
+      } else if (key === 'requested') {
+        if (isRequestedOnly) clearKpi()
+        else showKpiStatuses([SALES_ORDER_STATUS.REQUESTED], false)
+      } else if (key === 'approved') {
+        if (isApprovedOnly) clearKpi()
+        else showKpiStatuses([SALES_ORDER_STATUS.APPROVED], false)
+      } else if (isOverdueOnly) clearKpi()
+      else showKpiStatuses(SALES_ORDER_ACTIVE_STATUSES, true)
     },
 
     // 검색 (검색 버튼 · Enter로 적용)
