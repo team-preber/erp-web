@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Search, X } from 'lucide-react'
+import { ArrowRight, Search, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { PurchaseOrderItemPicker } from '@/features/purchaseOrders/view/components/PurchaseOrderItemPicker/PurchaseOrderItemPicker'
 import { usePurchaseOrderCreateViewModel } from '@/features/purchaseOrders/viewmodel/usePurchaseOrderCreateViewModel'
@@ -41,21 +41,6 @@ export function PurchaseOrderCreatePage() {
           </h2>
         </div>
         <div className={styles.infoGrid}>
-          <FormField
-            label="납품 창고"
-            htmlFor="po-create-warehouse"
-            isRequired
-            error={vm.warehouseError}
-          >
-            <Select
-              id="po-create-warehouse"
-              options={vm.warehouseOptions}
-              value={vm.warehouseId}
-              onValueChange={vm.changeWarehouse}
-              isInvalid={Boolean(vm.warehouseError)}
-              disabled={vm.isBusy}
-            />
-          </FormField>
           <FormField label="공급사" htmlFor="po-create-vendor" isRequired error={vm.vendorError}>
             <SearchSelect
               id="po-create-vendor"
@@ -68,6 +53,28 @@ export function PurchaseOrderCreatePage() {
               isLoading={vm.isVendorLoading}
               isError={vm.isVendorError}
               isInvalid={Boolean(vm.vendorError)}
+              disabled={vm.isBusy}
+            />
+          </FormField>
+          {/* 공급사에서 납품 창고로 물품이 들어온다는 흐름 표시 */}
+          <div className={styles.flowArrow} aria-hidden>
+            <span className={styles.flowArrowSpacer}>&nbsp;</span>
+            <span className={styles.flowArrowIcon}>
+              <ArrowRight className={styles.buttonIcon} />
+            </span>
+          </div>
+          <FormField
+            label="납품 창고"
+            htmlFor="po-create-warehouse"
+            isRequired
+            error={vm.warehouseError}
+          >
+            <Select
+              id="po-create-warehouse"
+              options={vm.warehouseOptions}
+              value={vm.warehouseId}
+              onValueChange={vm.changeWarehouse}
+              isInvalid={Boolean(vm.warehouseError)}
               disabled={vm.isBusy}
             />
           </FormField>
@@ -85,6 +92,7 @@ export function PurchaseOrderCreatePage() {
           <FormField
             label="메모"
             htmlFor="po-create-memo"
+            className={styles.lastColumn}
             labelNote="(선택)"
             error={vm.memoError}
             counter={vm.memoCounter}
@@ -122,14 +130,9 @@ export function PurchaseOrderCreatePage() {
                 납품 창고를 먼저 선택해야 부품을 검색할 수 있습니다
               </span>
             )}
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={vm.isAddDisabled}
-              onClick={vm.openAddPicker}
-            >
+            <Button type="button" disabled={vm.isAddDisabled} onClick={vm.openAddPicker}>
               <Search className={styles.buttonIcon} aria-hidden />
-              부품 검색, 라인 추가
+              부품 추가
             </Button>
           </div>
         </div>
@@ -250,7 +253,7 @@ export function PurchaseOrderCreatePage() {
             </tbody>
           </table>
           {vm.rows.length === 0 && (
-            <p className={styles.empty}>'부품 검색, 라인 추가'로 주문할 부품을 추가하세요.</p>
+            <p className={styles.empty}>'부품 추가'로 주문할 부품을 넣으세요.</p>
           )}
         </div>
 

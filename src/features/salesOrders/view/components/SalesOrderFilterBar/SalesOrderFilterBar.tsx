@@ -126,11 +126,6 @@ export function SalesOrderFilterBar({
             onChange={(event) => onToChange(event.target.value)}
           />
         </div>
-        {rangeError && (
-          <p className={styles.error} role="alert">
-            {rangeError}
-          </p>
-        )}
         <Select
           aria-label="정렬"
           className={styles.sort}
@@ -163,6 +158,12 @@ export function SalesOrderFilterBar({
             지연만
             <X className={styles.chipIcon} aria-label="지연 필터 해제" />
           </button>
+        )}
+        {/* 기간 오류는 높이가 고정된 둘째 줄 오른쪽에 둔다 (첫 줄에 끼면 검색창 폭이 바뀐다) */}
+        {rangeError && (
+          <p className={styles.error} role="alert">
+            {rangeError}
+          </p>
         )}
       </div>
     </form>
