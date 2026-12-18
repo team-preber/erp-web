@@ -1,8 +1,9 @@
 /*
  * erp-web(프론트엔드) CI 파이프라인
- * - 브랜치(main, develop), PR: 의존성 설치 → lint -> 타입 체크 + 빌드
+ * - 브랜치(main, dev), PR: 의존성 설치 -> lint -> 타입 체크 + 빌드
+ * - dev 브랜치: 정적 파일 이미지 빌드 -> ECR 푸시 -> 배포 EC2에 자동 배포
  * - Node는 Jenkins NodeJS 플러그인에 등록한 node24.24 도구를 사용
- * - 정적 파일 이미지 빌드/ECR 푸시/배포 단계는 ERP-110에서 추가 예정
+ * - ECR_REGISTRY, APP_HOST는 Jenkins 전역 환경 변수, erp-app-ssh는 Jenkins 자격 증명
  * 체크아웃은 Organization Folder가 자동으로 하므로 별도 단계 불필요.
  */
 pipeline {
@@ -27,6 +28,8 @@ pipeline {
     environment {
         // CI 환경임을 도구들에 알림 (대화형 프롬프트,진행률 표시 비활성화)
         CI = 'true'
+        // ECR 레포 이름이자 배포 스크립트에 넘기는 서비스 이름
+        SERVICE_NAME = 'erp-web'
     }
 
     stages {
@@ -49,6 +52,36 @@ pipeline {
             steps {
                 // build 스크립트 = tsc -b(타입 체크) && vite build(번들링)
                 sh 'npm run build'
+            }
+        }
+
+        stage('Docker Build & Push') {
+            when { branch 'dev' }
+            steps {
+                script {
+                    // 이미지 태그는 커밋 SHA 앞 12자리
+                    String tag = env.GIT_COMMIT.take(12)
+                    String image = "${env.ECR_REGISTRY}/${env.SERVICE_NAME}:${tag}"
+                    // ECR 태그가 Immutable이라 같은 커밋을 다시 빌드하면 push가 실패하므로 건너뜀
+                    int exists = sh(script: "docker manifest inspect ${image} > /dev/null 2>&1", returnStatus: true)
+                    if (exists == 0) {
+                        echo "${image} 이미 존재하여 건너뜀"
+                    } else {
+                        sh "docker build -t ${image} ."
+                        sh "docker push ${image}"
+                    }
+                    currentBuild.description = tag
+                }
+            }
+        }
+
+        stage('Deploy') {
+            when { branch 'dev' }
+            steps {
+                // 배포 EC2에서 .env의 WEB_TAG를 바꾸고 erp-web 컨테이너만 교체
+                sshagent(credentials: ['erp-app-ssh']) {
+                    sh "ssh -o StrictHostKeyChecking=accept-new ubuntu@${env.APP_HOST} '/opt/erp/erp-infra/deploy/deploy.sh ${env.SERVICE_NAME} ${env.GIT_COMMIT.take(12)}'"
+                }
             }
         }
     }

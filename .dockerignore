@@ -1,0 +1,4 @@
+# 이미지에는 빌드 결과물과 Nginx 설정만 넣는다
+*
+!dist/
+!nginx/default.conf
