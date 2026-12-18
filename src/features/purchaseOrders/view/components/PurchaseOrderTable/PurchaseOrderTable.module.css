@@ -73,8 +73,9 @@
   text-align: right;
 }
 
+/* 행 높이: 발주 요청 목록과 같게 (52px) */
 .row {
-  height: var(--table-row-height-sm);
+  height: var(--table-row-height);
 }
 
 .row:hover {
