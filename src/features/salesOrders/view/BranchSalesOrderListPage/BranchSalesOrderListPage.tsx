@@ -4,7 +4,7 @@ import { SalesOrderFilterBar } from '@/features/salesOrders/view/components/Sale
 import { SalesOrderKpiCards } from '@/features/salesOrders/view/components/SalesOrderKpiCards/SalesOrderKpiCards'
 import { SalesOrderTable } from '@/features/salesOrders/view/components/SalesOrderTable/SalesOrderTable'
 import { useBranchSalesOrderListViewModel } from '@/features/salesOrders/viewmodel/useBranchSalesOrderListViewModel'
-import { Badge, ListCard } from '@/shared/ui'
+import { ListCard } from '@/shared/ui'
 import styles from './BranchSalesOrderListPage.module.css'
 
 export function BranchSalesOrderListPage() {
@@ -15,7 +15,6 @@ export function BranchSalesOrderListPage() {
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <h1 className={styles.title}>내 지점 발주 요청</h1>
-          <Badge tone="primary">데이터 범위: {vm.branchName}</Badge>
         </div>
         {vm.canCreate && (
           <Link to={vm.createHref} className={styles.createLink}>
@@ -33,9 +32,6 @@ export function BranchSalesOrderListPage() {
         to={vm.to}
         rangeError={vm.rangeError}
         statusChips={vm.statusChips}
-        activeCountText={vm.activeCountText}
-        receivedCountText={vm.receivedCountText}
-        closedCountText={vm.closedCountText}
         isOverdueOnly={vm.isOverdueOnly}
         sort={vm.sort}
         sortOptions={vm.sortOptions}
@@ -60,7 +56,6 @@ export function BranchSalesOrderListPage() {
         onReset={vm.reset}
         totalElements={vm.totalElements}
         unit="건"
-        hint="요청번호나 상세를 누르면 상세 화면으로 이동합니다"
         pageSize={vm.pageSize}
         onPageSizeChange={vm.changePageSize}
         page={vm.currentPage}

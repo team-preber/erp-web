@@ -123,7 +123,7 @@ export function useSalesOrderListViewModel() {
       key: 'active',
       label: '진행 중',
       valueText: kpiValueText(counts?.activeCount),
-      sub: 'REQUESTED + APPROVED',
+      sub: '',
       isPressed: false,
       isFlagged: false,
       flagTone: 'info',
@@ -132,7 +132,7 @@ export function useSalesOrderListViewModel() {
       key: 'requested',
       label: '승인 대기',
       valueText: kpiValueText(counts?.requestedCount),
-      sub: `REQUESTED, 긴급 ${kpiValueText(counts?.requestedUrgentCount)}건`,
+      sub: `긴급 ${kpiValueText(counts?.requestedUrgentCount)}건`,
       isPressed: isRequestedOnly,
       isFlagged: (counts?.requestedCount ?? 0) > 0,
       flagTone: 'warning',
@@ -141,7 +141,7 @@ export function useSalesOrderListViewModel() {
       key: 'approved',
       label: '도착 대기',
       valueText: kpiValueText(counts?.approvedCount),
-      sub: `APPROVED, 출고 완료, 그중 지연 ${kpiValueText(counts?.approvedOverdueCount)}건`,
+      sub: `지연 ${kpiValueText(counts?.approvedOverdueCount)}건`,
       isPressed: isApprovedOnly,
       isFlagged: false,
       flagTone: 'info',
@@ -150,7 +150,7 @@ export function useSalesOrderListViewModel() {
       key: 'overdue',
       label: '지연',
       valueText: kpiValueText(counts?.overdueCount),
-      sub: '도착 희망일 경과, 도착 전',
+      sub: '',
       isPressed: isOverdueOnly,
       isFlagged: (counts?.overdueCount ?? 0) > 0,
       flagTone: 'danger',
@@ -228,10 +228,6 @@ export function useSalesOrderListViewModel() {
       const next = toggledStatuses(statuses, status)
       if (next) changeStatuses(next, isOverdueOnly)
     },
-    // 상태별 건수 (완료 · 취소/거절은 서버 기준 최근 30일)
-    activeCountText: kpiValueText(counts?.activeCount),
-    receivedCountText: kpiValueText(counts?.receivedCount),
-    closedCountText: kpiValueText(counts?.rejectedOrCanceledCount),
     isOverdueOnly,
     clearOverdue: () => setParams({ overdue: '', page: 1 }),
 

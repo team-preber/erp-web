@@ -41,7 +41,7 @@ export function SalesOrderKpiCards({ cards, onPress }: SalesOrderKpiCardsProps) 
             </span>
             <span className={styles.unit}>건</span>
           </span>
-          <span className={styles.sub}>{card.sub}</span>
+          {card.sub && <span className={styles.sub}>{card.sub}</span>}
         </button>
       ))}
     </section>

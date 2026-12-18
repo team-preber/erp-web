@@ -183,11 +183,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.kpiSub {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
 /* 거래 이력 상태 칩 */
 .chips {
   display: flex;

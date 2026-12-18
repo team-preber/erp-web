@@ -61,7 +61,6 @@ export type PurchaseOrderKpiCard = {
   key: 'total' | 'draft' | 'confirmed' | 'overdue'
   label: string
   valueText: string
-  sub: string
   isPressed: boolean
   // 0보다 크면 "확인 필요" 표시
   flagTone: 'warning' | 'danger' | null
@@ -255,7 +254,6 @@ export function usePurchaseOrderListViewModel() {
       key: 'total',
       label: '전체 PO',
       valueText: kpiValue(counts?.totalCount),
-      sub: 'CANCELED 제외',
       isPressed: false,
       flagTone: null,
     },
@@ -263,7 +261,6 @@ export function usePurchaseOrderListViewModel() {
       key: 'draft',
       label: '확정 대기',
       valueText: kpiValue(counts?.draftCount),
-      sub: 'DRAFT (확정 대기)',
       isPressed: isDraftOnly,
       flagTone: counts?.draftCount ? 'warning' : null,
     },
@@ -271,7 +268,6 @@ export function usePurchaseOrderListViewModel() {
       key: 'confirmed',
       label: '입고 대기',
       valueText: kpiValue(counts?.confirmedCount),
-      sub: 'CONFIRMED (확정, 미입고)',
       isPressed: isConfirmedOnly,
       flagTone: null,
     },
@@ -279,7 +275,6 @@ export function usePurchaseOrderListViewModel() {
       key: 'overdue',
       label: '지연',
       valueText: kpiValue(counts?.overdueCount),
-      sub: '도착 희망일 경과 + 미입고 (CONFIRMED)',
       isPressed: isOverdueOnly,
       flagTone: counts?.overdueCount ? 'danger' : null,
     },

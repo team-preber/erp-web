@@ -55,7 +55,6 @@ export function ItemListPage() {
         onReset={vm.reset}
         totalElements={vm.totalElements}
         unit="건"
-        hint="부품코드를 누르면 상세가 열립니다"
         pageSize={vm.pageSize}
         onPageSizeChange={vm.changePageSize}
         page={vm.currentPage}

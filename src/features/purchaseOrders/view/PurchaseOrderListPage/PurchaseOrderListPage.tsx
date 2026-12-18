@@ -4,7 +4,7 @@ import { PurchaseOrderFilterBar } from '@/features/purchaseOrders/view/component
 import { PurchaseOrderKpiCards } from '@/features/purchaseOrders/view/components/PurchaseOrderKpiCards/PurchaseOrderKpiCards'
 import { PurchaseOrderTable } from '@/features/purchaseOrders/view/components/PurchaseOrderTable/PurchaseOrderTable'
 import { usePurchaseOrderListViewModel } from '@/features/purchaseOrders/viewmodel/usePurchaseOrderListViewModel'
-import { Badge, ListCard } from '@/shared/ui'
+import { ListCard } from '@/shared/ui'
 import styles from './PurchaseOrderListPage.module.css'
 
 export function PurchaseOrderListPage() {
@@ -15,7 +15,6 @@ export function PurchaseOrderListPage() {
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <h1 className={styles.title}>구매 주문</h1>
-          <Badge tone="primary">데이터 범위: 전사</Badge>
         </div>
         {vm.canCreate && (
           <Link to={vm.createHref} className={styles.createLink}>
@@ -69,7 +68,6 @@ export function PurchaseOrderListPage() {
         onReset={vm.reset}
         totalElements={vm.totalElements}
         unit="건"
-        hint="PO 번호나 상세를 누르면 상세 화면으로 이동합니다"
         pageSize={vm.pageSize}
         onPageSizeChange={vm.changePageSize}
         page={vm.currentPage}

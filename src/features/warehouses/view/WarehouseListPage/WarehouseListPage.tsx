@@ -50,7 +50,6 @@ export function WarehouseListPage() {
         onReset={vm.reset}
         totalElements={vm.totalElements}
         unit="개"
-        hint="행을 누르면 창고 상세가 열립니다"
         pageSize={vm.pageSize}
         onPageSizeChange={vm.changePageSize}
         page={vm.currentPage}

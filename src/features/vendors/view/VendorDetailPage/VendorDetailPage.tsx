@@ -90,7 +90,6 @@ export function VendorDetailPage() {
           <div key={kpi.label} className={styles.kpiCard}>
             <span className={styles.kpiLabel}>{kpi.label}</span>
             <strong className={styles.kpiValue}>{kpi.value}</strong>
-            <span className={styles.kpiSub}>{kpi.sub}</span>
           </div>
         ))}
       </div>

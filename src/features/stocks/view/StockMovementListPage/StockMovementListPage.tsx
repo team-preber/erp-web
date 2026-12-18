@@ -2,7 +2,7 @@ import { StockMovementDetailModal } from '@/features/stocks/view/components/Stoc
 import { StockMovementFilterBar } from '@/features/stocks/view/components/StockMovementFilterBar/StockMovementFilterBar'
 import { StockMovementTable } from '@/features/stocks/view/components/StockMovementTable/StockMovementTable'
 import { useStockMovementListViewModel } from '@/features/stocks/viewmodel/useStockMovementListViewModel'
-import { Badge, ListCard } from '@/shared/ui'
+import { ListCard } from '@/shared/ui'
 import styles from './StockMovementListPage.module.css'
 
 export function StockMovementListPage() {
@@ -12,7 +12,6 @@ export function StockMovementListPage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <h1 className={styles.title}>재고 이력</h1>
-        <Badge tone="primary">{vm.scopeLabel}</Badge>
       </div>
 
       <StockMovementFilterBar
@@ -51,7 +50,6 @@ export function StockMovementListPage() {
         onReset={vm.reset}
         totalElements={vm.totalElements}
         unit="건"
-        hint="행을 누르면 상세(처리자 포함)가 열립니다"
         pageSize={vm.pageSize}
         onPageSizeChange={vm.changePageSize}
         page={vm.currentPage}

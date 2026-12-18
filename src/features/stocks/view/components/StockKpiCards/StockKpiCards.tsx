@@ -20,7 +20,6 @@ export function StockKpiCards({ cards, onToggleFilter }: StockKpiCardsProps) {
               <span className={clsx(styles.value, styles[card.tone])}>{card.valueText}</span>
               <span className={styles.unit}>건</span>
             </span>
-            <span className={styles.sub}>{card.sub}</span>
           </>
         )
         const { filterStatus } = card

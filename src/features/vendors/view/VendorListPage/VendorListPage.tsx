@@ -44,7 +44,6 @@ export function VendorListPage() {
         onReset={vm.reset}
         totalElements={vm.totalElements}
         unit="곳"
-        hint="공급사명을 누르면 상세로 이동합니다. 비활성 공급사는 구매 주문 등록에서 선택할 수 없습니다"
         pageSize={vm.pageSize}
         onPageSizeChange={vm.changePageSize}
         page={vm.currentPage}

@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { RotateCcw, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { PURCHASE_ORDER_KEYWORD_MAX_LENGTH } from '@/features/purchaseOrders/model/purchaseOrder.constants'
 import type { PurchaseOrderStatus } from '@/features/purchaseOrders/model/purchaseOrder.constants'
@@ -145,7 +145,6 @@ export function PurchaseOrderFilterBar({
           />
         </div>
         <Button type="button" variant="secondary" onClick={onReset}>
-          <RotateCcw className={styles.resetIcon} aria-hidden />
           초기화
         </Button>
       </div>

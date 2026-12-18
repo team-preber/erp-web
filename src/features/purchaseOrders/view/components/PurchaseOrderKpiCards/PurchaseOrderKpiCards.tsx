@@ -42,7 +42,6 @@ export function PurchaseOrderKpiCards({ cards, onPress }: PurchaseOrderKpiCardsP
             </span>
             <span className={styles.unit}>건</span>
           </span>
-          <span className={styles.sub}>{card.sub}</span>
         </button>
       ))}
     </section>
