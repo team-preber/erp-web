@@ -92,9 +92,6 @@ export function usePurchaseOrderItemPickerViewModel({
   return {
     isMulti,
     title: '부품 검색',
-    modeHint: isMulti
-      ? '여러 개를 체크해 한 번에 추가할 수 있습니다'
-      : '이 줄의 부품을 하나로 바꿉니다',
 
     // 검색 (검색 버튼,Enter로 적용)
     keywordDraft,
@@ -166,17 +163,12 @@ export function usePurchaseOrderItemPickerViewModel({
     isEmpty: !optionList.isPending && !optionList.isError && options.length === 0,
     hasNextPage: optionList.hasNextPage,
     isFetchingNextPage: optionList.isFetchingNextPage,
-    // 스크롤하면 20건씩 더 받는다
-    moreText: optionList.hasNextPage
-      ? `스크롤하면 ${PURCHASE_ORDER_ITEM_OPTION_PAGE_SIZE}건씩 더 불러옵니다 (${formatNumber(options.length)} / ${formatNumber(firstPage?.totalElements ?? 0)})`
-      : '마지막 항목입니다',
     loadNextPage: () => {
       if (optionList.hasNextPage && !optionList.isFetchingNextPage) void optionList.fetchNextPage()
     },
 
     // 선택
     selectedCount: selected.length,
-    selectedNames: selected.map((option) => option.name).join(', '),
     confirmLabel: isMulti ? (selected.length ? `${selected.length}개 추가` : '추가') : '선택',
     isConfirmDisabled: selected.length === 0,
     confirm: () => {
