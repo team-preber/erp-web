@@ -15,6 +15,8 @@ import styles from './StockFilterBar.module.css'
 
 type StockFilterBarProps = {
   keyword: string
+  // false면 창고 필터를 그리지 않는다 (지점 역할)
+  canFilterWarehouse: boolean
   warehouse: string
   warehouseOptions: readonly SearchSelectOption[]
   warehouseNote: string
@@ -35,6 +37,7 @@ type StockFilterBarProps = {
 
 export function StockFilterBar({
   keyword,
+  canFilterWarehouse,
   warehouse,
   warehouseOptions,
   warehouseNote,
@@ -78,18 +81,20 @@ export function StockFilterBar({
         검색
       </Button>
       {/* 창고 하나만 선택, 창고명 부분 검색 (선택지가 활성/비활성으로 바뀔 수 있어 SearchSelect) */}
-      <SearchSelect
-        aria-label="권역/지점"
-        className={styles.warehouse}
-        options={warehouseOptions}
-        value={warehouse}
-        onValueChange={onWarehouseChange}
-        searchPlaceholder="창고명 검색"
-        emptyText="일치하는 창고가 없습니다"
-        footerNote={warehouseNote}
-        isLoading={isWarehouseLoading}
-        isError={isWarehouseError}
-      />
+      {canFilterWarehouse && (
+        <SearchSelect
+          aria-label="권역/지점"
+          className={styles.warehouse}
+          options={warehouseOptions}
+          value={warehouse}
+          onValueChange={onWarehouseChange}
+          searchPlaceholder="창고명 검색"
+          emptyText="일치하는 창고가 없습니다"
+          footerNote={warehouseNote}
+          isLoading={isWarehouseLoading}
+          isError={isWarehouseError}
+        />
+      )}
       <Select
         aria-label="재고 상태"
         className={styles.status}

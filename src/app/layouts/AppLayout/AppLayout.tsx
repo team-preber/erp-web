@@ -4,6 +4,7 @@ import { AppSidebar } from '@/app/layouts/AppSidebar/AppSidebar'
 import { getMenuGroupsForRole } from '@/app/layouts/AppSidebar/menuConfig'
 import { getRouteTitle } from '@/app/routeHandle'
 import { useAuthStore } from '@/shared/auth/authStore'
+import { ROLE_LABEL } from '@/shared/auth/permissions'
 import styles from './AppLayout.module.css'
 import { useLogout } from '@/features/auth'
 import { ROUTES } from '@/shared/constants/routes.ts'
@@ -36,6 +37,7 @@ export function AppLayout() {
         <AppHeader
           title={title}
           userName={user.name}
+          roleLabel={ROLE_LABEL[user.role]}
           // TODO(지석): 프로필 사진 API가 정해지면 profileImageUrl 연결
           onLogout={handleLogout}
         />

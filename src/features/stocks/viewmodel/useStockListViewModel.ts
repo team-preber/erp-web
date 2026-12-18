@@ -131,20 +131,17 @@ export function useStockListViewModel() {
   const [adjustTarget, setAdjustTarget] = useState<StockAdjustTarget | null>(null)
   const canAdjust = usePermission('inventory.adjust')
 
-  // 본사 역할은 활성 창고 전체, 지점 역할은 내 소속 창고만 선택지로
+  // 본사 역할은 활성 창고 전체를 선택지로. 지점 역할은 서버가 자기 지점만 주므로 창고 필터 없이 지점명만 표시
   const activeWarehouses = useActiveWarehouses(user !== null && !isBranch)
   const myWarehouse = useMyWarehouse(isBranch)
-  const warehouseQuery = isBranch ? myWarehouse : activeWarehouses
-  const warehouseList: Warehouse[] = isBranch
-    ? myWarehouse.data
-      ? [myWarehouse.data]
-      : []
-    : (activeWarehouses.data ?? [])
+  const warehouseList: Warehouse[] = activeWarehouses.data ?? []
 
   const status = isStatusFilter(params.status) ? params.status : STOCK_STATUS_FILTER.ALL
   const size = toListPageSize(params.size)
   const sort = isAllowedSort(params.sort) ? params.sort : STOCK_DEFAULT_SORT
-  const warehouseId = /^\d+$/.test(params.warehouse) ? Number(params.warehouse) : undefined
+  // 지점 역할은 URL에 창고가 남아 있어도 보내지 않는다 (다른 창고면 서버가 404)
+  const warehouseId =
+    !isBranch && /^\d+$/.test(params.warehouse) ? Number(params.warehouse) : undefined
 
   const request: StockListRequest = {
     keyword: params.q.trim() || undefined,
@@ -228,11 +225,14 @@ export function useStockListViewModel() {
     keywordDraft,
     changeKeywordDraft: setKeywordDraft,
     search: () => setParams({ q: keywordDraft.trim(), page: 1 }),
+    // 창고 필터는 본사 역할만. 지점 역할은 제목 옆에 지점명
+    canFilterWarehouse: !isBranch,
+    branchScopeName: isBranch ? (myWarehouse.data?.name ?? '') : '',
     warehouse: warehouseId === undefined ? ALL_WAREHOUSES : String(warehouseId),
     warehouseOptions: toWarehouseOptions(warehouseList),
-    warehouseNote: isBranch ? '자기 지점 창고만 표시됩니다' : '비활성 창고는 표시되지 않습니다',
-    isWarehouseLoading: warehouseQuery.isPending && warehouseQuery.fetchStatus !== 'idle',
-    isWarehouseError: warehouseQuery.isError,
+    warehouseNote: '비활성 창고는 표시되지 않습니다',
+    isWarehouseLoading: activeWarehouses.isPending && activeWarehouses.fetchStatus !== 'idle',
+    isWarehouseError: activeWarehouses.isError,
     changeWarehouse: (nextWarehouse: string) => setParams({ warehouse: nextWarehouse, page: 1 }),
     status,
     statusOptions: STOCK_STATUS_FILTER_OPTIONS,
