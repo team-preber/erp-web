@@ -14,13 +14,8 @@ import {
   type LoginFormValues,
 } from '@/features/auth/model/loginForm.schema'
 import { isApiError } from '@/shared/api/apiError'
+import { getSafeRedirect } from '@/shared/auth/safeRedirect'
 import { ROUTES } from '@/shared/constants/routes'
-
-/** 외부 주소로 보내는 오픈 리다이렉트를 막는다. 앱 내부 경로만 허용 */
-function getSafeRedirect(redirect: string | null): string {
-  if (!redirect || !redirect.startsWith('/') || redirect.startsWith('//')) return '/'
-  return redirect
-}
 
 /** 아는 오류 코드는 정해 둔 문구로, 그 밖에는 서버 메시지로 */
 function toLoginErrorMessage(error: Error): string {

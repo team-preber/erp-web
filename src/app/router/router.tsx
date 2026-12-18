@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router'
+import { GuestOnly } from '@/app/guards/GuestOnly/GuestOnly'
 import { RequireAuth } from '@/app/guards/RequireAuth/RequireAuth'
 import { RoleGuard } from '@/app/guards/RoleGuard/RoleGuard'
 import { RoleHomeRedirect } from '@/app/guards/RoleHomeRedirect/RoleHomeRedirect'
@@ -37,9 +38,15 @@ export const router = createBrowserRouter(
       errorElement: <ErrorPage />,
       children: [
         {
-          path: ROUTES.login,
-          handle: { screenId: 'AU-01', title: '로그인' } satisfies RouteHandle,
-          element: <LoginPage />,
+          // 이미 로그인한 사용자(다른 탭 로그인 포함)는 로그인 화면 대신 원래 가려던 곳으로
+          element: <GuestOnly />,
+          children: [
+            {
+              path: ROUTES.login,
+              handle: { screenId: 'AU-01', title: '로그인' } satisfies RouteHandle,
+              element: <LoginPage />,
+            },
+          ],
         },
         {
           element: <RequireAuth />,
