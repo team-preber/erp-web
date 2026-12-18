@@ -2,3 +2,4 @@ export { BranchSalesOrderListPage } from './view/BranchSalesOrderListPage/Branch
 export { SalesOrderDetailPage } from './view/SalesOrderDetailPage/SalesOrderDetailPage'
 export { SalesOrderListPage } from './view/SalesOrderListPage/SalesOrderListPage'
 export { BranchSalesOrderCreatePage } from './view/BranchSalesOrderCreatePage/BranchSalesOrderCreatePage'
+export { BranchSalesOrderReceivePage } from './view/BranchSalesOrderReceivePage/BranchSalesOrderReceivePage'

@@ -23,6 +23,7 @@ import { UserDetailPage, UserListPage } from '@/features/users'
 import {
   BranchSalesOrderCreatePage,
   BranchSalesOrderListPage,
+  BranchSalesOrderReceivePage,
   SalesOrderDetailPage,
   SalesOrderListPage,
 } from '@/features/salesOrders'
@@ -212,7 +213,7 @@ export const router = createBrowserRouter(
                         title: '입고 확인',
                         roles: PERMISSIONS['branchOrder.receive'],
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <BranchSalesOrderReceivePage />,
                     },
                     {
                       path: ROUTES.fieldOutbound,
