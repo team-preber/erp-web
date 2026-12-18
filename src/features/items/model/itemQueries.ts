@@ -4,12 +4,14 @@ import {
   useQuery,
   useQueryClient,
   type QueryClient,
+  useInfiniteQuery,
 } from '@tanstack/react-query'
 import type {
   CreateItemRequest,
   Item,
   ItemListRequest,
   ItemPage,
+  PartOptionsRequest,
   UpdateItemRequest,
 } from '@/features/items/model/item.types'
 import { itemKeys } from '@/features/items/model/itemKeys'
@@ -110,4 +112,16 @@ export function useUpdateItem() {
 export function useRefreshItemLists() {
   const queryClient = useQueryClient()
   return () => void queryClient.invalidateQueries({ queryKey: itemKeys.lists() })
+}
+
+// 부품 검색 모달 목록 (PO-02 · SO-05 공용). 20건씩 스크롤로 이어서
+export function usePartOptions(request: Omit<PartOptionsRequest, 'page'>) {
+  return useInfiniteQuery({
+    queryKey: itemKeys.partOptions(request),
+    queryFn: ({ pageParam, signal }) =>
+      itemRepository.getPartOptions({ ...request, page: pageParam }, signal),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.page + 1 : undefined),
+    placeholderData: keepPreviousData,
+  })
 }

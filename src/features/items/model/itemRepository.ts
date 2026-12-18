@@ -8,6 +8,9 @@ import type {
   ItemDto,
   ItemListRequest,
   ItemPage,
+  PartOptionPage,
+  PartOptionPageDto,
+  PartOptionsRequest,
   UpdateItemRequest,
 } from '@/features/items/model/item.types'
 import { client } from '@/shared/api/client'
@@ -83,6 +86,36 @@ async function update(itemId: number, request: UpdateItemRequest): Promise<Item>
   return toItem(unwrap(response))
 }
 
+// 부품 검색 모달 목록 (활성 부품 + 창고 현재고). 재고 데이터라 Inventory API를 부른다
+async function getPartOptions(
+  request: PartOptionsRequest,
+  signal?: AbortSignal,
+): Promise<PartOptionPage> {
+  const response = await client.get<ApiResponse<PartOptionPageDto>>('/stocks/item-options', {
+    params: request,
+    signal,
+  })
+  const data = unwrap(response)
+  return {
+    options: data.content.map((dto) => ({
+      itemId: dto.itemId,
+      sku: dto.sku,
+      name: dto.name,
+      categoryText: dto.categoryPath.join(' › '),
+      unit: dto.unit,
+      currentQuantity: dto.currentQuantity,
+      safetyQuantity: dto.safetyQuantity,
+      isShortage: dto.shortage,
+      unitPrice: dto.unitPrice,
+    })),
+    matchedCount: data.matchedCount,
+    shortageCount: data.shortageCount,
+    page: data.page,
+    totalElements: data.totalElements,
+    hasNext: data.hasNext,
+  }
+}
+
 export const itemRepository = {
   getList,
   getOne,
@@ -90,4 +123,5 @@ export const itemRepository = {
   create,
   update,
   changeStatus,
+  getPartOptions,
 }
