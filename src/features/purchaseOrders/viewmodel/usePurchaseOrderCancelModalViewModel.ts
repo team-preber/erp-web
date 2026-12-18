@@ -40,7 +40,7 @@ export function usePurchaseOrderCancelModalViewModel({
       { purchaseOrderId: order.id, request: { cancelReason: values.cancelReason } },
       {
         onSuccess: (summary) => {
-          toast.success(`${summary.orderNumber} 취소 완료, ${summary.status}`)
+          toast.success(`${summary.orderNumber} 취소 완료`)
           onClose()
         },
         onError: (error) => {

@@ -88,3 +88,10 @@ export const ITEM_LIST_DEFAULT_PARAMS = {
 }
 
 export const ITEM_KEYWORD_MAX_LENGTH = 100
+
+// 부품 검색 모달 (PO-02 · SO-05 공용): 20건씩, 기본은 부족한 순 (현재고/안전재고 비율 낮은 순)
+export const PART_OPTION_PAGE_SIZE = 20
+export const PART_OPTION_SORT = {
+  SHORTAGE_FIRST: 'stockRatio,asc',
+  PLENTY_FIRST: 'stockRatio,desc',
+} as const

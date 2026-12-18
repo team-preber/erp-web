@@ -4,6 +4,7 @@ import {
   SALES_ORDER_DEFAULT_STATUSES,
   SALES_ORDER_SORT_OPTIONS,
   SALES_ORDER_STATUS,
+  SALES_ORDER_STATUS_LABEL,
   SALES_ORDER_STATUSES,
   type SalesOrderStatus,
 } from '@/features/salesOrders/model/salesOrder.constants'
@@ -47,7 +48,6 @@ export function useBranchSalesOrderListViewModel() {
     size: LIST_DEFAULT_PAGE_SIZE,
     page: 1,
   })
-  const branchName = useAuthStore((state) => state.user?.tenancy.name ?? '')
   const userId = useAuthStore((state) => state.user?.id)
   const canCreate = usePermission('branchOrder.create')
   const [keywordDraft, setKeywordDraft] = useState(params.q)
@@ -91,7 +91,6 @@ export function useBranchSalesOrderListViewModel() {
       key: 'active',
       label: '진행 중',
       valueText: kpiValueText(counts?.activeCount),
-      sub: 'REQUESTED + APPROVED',
       isPressed: false,
       isFlagged: false,
       flagTone: 'info',
@@ -100,7 +99,6 @@ export function useBranchSalesOrderListViewModel() {
       key: 'requested',
       label: '승인 대기',
       valueText: kpiValueText(counts?.requestedCount),
-      sub: 'REQUESTED, 본사 검토 중',
       isPressed: isRequestedOnly,
       isFlagged: false,
       flagTone: 'info',
@@ -109,7 +107,6 @@ export function useBranchSalesOrderListViewModel() {
       key: 'approved',
       label: '도착 대기',
       valueText: kpiValueText(counts?.approvedCount),
-      sub: 'APPROVED, 승인 완료 미수령 → 도착 확인',
       isPressed: isApprovedOnly,
       isFlagged: (counts?.approvedCount ?? 0) > 0,
       flagTone: 'info',
@@ -139,7 +136,6 @@ export function useBranchSalesOrderListViewModel() {
   }
 
   return {
-    branchName,
     canCreate,
     createHref: ROUTES.branchOrderCreate,
 
@@ -174,16 +170,13 @@ export function useBranchSalesOrderListViewModel() {
     // 상태 칩 (여러 개, 마지막 하나는 끌 수 없다)
     statusChips: SALES_ORDER_STATUSES.map((status): SalesOrderStatusChip => ({
       status,
+      label: SALES_ORDER_STATUS_LABEL[status],
       isPressed: statuses.includes(status),
     })),
     toggleStatus: (status: SalesOrderStatus) => {
       const next = toggledStatuses(statuses, status)
       if (next) changeStatuses(next, isOverdueOnly)
     },
-    // 상태별 건수 (완료 · 취소/거절은 서버 기준 최근 30일)
-    activeCountText: kpiValueText(counts?.activeCount),
-    receivedCountText: kpiValueText(counts?.receivedCount),
-    closedCountText: kpiValueText(counts?.rejectedOrCanceledCount),
     isOverdueOnly,
     clearOverdue: () => setParams({ overdue: '', page: 1 }),
 

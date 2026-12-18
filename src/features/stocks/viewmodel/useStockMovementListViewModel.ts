@@ -235,8 +235,6 @@ export function useStockMovementListViewModel() {
   }
 
   return {
-    scopeLabel: isBranch ? `데이터 범위: ${user?.tenancy.name ?? ''}` : '데이터 범위: 전사',
-
     // 검색 (검색 버튼,Enter로 적용)
     keywordDraft,
     changeKeywordDraft: setKeywordDraft,

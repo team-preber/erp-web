@@ -2,7 +2,7 @@ import { SalesOrderFilterBar } from '@/features/salesOrders/view/components/Sale
 import { SalesOrderKpiCards } from '@/features/salesOrders/view/components/SalesOrderKpiCards/SalesOrderKpiCards'
 import { SalesOrderTable } from '@/features/salesOrders/view/components/SalesOrderTable/SalesOrderTable'
 import { useSalesOrderListViewModel } from '@/features/salesOrders/viewmodel/useSalesOrderListViewModel'
-import { Badge, ListCard } from '@/shared/ui'
+import { ListCard } from '@/shared/ui'
 import styles from './SalesOrderListPage.module.css'
 
 // SO-01 본사 발주 요청 목록 (전 지점). 지점 발주는 지점 화면에서 작성
@@ -14,7 +14,6 @@ export function SalesOrderListPage() {
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <h1 className={styles.title}>발주 요청</h1>
-          <Badge tone="primary">데이터 범위: 전 지점</Badge>
         </div>
       </div>
 
@@ -27,9 +26,6 @@ export function SalesOrderListPage() {
         to={vm.to}
         rangeError={vm.rangeError}
         statusChips={vm.statusChips}
-        activeCountText={vm.activeCountText}
-        receivedCountText={vm.receivedCountText}
-        closedCountText={vm.closedCountText}
         isOverdueOnly={vm.isOverdueOnly}
         sort={vm.sort}
         sortOptions={vm.sortOptions}
@@ -54,7 +50,6 @@ export function SalesOrderListPage() {
         onReset={vm.reset}
         totalElements={vm.totalElements}
         unit="건"
-        hint="요청번호나 검토를 누르면 상세 화면에서 승인, 거절할 수 있습니다"
         pageSize={vm.pageSize}
         onPageSizeChange={vm.changePageSize}
         page={vm.currentPage}

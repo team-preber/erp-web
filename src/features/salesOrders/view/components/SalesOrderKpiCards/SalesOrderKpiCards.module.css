@@ -80,8 +80,7 @@
   color: var(--color-info);
 }
 
-.unit,
-.sub {
+.unit {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }

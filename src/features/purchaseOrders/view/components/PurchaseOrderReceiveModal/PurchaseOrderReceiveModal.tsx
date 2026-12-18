@@ -120,7 +120,7 @@ export function PurchaseOrderReceiveModal({ order, onClose }: PurchaseOrderRecei
         </FormField>
 
         <p className={styles.help}>
-          확인하면 RECEIVED로 바뀌고 납품 창고 재고가 늘어나며, 품목마다 입고 이력이 남습니다.
+          확인하면 수령 상태로 바뀌고 납품 창고 재고가 늘어나며, 품목마다 입고 이력이 남습니다.
         </p>
       </div>
     </Modal>

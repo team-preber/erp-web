@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router'
 import { SalesOrderApproveModal } from '@/features/salesOrders/view/components/SalesOrderApproveModal/SalesOrderApproveModal'
+import { SalesOrderCancelModal } from '@/features/salesOrders/view/components/SalesOrderCancelModal/SalesOrderCancelModal'
 import { SalesOrderHistoryCard } from '@/features/salesOrders/view/components/SalesOrderHistoryCard/SalesOrderHistoryCard'
 import { SalesOrderLinesCard } from '@/features/salesOrders/view/components/SalesOrderLinesCard/SalesOrderLinesCard'
 import { SalesOrderRejectModal } from '@/features/salesOrders/view/components/SalesOrderRejectModal/SalesOrderRejectModal'
@@ -120,9 +121,10 @@ export function SalesOrderDetailPage() {
         <SalesOrderHistoryCard rows={vm.historyRows} />
       </div>
 
-      {/* 모달: 취소(SalesOrderCancelModal) · 승인(SalesOrderApproveModal) · 반려(SalesOrderRejectModal)
-          각자 별도 파일로 만들고 여기에 한 줄씩 붙인다. 예)
-          {vm.dialog === 'cancel' && vm.order && <SalesOrderCancelModal order={vm.order} onClose={vm.closeDialog} />} */}
+      {/* 모달: 취소(지점 · 본사 공용) · 승인 · 반려(본사) */}
+      {vm.dialog === 'cancel' && vm.order && (
+        <SalesOrderCancelModal order={vm.order} onClose={vm.closeDialog} />
+      )}
       {vm.dialog === 'approve' && vm.order && (
         <SalesOrderApproveModal order={vm.order} onClose={vm.closeDialog} />
       )}

@@ -39,7 +39,6 @@ export function PurchaseOrderCreatePage() {
           <h2 id="po-create-info" className={styles.cardTitle}>
             주문 정보
           </h2>
-          <span className={styles.cardMeta}>PO 번호는 등록할 때 자동으로 부여됩니다</span>
         </div>
         <div className={styles.infoGrid}>
           <FormField
@@ -47,7 +46,6 @@ export function PurchaseOrderCreatePage() {
             htmlFor="po-create-warehouse"
             isRequired
             error={vm.warehouseError}
-            hint="부품 검색과 현재고 표시의 기준 창고입니다"
           >
             <Select
               id="po-create-warehouse"
@@ -58,13 +56,7 @@ export function PurchaseOrderCreatePage() {
               disabled={vm.isBusy}
             />
           </FormField>
-          <FormField
-            label="공급사"
-            htmlFor="po-create-vendor"
-            isRequired
-            error={vm.vendorError}
-            hint="거래 중인 공급사만 선택할 수 있습니다"
-          >
+          <FormField label="공급사" htmlFor="po-create-vendor" isRequired error={vm.vendorError}>
             <SearchSelect
               id="po-create-vendor"
               aria-label="공급사"
@@ -79,13 +71,7 @@ export function PurchaseOrderCreatePage() {
               disabled={vm.isBusy}
             />
           </FormField>
-          <FormField
-            label="도착 희망일"
-            htmlFor="po-create-eta"
-            isRequired
-            error={vm.etaError}
-            hint="오늘부터 1년 이내"
-          >
+          <FormField label="도착 희망일" htmlFor="po-create-eta" isRequired error={vm.etaError}>
             <InputBox
               id="po-create-eta"
               type="date"
@@ -117,7 +103,7 @@ export function PurchaseOrderCreatePage() {
         </div>
       </section>
 
-      <section className={styles.card} aria-labelledby="po-create-lines">
+      <section className={clsx(styles.card, styles.linesCard)} aria-labelledby="po-create-lines">
         <div className={styles.cardHeader}>
           <div className={styles.cardTitleGroup}>
             <h2 id="po-create-lines" className={styles.cardTitle}>
@@ -148,122 +134,125 @@ export function PurchaseOrderCreatePage() {
           </div>
         </div>
 
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col" className={styles.th}>
-                부품 <span className={styles.required}>*</span>
-              </th>
-              <th scope="col" className={clsx(styles.th, styles.colUnit)}>
-                단위
-              </th>
-              <th scope="col" className={clsx(styles.th, styles.colStock, styles.right)}>
-                현재고
-              </th>
-              <th scope="col" className={clsx(styles.th, styles.colInput, styles.right)}>
-                수량 <span className={styles.required}>*</span>
-              </th>
-              <th scope="col" className={clsx(styles.th, styles.colAfter, styles.right)}>
-                구매 후 예상 재고
-              </th>
-              <th scope="col" className={clsx(styles.th, styles.colInput, styles.right)}>
-                단가 (₩) <span className={styles.required}>*</span>
-              </th>
-              <th scope="col" className={clsx(styles.th, styles.colAmount, styles.right)}>
-                금액
-              </th>
-              <th scope="col" className={clsx(styles.th, styles.colRemove)}>
-                <span className={styles.srOnly}>삭제</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {vm.rows.map((row, index) => (
-              <tr key={row.key}>
-                <td className={styles.td}>
-                  <div className={styles.part}>
-                    <span className={styles.partText}>
-                      <span className={styles.itemName}>{row.itemName}</span>
-                      <span className={styles.itemSku}>{row.itemSku}</span>
+        {/* 라인이 많아지면 페이지가 아니라 이 영역만 스크롤 (머리글 고정) */}
+        <div className={styles.tableScroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col" className={styles.th}>
+                  부품 <span className={styles.required}>*</span>
+                </th>
+                <th scope="col" className={clsx(styles.th, styles.colUnit)}>
+                  단위
+                </th>
+                <th scope="col" className={clsx(styles.th, styles.colStock, styles.right)}>
+                  현재고
+                </th>
+                <th scope="col" className={clsx(styles.th, styles.colInput, styles.right)}>
+                  수량 <span className={styles.required}>*</span>
+                </th>
+                <th scope="col" className={clsx(styles.th, styles.colAfter, styles.right)}>
+                  구매 후 예상 재고
+                </th>
+                <th scope="col" className={clsx(styles.th, styles.colInput, styles.right)}>
+                  단가 (₩) <span className={styles.required}>*</span>
+                </th>
+                <th scope="col" className={clsx(styles.th, styles.colAmount, styles.right)}>
+                  금액
+                </th>
+                <th scope="col" className={clsx(styles.th, styles.colRemove)}>
+                  <span className={styles.srOnly}>삭제</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {vm.rows.map((row, index) => (
+                <tr key={row.key}>
+                  <td className={styles.td}>
+                    <div className={styles.part}>
+                      <span className={styles.partText}>
+                        <span className={styles.itemName}>{row.itemName}</span>
+                        <span className={styles.itemSku}>{row.itemSku}</span>
+                      </span>
+                      <button
+                        type="button"
+                        className={styles.changeButton}
+                        disabled={vm.isBusy}
+                        onClick={() => vm.openChangePicker(index)}
+                      >
+                        <Search className={styles.changeIcon} aria-hidden />
+                        변경
+                      </button>
+                    </div>
+                  </td>
+                  <td className={clsx(styles.td, styles.muted)}>{row.unit}</td>
+                  <td className={clsx(styles.td, styles.right)}>
+                    <span className={clsx(styles.strong, row.isStockShort && styles.danger)}>
+                      {row.stockText}
                     </span>
+                    <span className={styles.subText}>{row.safetyText}</span>
+                  </td>
+                  <td className={styles.td}>
+                    <InputBox
+                      aria-label={`${row.itemName} 수량`}
+                      inputMode="numeric"
+                      align="right"
+                      maxLength={9}
+                      value={row.quantity}
+                      isInvalid={Boolean(row.quantityError)}
+                      disabled={vm.isBusy}
+                      onChange={(event) => vm.changeQuantity(index, event.target.value)}
+                    />
+                    {row.quantityError && <p className={styles.cellError}>{row.quantityError}</p>}
+                  </td>
+                  <td className={clsx(styles.td, styles.right)}>
+                    <span
+                      className={clsx(
+                        styles.strong,
+                        row.isAfterShort ? styles.warning : styles.success,
+                      )}
+                    >
+                      {row.afterText}
+                    </span>
+                    <span className={clsx(styles.subText, row.isAfterShort && styles.warning)}>
+                      {row.afterNote}
+                    </span>
+                  </td>
+                  <td className={styles.td}>
+                    <InputBox
+                      aria-label={`${row.itemName} 단가`}
+                      inputMode="numeric"
+                      align="right"
+                      maxLength={10}
+                      value={row.unitPrice}
+                      isInvalid={Boolean(row.unitPriceError)}
+                      disabled={vm.isBusy}
+                      onChange={(event) => vm.changeUnitPrice(index, event.target.value)}
+                    />
+                    {row.unitPriceError && <p className={styles.cellError}>{row.unitPriceError}</p>}
+                  </td>
+                  <td className={clsx(styles.td, styles.right)}>
+                    <span className={styles.amount}>{row.amountText}</span>
+                  </td>
+                  <td className={clsx(styles.td, styles.center)}>
                     <button
                       type="button"
-                      className={styles.changeButton}
+                      className={styles.removeButton}
+                      aria-label={`${row.itemName} 삭제`}
                       disabled={vm.isBusy}
-                      onClick={() => vm.openChangePicker(index)}
+                      onClick={() => vm.removeLine(index)}
                     >
-                      <Search className={styles.changeIcon} aria-hidden />
-                      변경
+                      <X aria-hidden />
                     </button>
-                  </div>
-                </td>
-                <td className={clsx(styles.td, styles.muted)}>{row.unit}</td>
-                <td className={clsx(styles.td, styles.right)}>
-                  <span className={clsx(styles.strong, row.isStockShort && styles.danger)}>
-                    {row.stockText}
-                  </span>
-                  <span className={styles.subText}>{row.safetyText}</span>
-                </td>
-                <td className={styles.td}>
-                  <InputBox
-                    aria-label={`${row.itemName} 수량`}
-                    inputMode="numeric"
-                    align="right"
-                    maxLength={9}
-                    value={row.quantity}
-                    isInvalid={Boolean(row.quantityError)}
-                    disabled={vm.isBusy}
-                    onChange={(event) => vm.changeQuantity(index, event.target.value)}
-                  />
-                  {row.quantityError && <p className={styles.cellError}>{row.quantityError}</p>}
-                </td>
-                <td className={clsx(styles.td, styles.right)}>
-                  <span
-                    className={clsx(
-                      styles.strong,
-                      row.isAfterShort ? styles.warning : styles.success,
-                    )}
-                  >
-                    {row.afterText}
-                  </span>
-                  <span className={clsx(styles.subText, row.isAfterShort && styles.warning)}>
-                    {row.afterNote}
-                  </span>
-                </td>
-                <td className={styles.td}>
-                  <InputBox
-                    aria-label={`${row.itemName} 단가`}
-                    inputMode="numeric"
-                    align="right"
-                    maxLength={10}
-                    value={row.unitPrice}
-                    isInvalid={Boolean(row.unitPriceError)}
-                    disabled={vm.isBusy}
-                    onChange={(event) => vm.changeUnitPrice(index, event.target.value)}
-                  />
-                  {row.unitPriceError && <p className={styles.cellError}>{row.unitPriceError}</p>}
-                </td>
-                <td className={clsx(styles.td, styles.right)}>
-                  <span className={styles.amount}>{row.amountText}</span>
-                </td>
-                <td className={clsx(styles.td, styles.center)}>
-                  <button
-                    type="button"
-                    className={styles.removeButton}
-                    aria-label={`${row.itemName} 삭제`}
-                    disabled={vm.isBusy}
-                    onClick={() => vm.removeLine(index)}
-                  >
-                    <X aria-hidden />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {vm.rows.length === 0 && (
-          <p className={styles.empty}>'부품 검색, 라인 추가'로 주문할 부품을 추가하세요.</p>
-        )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {vm.rows.length === 0 && (
+            <p className={styles.empty}>'부품 검색, 라인 추가'로 주문할 부품을 추가하세요.</p>
+          )}
+        </div>
 
         <div className={styles.totals}>
           <span>
@@ -278,10 +267,6 @@ export function PurchaseOrderCreatePage() {
       </section>
 
       <div className={styles.actionBar}>
-        <p className={styles.actionNote}>
-          등록하면 DRAFT(확정 대기)로 저장됩니다. 등록 후에는 내용을 수정할 수 없고, 상세에서
-          확정하거나 취소할 수 있습니다.
-        </p>
         {vm.submitError && (
           <p className={styles.submitError} role="alert">
             {vm.submitError}
@@ -340,7 +325,7 @@ export function PurchaseOrderCreatePage() {
         }
       >
         <p className={styles.doneText}>
-          <span className={styles.doneNumber}>{vm.createdOrderNumber}</span>, DRAFT(확정 대기)로
+          <span className={styles.doneNumber}>{vm.createdOrderNumber}</span>, 제출 상태로
           등록되었습니다. 상세에서 확정하면 발주가 진행됩니다.
         </p>
       </Modal>

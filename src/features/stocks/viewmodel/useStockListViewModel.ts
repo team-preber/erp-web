@@ -54,7 +54,6 @@ export type StockKpiCard = {
   key: string
   label: string
   valueText: string
-  sub: string
   // 누르면 상태 필터를 켜고 끄는 카드 (부족,없음)
   filterStatus: StockStatus | null
   isPressed: boolean
@@ -180,7 +179,6 @@ export function useStockListViewModel() {
       key: 'sku',
       label: '총 SKU',
       valueText: kpiValue(overview.data?.totalSkuCount),
-      sub: '조회 범위 내 활성 부품',
       filterStatus: null,
       isPressed: false,
       tone: 'default',
@@ -189,7 +187,6 @@ export function useStockListViewModel() {
       key: 'low',
       label: '부족 재고',
       valueText: kpiValue(overview.data?.lowStockCount),
-      sub: '안전재고 미만',
       filterStatus: STOCK_STATUS.LOW,
       isPressed: status === STOCK_STATUS.LOW,
       tone: overview.data?.lowStockCount ? 'warning' : 'default',
@@ -198,7 +195,6 @@ export function useStockListViewModel() {
       key: 'out',
       label: '재고 없음',
       valueText: kpiValue(overview.data?.outOfStockCount),
-      sub: '현재고 = 0',
       filterStatus: STOCK_STATUS.OUT_OF_STOCK,
       isPressed: status === STOCK_STATUS.OUT_OF_STOCK,
       tone: overview.data?.outOfStockCount ? 'danger' : 'default',
@@ -207,7 +203,6 @@ export function useStockListViewModel() {
       key: 'adjust',
       label: '최근 7일 조정',
       valueText: kpiValue(overview.data?.recentAdjustmentCount),
-      sub: '재고 조정 이력',
       filterStatus: null,
       isPressed: false,
       tone: 'default',
@@ -223,9 +218,6 @@ export function useStockListViewModel() {
   const changeStatus = (nextStatus: StockStatusFilter) => setParams({ status: nextStatus, page: 1 })
 
   return {
-    // 상단: 지점은 자기 지점 이름
-    scopeLabel: isBranch ? `데이터 범위: ${user?.tenancy.name ?? ''}` : '데이터 범위: 전사',
-
     // KPI (부족,없음 카드는 상태 필터 토글)
     kpiCards,
     isKpiError: overview.isError,

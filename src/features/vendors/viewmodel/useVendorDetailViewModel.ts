@@ -43,7 +43,6 @@ export type VendorInfoField = {
 export type VendorKpi = {
   label: string
   value: string
-  sub: string
 }
 
 export type VendorHistoryChip = {
@@ -97,22 +96,18 @@ function toKpis(vendor: VendorDetail): VendorKpi[] {
     {
       label: '전체 거래',
       value: `${formatNumber(vendor.totalOrderCount)}건`,
-      sub: 'DRAFT, CANCELED 포함',
     },
     {
       label: '누적 거래 금액',
       value: formatWon(vendor.totalTransactionAmount),
-      sub: 'CONFIRMED, RECEIVED 합계 (VAT 별도)',
     },
     {
       label: '진행 중',
       value: `${formatNumber(vendor.inProgressOrderCount)}건`,
-      sub: 'DRAFT, CONFIRMED',
     },
     {
       label: '최근 거래',
       value: vendor.lastConfirmedAt ? formatDate(vendor.lastConfirmedAt) : EMPTY_TEXT,
-      sub: '마지막 발주 확정일',
     },
   ]
 }

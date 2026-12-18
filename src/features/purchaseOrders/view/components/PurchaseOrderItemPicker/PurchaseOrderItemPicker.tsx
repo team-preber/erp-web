@@ -42,19 +42,23 @@ export function PurchaseOrderItemPicker(props: PurchaseOrderItemPickerProps) {
       isOpen
       size="xl"
       title={vm.title}
-      titleAside={<span className={styles.hint}>{vm.modeHint}</span>}
       onRequestClose={vm.close}
       footer={
         <div className={styles.footer}>
           <span className={styles.selected}>
             선택 <strong className={styles.selectedCount}>{vm.selectedCount}</strong>개
           </span>
-          <span className={styles.selectedNames}>{vm.selectedNames}</span>
           <div className={styles.footerActions}>
             <Button type="button" variant="secondary" size="lg" onClick={vm.close}>
               취소
             </Button>
-            <Button type="button" size="lg" disabled={vm.isConfirmDisabled} onClick={vm.confirm}>
+            <Button
+              type="button"
+              size="lg"
+              className={styles.confirmButton}
+              disabled={vm.isConfirmDisabled}
+              onClick={vm.confirm}
+            >
               {vm.confirmLabel}
             </Button>
           </div>
@@ -95,7 +99,7 @@ export function PurchaseOrderItemPicker(props: PurchaseOrderItemPickerProps) {
 
         <div className={styles.summary}>
           <span>
-            검색 결과 <strong className={styles.count}>{vm.totalCountText}</strong>건 (활성 부품)
+            검색 결과 <strong className={styles.count}>{vm.totalCountText}</strong>건
           </span>
           <label className={styles.shortage}>
             <input
@@ -106,9 +110,6 @@ export function PurchaseOrderItemPicker(props: PurchaseOrderItemPickerProps) {
             />
             부족 재고만 <span className={styles.shortageCount}>{vm.shortageCountText}건</span>
           </label>
-          <span className={styles.note}>
-            현재고 / 안전재고 = 선택한 납품 창고 기준, 단가 = 부품 마스터 단가
-          </span>
         </div>
 
         <div className={styles.scroll} onScroll={handleScroll}>
@@ -201,15 +202,9 @@ export function PurchaseOrderItemPicker(props: PurchaseOrderItemPickerProps) {
           )}
           {vm.isLoading && <p className={styles.message}>불러오는 중…</p>}
           {vm.isEmpty && (
-            <p className={styles.message}>
-              검색 결과가 없습니다. 검색어나 분류를 바꿔 보세요.
-              <br />
-              찾는 부품이 없으면 부품 마스터 등록을 요청하세요.
-            </p>
+            <p className={styles.message}>검색 결과가 없습니다. 검색어나 분류를 바꿔 보세요.</p>
           )}
-          {!vm.isLoading && !vm.isEmpty && !vm.isError && (
-            <p className={styles.more}>{vm.isFetchingNextPage ? '불러오는 중…' : vm.moreText}</p>
-          )}
+          {vm.isFetchingNextPage && <p className={styles.more}>불러오는 중…</p>}
         </div>
       </div>
     </Modal>

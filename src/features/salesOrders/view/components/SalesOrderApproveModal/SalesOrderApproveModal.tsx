@@ -63,7 +63,7 @@ export function SalesOrderApproveModal({ order, onClose }: SalesOrderApproveModa
         </dl>
 
         <p className={styles.help}>
-          승인하면 출고 창고 재고가 바로 차감(출고)되고 APPROVED로 바뀝니다. 지점에는 도착 대기로
+          승인하면 출고 창고 재고가 바로 차감(출고)되고 승인 상태로 바뀝니다. 지점에는 도착 대기로
           표시되며, 별도 출고 처리 단계는 없습니다.
         </p>
 

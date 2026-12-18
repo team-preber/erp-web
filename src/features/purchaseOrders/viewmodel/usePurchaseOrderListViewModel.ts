@@ -11,6 +11,7 @@ import {
   PURCHASE_ORDER_SORT_FIELD,
   PURCHASE_ORDER_SORT_OPTIONS,
   PURCHASE_ORDER_STATUS,
+  PURCHASE_ORDER_STATUS_LABEL,
   PURCHASE_ORDER_STATUSES,
   type PurchaseOrderSortField,
   type PurchaseOrderStatus,
@@ -61,7 +62,6 @@ export type PurchaseOrderKpiCard = {
   key: 'total' | 'draft' | 'confirmed' | 'overdue'
   label: string
   valueText: string
-  sub: string
   isPressed: boolean
   // 0보다 크면 "확인 필요" 표시
   flagTone: 'warning' | 'danger' | null
@@ -69,6 +69,7 @@ export type PurchaseOrderKpiCard = {
 
 export type PurchaseOrderStatusChip = {
   status: PurchaseOrderStatus
+  label: string
   isPressed: boolean
 }
 
@@ -255,7 +256,6 @@ export function usePurchaseOrderListViewModel() {
       key: 'total',
       label: '전체 PO',
       valueText: kpiValue(counts?.totalCount),
-      sub: 'CANCELED 제외',
       isPressed: false,
       flagTone: null,
     },
@@ -263,7 +263,6 @@ export function usePurchaseOrderListViewModel() {
       key: 'draft',
       label: '확정 대기',
       valueText: kpiValue(counts?.draftCount),
-      sub: 'DRAFT (확정 대기)',
       isPressed: isDraftOnly,
       flagTone: counts?.draftCount ? 'warning' : null,
     },
@@ -271,7 +270,6 @@ export function usePurchaseOrderListViewModel() {
       key: 'confirmed',
       label: '입고 대기',
       valueText: kpiValue(counts?.confirmedCount),
-      sub: 'CONFIRMED (확정, 미입고)',
       isPressed: isConfirmedOnly,
       flagTone: null,
     },
@@ -279,7 +277,6 @@ export function usePurchaseOrderListViewModel() {
       key: 'overdue',
       label: '지연',
       valueText: kpiValue(counts?.overdueCount),
-      sub: '도착 희망일 경과 + 미입고 (CONFIRMED)',
       isPressed: isOverdueOnly,
       flagTone: counts?.overdueCount ? 'danger' : null,
     },
@@ -359,6 +356,7 @@ export function usePurchaseOrderListViewModel() {
     // 상태 (여러 개, 마지막 하나는 끌 수 없다)
     statusChips: PURCHASE_ORDER_STATUSES.map((status): PurchaseOrderStatusChip => ({
       status,
+      label: PURCHASE_ORDER_STATUS_LABEL[status],
       isPressed: statuses.includes(status),
     })),
     toggleStatus: (status: PurchaseOrderStatus) => {

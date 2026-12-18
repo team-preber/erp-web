@@ -31,9 +31,6 @@ type SalesOrderFilterBarProps = {
   to: string
   rangeError: string
   statusChips: readonly SalesOrderStatusChip[]
-  activeCountText: string
-  receivedCountText: string
-  closedCountText: string
   isOverdueOnly: boolean
   sort: string
   sortOptions: readonly SelectOption<string>[]
@@ -56,9 +53,6 @@ export function SalesOrderFilterBar({
   to,
   rangeError,
   statusChips,
-  activeCountText,
-  receivedCountText,
-  closedCountText,
   isOverdueOnly,
   sort,
   sortOptions,
@@ -160,14 +154,10 @@ export function SalesOrderFilterBar({
               aria-pressed={chip.isPressed}
               onClick={() => onStatusToggle(chip.status)}
             >
-              {chip.status}
+              {chip.label}
             </button>
           ))}
         </div>
-        <p className={styles.counts} title="완료 · 취소/거절은 최근 30일 기준">
-          진행 중 <strong>{activeCountText}</strong>, 완료 <strong>{receivedCountText}</strong>,
-          취소/거절 <strong>{closedCountText}</strong>
-        </p>
         {isOverdueOnly && (
           <button type="button" className={styles.overdueChip} onClick={onOverdueClear}>
             지연만

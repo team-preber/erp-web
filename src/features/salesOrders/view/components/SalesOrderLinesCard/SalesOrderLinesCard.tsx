@@ -63,73 +63,76 @@ export function SalesOrderLinesCard({
         )}
       </div>
 
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col" className={styles.th}>
-              부품
-            </th>
-            <th scope="col" className={clsx(styles.th, styles.colPriority)}>
-              우선순위
-            </th>
-            <th scope="col" className={clsx(styles.th, styles.colUnit)}>
-              단위
-            </th>
-            <th scope="col" className={clsx(styles.th, styles.colQuantity, styles.right)}>
-              요청 수량
-            </th>
-            {showAvailable && (
-              <th scope="col" className={clsx(styles.th, styles.colAvailable, styles.right)}>
-                가용 재고
+      {/* 라인이 많으면 이 영역만 스크롤 (머리글 고정) */}
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col" className={styles.th}>
+                부품
               </th>
-            )}
-            <th scope="col" className={clsx(styles.th, styles.colState)}>
-              상태
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {lineRows.map((line) => (
-            <tr key={line.key} className={styles.row}>
-              <td className={styles.td}>
-                <span className={styles.itemName}>{line.itemName}</span>
-                <span className={styles.itemSku}>{line.itemSku}</span>
-              </td>
-              <td className={styles.td}>
-                <span className={clsx(styles.priority, line.isUrgent && styles.urgent)}>
-                  {line.isUrgent ? '긴급' : '일반'}
-                </span>
-              </td>
-              <td className={styles.td}>
-                <span className={styles.unit}>{line.unit}</span>
-              </td>
-              <td className={clsx(styles.td, styles.right, styles.bold)}>{line.quantityText}</td>
+              <th scope="col" className={clsx(styles.th, styles.colPriority)}>
+                우선순위
+              </th>
+              <th scope="col" className={clsx(styles.th, styles.colUnit)}>
+                단위
+              </th>
+              <th scope="col" className={clsx(styles.th, styles.colQuantity, styles.right)}>
+                요청 수량
+              </th>
               {showAvailable && (
-                <td className={clsx(styles.td, styles.right)}>
-                  <span className={clsx(styles.bold, line.isShort && styles.danger)}>
-                    {line.availableText}
-                  </span>
-                  {line.availableNote && (
-                    <span className={clsx(styles.availableNote, line.isShort && styles.danger)}>
-                      {line.availableNote}
-                    </span>
-                  )}
-                </td>
+                <th scope="col" className={clsx(styles.th, styles.colAvailable, styles.right)}>
+                  가용 재고
+                </th>
               )}
-              <td className={styles.td}>
-                <span
-                  className={clsx(
-                    styles.lineState,
-                    line.stateTone ? styles[line.stateTone] : styles[line.status],
-                  )}
-                >
-                  {line.stateText}
-                </span>
-              </td>
+              <th scope="col" className={clsx(styles.th, styles.colState)}>
+                상태
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {lineRows.map((line) => (
+              <tr key={line.key} className={styles.row}>
+                <td className={styles.td}>
+                  <span className={styles.itemName}>{line.itemName}</span>
+                  <span className={styles.itemSku}>{line.itemSku}</span>
+                </td>
+                <td className={styles.td}>
+                  <span className={clsx(styles.priority, line.isUrgent && styles.urgent)}>
+                    {line.isUrgent ? '긴급' : '일반'}
+                  </span>
+                </td>
+                <td className={styles.td}>
+                  <span className={styles.unit}>{line.unit}</span>
+                </td>
+                <td className={clsx(styles.td, styles.right, styles.bold)}>{line.quantityText}</td>
+                {showAvailable && (
+                  <td className={clsx(styles.td, styles.right)}>
+                    <span className={clsx(styles.bold, line.isShort && styles.danger)}>
+                      {line.availableText}
+                    </span>
+                    {line.availableNote && (
+                      <span className={clsx(styles.availableNote, line.isShort && styles.danger)}>
+                        {line.availableNote}
+                      </span>
+                    )}
+                  </td>
+                )}
+                <td className={styles.td}>
+                  <span
+                    className={clsx(
+                      styles.lineState,
+                      line.stateTone ? styles[line.stateTone] : styles[line.status],
+                    )}
+                  >
+                    {line.stateText}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className={styles.memos}>
         <div className={styles.memoField}>

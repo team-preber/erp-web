@@ -12,6 +12,15 @@ export type SalesOrderStatus = (typeof SALES_ORDER_STATUS)[keyof typeof SALES_OR
 
 export const SALES_ORDER_STATUSES: readonly SalesOrderStatus[] = Object.values(SALES_ORDER_STATUS)
 
+// 화면 표시 이름 (상태 배지 · 상태 칩 · 안내 문구)
+export const SALES_ORDER_STATUS_LABEL: Record<SalesOrderStatus, string> = {
+  REQUESTED: '요청',
+  APPROVED: '승인',
+  RECEIVED: '수령',
+  REJECTED: '거절',
+  CANCELED: '취소',
+}
+
 // 라인 긴급도, 주문의 긴급은 서버가 "긴급 라인이 하나라도 있으면 URGENT" 계산해줌
 export const URGENCY = {
   NORMAL: 'NORMAL',
@@ -53,6 +62,21 @@ export const CANCEL_REASON = {
 } as const
 
 export type CancelReason = (typeof CANCEL_REASON)[keyof typeof CANCEL_REASON]
+
+// 취소 모달의 사유 목록 (디자인 기준, 소속마다 다름)
+export const BRANCH_CANCEL_REASONS: readonly CancelReason[] = [
+  CANCEL_REASON.BRANCH_WITHDRAWN,
+  CANCEL_REASON.INPUT_ERROR,
+  CANCEL_REASON.DUPLICATE_REQUEST,
+  CANCEL_REASON.OTHER,
+]
+
+export const HQ_CANCEL_REASONS: readonly CancelReason[] = [
+  CANCEL_REASON.BRANCH_WITHDRAWN,
+  CANCEL_REASON.DUPLICATE_REQUEST,
+  CANCEL_REASON.STOCK_UNAVAILABLE,
+  CANCEL_REASON.OTHER,
+]
 
 // 이력에 나오는 사유 코드 라벨 (반려 · 취소 공통)
 export const SALES_ORDER_REASON_LABEL: Record<RejectReason | CancelReason, string> = {

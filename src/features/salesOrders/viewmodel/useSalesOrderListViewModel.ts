@@ -4,6 +4,7 @@ import {
   SALES_ORDER_DEFAULT_STATUSES,
   SALES_ORDER_SORT_OPTIONS,
   SALES_ORDER_STATUS,
+  SALES_ORDER_STATUS_LABEL,
   SALES_ORDER_STATUSES,
   type SalesOrderStatus,
 } from '@/features/salesOrders/model/salesOrder.constants'
@@ -123,7 +124,6 @@ export function useSalesOrderListViewModel() {
       key: 'active',
       label: '진행 중',
       valueText: kpiValueText(counts?.activeCount),
-      sub: 'REQUESTED + APPROVED',
       isPressed: false,
       isFlagged: false,
       flagTone: 'info',
@@ -132,7 +132,6 @@ export function useSalesOrderListViewModel() {
       key: 'requested',
       label: '승인 대기',
       valueText: kpiValueText(counts?.requestedCount),
-      sub: `REQUESTED, 긴급 ${kpiValueText(counts?.requestedUrgentCount)}건`,
       isPressed: isRequestedOnly,
       isFlagged: (counts?.requestedCount ?? 0) > 0,
       flagTone: 'warning',
@@ -141,7 +140,6 @@ export function useSalesOrderListViewModel() {
       key: 'approved',
       label: '도착 대기',
       valueText: kpiValueText(counts?.approvedCount),
-      sub: `APPROVED, 출고 완료, 그중 지연 ${kpiValueText(counts?.approvedOverdueCount)}건`,
       isPressed: isApprovedOnly,
       isFlagged: false,
       flagTone: 'info',
@@ -150,7 +148,6 @@ export function useSalesOrderListViewModel() {
       key: 'overdue',
       label: '지연',
       valueText: kpiValueText(counts?.overdueCount),
-      sub: '도착 희망일 경과, 도착 전',
       isPressed: isOverdueOnly,
       isFlagged: (counts?.overdueCount ?? 0) > 0,
       flagTone: 'danger',
@@ -222,16 +219,13 @@ export function useSalesOrderListViewModel() {
     // 상태 칩 (여러 개, 마지막 하나는 끌 수 없다)
     statusChips: SALES_ORDER_STATUSES.map((status): SalesOrderStatusChip => ({
       status,
+      label: SALES_ORDER_STATUS_LABEL[status],
       isPressed: statuses.includes(status),
     })),
     toggleStatus: (status: SalesOrderStatus) => {
       const next = toggledStatuses(statuses, status)
       if (next) changeStatuses(next, isOverdueOnly)
     },
-    // 상태별 건수 (완료 · 취소/거절은 서버 기준 최근 30일)
-    activeCountText: kpiValueText(counts?.activeCount),
-    receivedCountText: kpiValueText(counts?.receivedCount),
-    closedCountText: kpiValueText(counts?.rejectedOrCanceledCount),
     isOverdueOnly,
     clearOverdue: () => setParams({ overdue: '', page: 1 }),
 

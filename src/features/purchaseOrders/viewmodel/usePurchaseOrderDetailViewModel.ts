@@ -182,7 +182,7 @@ export function usePurchaseOrderDetailViewModel() {
     confirmOrder.mutate(order.id, {
       // 확정 후에는 목록으로
       onSuccess: (summary) => {
-        toast.success(`${summary.orderNumber} 확정 완료, ${summary.status}`)
+        toast.success(`${summary.orderNumber} 확정 완료`)
         void navigate(ROUTES.purchaseOrders)
       },
       onError: (error) => {

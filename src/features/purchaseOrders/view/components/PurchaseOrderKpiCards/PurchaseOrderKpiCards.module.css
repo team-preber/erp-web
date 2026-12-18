@@ -93,8 +93,7 @@
   color: var(--color-danger);
 }
 
-.unit,
-.sub {
+.unit {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }

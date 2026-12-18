@@ -1,4 +1,4 @@
-import type { ItemListRequest } from '@/features/items/model/item.types'
+import type { ItemListRequest, PartOptionsRequest } from '@/features/items/model/item.types'
 
 export const itemKeys = {
   all: ['items'] as const,
@@ -8,4 +8,6 @@ export const itemKeys = {
   detail: (itemId: number) => [...itemKeys.details(), itemId] as const,
   categories: (parentCategoryId: number | null) =>
     [...itemKeys.all, 'categories', parentCategoryId] as const,
+  partOptions: (request: Omit<PartOptionsRequest, 'page'>) =>
+    [...itemKeys.all, 'partOptions', request] as const,
 }

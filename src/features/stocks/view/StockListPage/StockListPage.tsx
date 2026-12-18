@@ -4,7 +4,7 @@ import { StockFilterBar } from '@/features/stocks/view/components/StockFilterBar
 import { StockKpiCards } from '@/features/stocks/view/components/StockKpiCards/StockKpiCards'
 import { StockTable } from '@/features/stocks/view/components/StockTable/StockTable'
 import { useStockListViewModel } from '@/features/stocks/viewmodel/useStockListViewModel'
-import { Badge, ListCard } from '@/shared/ui'
+import { ListCard } from '@/shared/ui'
 import styles from './StockListPage.module.css'
 
 export function StockListPage() {
@@ -15,7 +15,6 @@ export function StockListPage() {
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <h1 className={styles.title}>재고 조회</h1>
-          <Badge tone="primary">{vm.scopeLabel}</Badge>
         </div>
       </div>
 

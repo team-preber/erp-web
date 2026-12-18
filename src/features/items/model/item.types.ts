@@ -96,3 +96,64 @@ export type ItemPage = {
   totalPages: number
   hasNext: boolean
 }
+
+// ── 부품 검색 모달 (공용) ──
+// TODO(지석): 명세 확정 후 경로 · 필드 확인 (PO-08을 Inventory로 옮긴 API, 가정: GET /stocks/item-options)
+
+// warehouseId: 본사는 필수, 지점은 생략하면 서버가 토큰의 지점 창고로 처리
+export type PartOptionsRequest = {
+  warehouseId?: number
+  keyword?: string
+  rootCategoryId?: number
+  categoryId?: number
+  shortageOnly?: boolean
+  sort: string
+  page: number
+  size: number
+}
+
+export type PartOptionDto = {
+  itemId: number
+  sku: string
+  name: string
+  categoryId: number
+  categoryPath: string[]
+  unit: string
+  currentQuantity: number
+  safetyQuantity: number
+  shortage: boolean
+  unitPrice: number
+}
+
+// matchedCount · shortageCount는 부족 필터와 무관하게 유지
+export type PartOptionPageDto = {
+  content: PartOptionDto[]
+  matchedCount: number
+  shortageCount: number
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+  hasNext: boolean
+}
+
+export type PartOption = {
+  itemId: number
+  sku: string
+  name: string
+  categoryText: string
+  unit: string
+  currentQuantity: number
+  safetyQuantity: number
+  isShortage: boolean
+  unitPrice: number
+}
+
+export type PartOptionPage = {
+  options: PartOption[]
+  matchedCount: number
+  shortageCount: number
+  page: number
+  totalElements: number
+  hasNext: boolean
+}

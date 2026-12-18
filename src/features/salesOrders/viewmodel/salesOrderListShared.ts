@@ -41,7 +41,6 @@ export type SalesOrderKpiCard = {
   key: SalesOrderKpiKey
   label: string
   valueText: string
-  sub: string
   isPressed: boolean
   // 확인이 필요한 건이 있으면 "확인 필요" 표시 + 색 (info = 파랑, warning = 주황, danger = 빨강)
   isFlagged: boolean
@@ -50,6 +49,7 @@ export type SalesOrderKpiCard = {
 
 export type SalesOrderStatusChip = {
   status: SalesOrderStatus
+  label: string
   isPressed: boolean
 }
 
