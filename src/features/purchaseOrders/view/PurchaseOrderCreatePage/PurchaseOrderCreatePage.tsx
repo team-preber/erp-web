@@ -325,7 +325,7 @@ export function PurchaseOrderCreatePage() {
         }
       >
         <p className={styles.doneText}>
-          <span className={styles.doneNumber}>{vm.createdOrderNumber}</span>, DRAFT(확정 대기)로
+          <span className={styles.doneNumber}>{vm.createdOrderNumber}</span>, 제출 상태로
           등록되었습니다. 상세에서 확정하면 발주가 진행됩니다.
         </p>
       </Modal>

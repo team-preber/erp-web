@@ -278,7 +278,7 @@ export function useBranchSalesOrderCreateViewModel() {
     requestSubmit,
     isConfirmOpen: pendingValues !== null,
     confirmText:
-      '제출하면 REQUESTED 상태로 본사에 접수되고, 이후에는 수정할 수 없습니다.' +
+      '제출하면 요청 상태로 본사에 접수되고, 이후에는 수정할 수 없습니다.' +
       (urgentCount > 0
         ? ` 긴급 라인 ${formatNumber(urgentCount)}건이 있어 긴급 요청(URGENT)으로 표시됩니다.`
         : ''),

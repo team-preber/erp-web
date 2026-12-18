@@ -34,7 +34,7 @@ export function VendorStatusDialog({
           {isActive && (
             <ul className={styles.notes}>
               <li>진행 중인 구매 주문은 그대로 유지됩니다</li>
-              <li>작성 중(DRAFT) 주문은 확정할 수 없게 됩니다</li>
+              <li>제출 상태 주문은 확정할 수 없게 됩니다</li>
               <li>구매 주문 등록의 공급사 선택 목록에서 숨겨집니다 (신규 발주 차단)</li>
               <li>삭제가 아닌 상태 전환이며 언제든 다시 활성화할 수 있습니다</li>
             </ul>

@@ -49,6 +49,7 @@ export type SalesOrderKpiCard = {
 
 export type SalesOrderStatusChip = {
   status: SalesOrderStatus
+  label: string
   isPressed: boolean
 }
 

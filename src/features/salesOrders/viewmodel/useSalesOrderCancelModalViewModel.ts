@@ -65,7 +65,7 @@ export function useSalesOrderCancelModalViewModel({
       {
         // 상세에 머물러 CANCELED 상태로 다시 그린다 (Query 훅이 상세 · 목록을 다시 받음)
         onSuccess: (summary) => {
-          toast.success(`${summary.orderNumber} 취소 완료, ${summary.status}`)
+          toast.success(`${summary.orderNumber} 취소 완료`)
           onClose()
         },
         onError: (error) => {
@@ -106,8 +106,8 @@ export function useSalesOrderCancelModalViewModel({
     memoMaxLength: SALES_ORDER_MEMO_MAX_LENGTH,
 
     help: isBranch
-      ? 'REQUESTED 상태에서만 취소할 수 있습니다. 지점 직원은 본인이 작성한 요청만 취소할 수 있습니다.'
-      : 'REQUESTED 상태에서만 취소할 수 있습니다. 승인(출고)된 요청은 취소할 수 없습니다.',
+      ? '요청 상태에서만 취소할 수 있습니다. 지점 직원은 본인이 작성한 요청만 취소할 수 있습니다.'
+      : '요청 상태에서만 취소할 수 있습니다. 승인(출고)된 요청은 취소할 수 없습니다.',
 
     isBusy,
     submit,

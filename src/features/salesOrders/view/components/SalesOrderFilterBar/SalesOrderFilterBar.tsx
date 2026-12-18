@@ -154,7 +154,7 @@ export function SalesOrderFilterBar({
               aria-pressed={chip.isPressed}
               onClick={() => onStatusToggle(chip.status)}
             >
-              {chip.status}
+              {chip.label}
             </button>
           ))}
         </div>

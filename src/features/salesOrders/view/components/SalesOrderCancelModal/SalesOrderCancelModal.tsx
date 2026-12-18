@@ -45,7 +45,7 @@ export function SalesOrderCancelModal({ order, onClose }: SalesOrderCancelModalP
       <div className={styles.form}>
         <p className={styles.orderNumber}>{vm.orderNumber}</p>
         <p className={styles.warning}>
-          CANCELED로 바뀌며 되돌릴 수 없습니다. 사유는 변경 이력에 남습니다.
+          취소 상태로 바뀌며 되돌릴 수 없습니다. 사유는 변경 이력에 남습니다.
         </p>
 
         <FormField label="취소 사유" htmlFor="so-cancel-reason" isRequired error={vm.reasonError}>

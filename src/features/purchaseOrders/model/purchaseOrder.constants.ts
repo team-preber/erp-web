@@ -15,6 +15,14 @@ export const PURCHASE_ORDER_STATUSES: readonly PurchaseOrderStatus[] = [
   PURCHASE_ORDER_STATUS.CANCELED,
 ]
 
+// 화면 표시 이름 (상태 배지 · 상태 칩 · 안내 문구)
+export const PURCHASE_ORDER_STATUS_LABEL: Record<PurchaseOrderStatus, string> = {
+  DRAFT: '제출',
+  CONFIRMED: '승인',
+  RECEIVED: '수령',
+  CANCELED: '취소',
+}
+
 // 상태 기본 선택 (cancelled는 기본값에서 제외)
 export const PURCHASE_ORDER_DEFAULT_STATUSES: readonly PurchaseOrderStatus[] = [
   PURCHASE_ORDER_STATUS.DRAFT,

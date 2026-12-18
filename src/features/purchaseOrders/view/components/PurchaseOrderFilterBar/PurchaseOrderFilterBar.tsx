@@ -160,7 +160,7 @@ export function PurchaseOrderFilterBar({
               aria-pressed={chip.isPressed}
               onClick={() => onStatusToggle(chip.status)}
             >
-              {chip.status}
+              {chip.label}
             </button>
           ))}
           {isOverdueOnly && (

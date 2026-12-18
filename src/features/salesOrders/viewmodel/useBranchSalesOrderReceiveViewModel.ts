@@ -171,7 +171,7 @@ export function useBranchSalesOrderReceiveViewModel() {
     submitError,
     requestSubmit,
     isConfirmOpen,
-    confirmText: `${order?.branchWarehouseName ?? '지점'} 재고가 ${formatNumber(order?.totalQuantity ?? 0)}개 늘고 RECEIVED로 바뀝니다. 확정 후에는 되돌릴 수 없습니다.`,
+    confirmText: `${order?.branchWarehouseName ?? '지점'} 재고가 ${formatNumber(order?.totalQuantity ?? 0)}개 늘고 수령 상태로 바뀝니다. 확정 후에는 되돌릴 수 없습니다.`,
     confirmSubmit,
     cancelSubmit: () => {
       if (!isBusy) setIsConfirmOpen(false)

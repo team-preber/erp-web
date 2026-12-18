@@ -12,6 +12,15 @@ export type SalesOrderStatus = (typeof SALES_ORDER_STATUS)[keyof typeof SALES_OR
 
 export const SALES_ORDER_STATUSES: readonly SalesOrderStatus[] = Object.values(SALES_ORDER_STATUS)
 
+// 화면 표시 이름 (상태 배지 · 상태 칩 · 안내 문구)
+export const SALES_ORDER_STATUS_LABEL: Record<SalesOrderStatus, string> = {
+  REQUESTED: '요청',
+  APPROVED: '승인',
+  RECEIVED: '수령',
+  REJECTED: '거절',
+  CANCELED: '취소',
+}
+
 // 라인 긴급도, 주문의 긴급은 서버가 "긴급 라인이 하나라도 있으면 URGENT" 계산해줌
 export const URGENCY = {
   NORMAL: 'NORMAL',

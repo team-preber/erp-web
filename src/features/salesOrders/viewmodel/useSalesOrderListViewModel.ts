@@ -4,6 +4,7 @@ import {
   SALES_ORDER_DEFAULT_STATUSES,
   SALES_ORDER_SORT_OPTIONS,
   SALES_ORDER_STATUS,
+  SALES_ORDER_STATUS_LABEL,
   SALES_ORDER_STATUSES,
   type SalesOrderStatus,
 } from '@/features/salesOrders/model/salesOrder.constants'
@@ -218,6 +219,7 @@ export function useSalesOrderListViewModel() {
     // 상태 칩 (여러 개, 마지막 하나는 끌 수 없다)
     statusChips: SALES_ORDER_STATUSES.map((status): SalesOrderStatusChip => ({
       status,
+      label: SALES_ORDER_STATUS_LABEL[status],
       isPressed: statuses.includes(status),
     })),
     toggleStatus: (status: SalesOrderStatus) => {

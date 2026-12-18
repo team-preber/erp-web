@@ -11,6 +11,7 @@ import {
   PURCHASE_ORDER_SORT_FIELD,
   PURCHASE_ORDER_SORT_OPTIONS,
   PURCHASE_ORDER_STATUS,
+  PURCHASE_ORDER_STATUS_LABEL,
   PURCHASE_ORDER_STATUSES,
   type PurchaseOrderSortField,
   type PurchaseOrderStatus,
@@ -68,6 +69,7 @@ export type PurchaseOrderKpiCard = {
 
 export type PurchaseOrderStatusChip = {
   status: PurchaseOrderStatus
+  label: string
   isPressed: boolean
 }
 
@@ -354,6 +356,7 @@ export function usePurchaseOrderListViewModel() {
     // 상태 (여러 개, 마지막 하나는 끌 수 없다)
     statusChips: PURCHASE_ORDER_STATUSES.map((status): PurchaseOrderStatusChip => ({
       status,
+      label: PURCHASE_ORDER_STATUS_LABEL[status],
       isPressed: statuses.includes(status),
     })),
     toggleStatus: (status: PurchaseOrderStatus) => {

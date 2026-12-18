@@ -71,7 +71,7 @@ export function usePurchaseOrderReceiveModalViewModel({
       },
       {
         onSuccess: (received) => {
-          toast.success(`${received.orderNumber} 입고 완료, ${received.status}`)
+          toast.success(`${received.orderNumber} 입고 완료`)
           onClose()
         },
         onError: (error) => {

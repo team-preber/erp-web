@@ -230,7 +230,7 @@ export function PurchaseOrderDetailPage() {
       <ConfirmDialog
         isOpen={vm.dialog === 'confirm'}
         title="구매 주문을 확정할까요?"
-        description="확정하면 CONFIRMED로 바뀌고 공급사에 발주가 진행됩니다. 이후 품목이 도착하면 입고 처리할 수 있습니다."
+        description="확정하면 승인 상태로 바뀌고 공급사에 발주가 진행됩니다. 이후 품목이 도착하면 입고 처리할 수 있습니다."
         confirmLabel="확정"
         isPending={vm.isConfirming}
         onConfirm={vm.confirm}

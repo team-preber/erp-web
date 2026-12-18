@@ -45,7 +45,7 @@ export function SalesOrderRejectModal({ order, hasShortage, onClose }: SalesOrde
     >
       <div className={styles.form}>
         <p className={styles.description}>
-          REJECTED로 바뀌며 되돌릴 수 없습니다. 사유는 변경 이력에 남습니다.
+          거절 상태로 바뀌며 되돌릴 수 없습니다. 사유는 변경 이력에 남습니다.
         </p>
         <FormField
           label="사유"
