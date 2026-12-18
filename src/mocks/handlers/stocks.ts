@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw/http'
 import { findMockCategory, mockItems, type MockItem } from '@/mocks/data/items'
 import { mockMovements, mockStocks, toAdjustmentNumber, type MockStock } from '@/mocks/data/stocks'
 import { findMockMyWarehouse, findMockWarehouse, type MockWarehouse } from '@/mocks/data/warehouses'
+import { toItemOptionPage } from '@/mocks/itemOptions'
 import { API_URL, errorResponse, getRequestUser } from '@/mocks/mockUtils'
 import { isBranchRole, ROLE } from '@/shared/auth/permissions'
 import type { MockUser } from '@/mocks/data/users'
@@ -336,6 +337,36 @@ export const stockHandlers: AnyHandler[] = [
       })),
       recentMovements,
     })
+  }),
+
+  // 부품 선택 목록 (공용 부품 검색 모달: PO-02 · SO-05). 활성 부품 + 창고 현재고
+  // TODO(지석): 명세 확정 후 경로 · 파라미터 · 필드 확인 (PO-08을 IV로 옮긴 가정)
+  // 본사: warehouseId 필수 (활성 창고) / 지점: 생략 시 본인 지점 창고, 다른 창고는 404
+  http.get(`${API_URL}/stocks/item-options`, async ({ request }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    const params = new URL(request.url).searchParams
+    const requestedId = params.get('warehouseId')
+    let warehouseId: number
+    if (isBranchRole(user.role)) {
+      if (user.warehouseId === null)
+        return errorResponse(404, 'NOT_FOUND', '창고를 찾을 수 없습니다')
+      if (requestedId !== null && Number(requestedId) !== user.warehouseId) {
+        return errorResponse(404, 'NOT_FOUND', '창고를 찾을 수 없습니다')
+      }
+      warehouseId = user.warehouseId
+    } else {
+      if (requestedId === null) {
+        return errorResponse(400, 'INVALID_INPUT', '창고를 선택해 주세요')
+      }
+      warehouseId = Number(requestedId)
+    }
+    const warehouse = findMockWarehouse(warehouseId)
+    if (!warehouse || !warehouse.active) {
+      return errorResponse(404, 'NOT_FOUND', '창고를 찾을 수 없습니다')
+    }
+    return ok(toItemOptionPage(params, warehouse.id))
   }),
 
   // 재고 조정 모달의 현재고,version. 재고 행이 없으면 0, null
