@@ -19,7 +19,7 @@ type PendingOrdersPanelProps = {
   onRetry: () => void
 }
 
-// 처리 대기 발주 (승인 대기, 장기 대기 주문). 오래 기다린 순 최대 5건
+// 처리 대기 발주 (승인 대기, 도착 지연). 오래 기다린 순 최대 5건
 export function PendingOrdersPanel({
   tabs,
   onSelectTab,

@@ -1,6 +1,6 @@
 import type { SalesOrderStatus } from '@/features/salesOrders/model/salesOrder.constants'
 
-// 처리 대기 목록 종류 (승인 대기, 장기 대기 주문)
+// 처리 대기 목록 종류 (승인 대기, 도착 지연)
 export type PendingOrderType = 'REQUESTED' | 'OVERDUE'
 
 // 본사 대시보드 KPI. 그 서비스 조회에 실패한 값은 null

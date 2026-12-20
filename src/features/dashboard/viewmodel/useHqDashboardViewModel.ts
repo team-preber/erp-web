@@ -62,7 +62,7 @@ const RECENT_ADJUST_DAYS = 7
 
 const PENDING_LABEL: Record<PendingOrderType, string> = {
   REQUESTED: '승인 대기',
-  OVERDUE: '장기 대기 주문',
+  OVERDUE: '도착 지연',
 }
 
 const PENDING_EMPTY_TEXT: Record<PendingOrderType, string> = {
