@@ -15,7 +15,6 @@ export function WarehouseListPage() {
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <h1 className={styles.title}>{vm.title}</h1>
-          <Badge tone="primary">전사 마스터</Badge>
           {vm.isReadOnly && <Badge tone="outline">조회 전용</Badge>}
         </div>
         {vm.canWrite && (
