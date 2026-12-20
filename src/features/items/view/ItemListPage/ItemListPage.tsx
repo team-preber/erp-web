@@ -14,7 +14,6 @@ export function ItemListPage() {
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <h1 className={styles.title}>부품 마스터</h1>
-          <Badge tone="primary">전사 공통</Badge>
           {vm.isReadOnly && <Badge tone="outline">조회 전용</Badge>}
         </div>
         {vm.canWrite && (
