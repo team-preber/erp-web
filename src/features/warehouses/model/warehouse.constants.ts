@@ -72,17 +72,27 @@ export const WAREHOUSE_LIST_DEFAULT_PARAMS = {
 // 권역 상세의 담당 지점 표는 10건씩 스크롤로 이어 받는다
 export const WAREHOUSE_BRANCH_PAGE_SIZE = 10
 
-// 서버 오류 코드
+// 서버 오류 코드 (erp-inventory WarehouseErrorCode 기준)
 export const WAREHOUSE_ERROR_CODE = {
   NOT_FOUND: 'WAREHOUSE_NOT_FOUND',
-  // 소속 권역 창고 누락 · 없음 · 유형 오류(400), 비활성(409)
+  // 소속 권역 창고 누락, 유형 오류 (400)
   INVALID_SUPPLY: 'INVALID_SUPPLY_WAREHOUSE',
-  // 진행 중인 주문 · 활성 지점이 있어 비활성화 불가 (409). 재고만 남아 있으면 비활성화할 수 있다
-  // TODO(윤서): 진행 주문으로 막힐 때의 오류 코드는 백엔드와 확정 전 (지금은 WAREHOUSE_IN_USE)
-  IN_USE: 'WAREHOUSE_IN_USE',
-  // 마지막 활성 권역 창고는 비활성화 불가 (409)
-  LAST_ACTIVE_HQ: 'WAREHOUSE_LAST_ACTIVE_HQ',
+  // 소속 권역 창고 없음 (400)
+  SUPPLY_NOT_FOUND: 'SUPPLY_WAREHOUSE_NOT_FOUND',
+  // 소속 권역 창고 비활성 (409). 비활성 권역에 속한 지점을 다시 활성화할 때도
+  SUPPLY_INACTIVE: 'SUPPLY_WAREHOUSE_INACTIVE',
+  // 비활성화 불가 (409). 재고만 남아 있으면 비활성화할 수 있다
+  HAS_ACTIVE_BRANCHES: 'WAREHOUSE_HAS_ACTIVE_BRANCHES',
+  HAS_IN_PROGRESS_PURCHASE_ORDERS: 'WAREHOUSE_HAS_IN_PROGRESS_PURCHASE_ORDERS',
+  LAST_ACTIVE_HQ: 'LAST_ACTIVE_HQ_WAREHOUSE',
 } as const
+
+// 소속 권역 칸에 붙일 오류
+export const WAREHOUSE_SUPPLY_ERROR_CODES: readonly string[] = [
+  WAREHOUSE_ERROR_CODE.INVALID_SUPPLY,
+  WAREHOUSE_ERROR_CODE.SUPPLY_NOT_FOUND,
+  WAREHOUSE_ERROR_CODE.SUPPLY_INACTIVE,
+]
 
 export const WAREHOUSE_NAME_MAX_LENGTH = 50
 export const WAREHOUSE_ADDRESS_MAX_LENGTH = 200

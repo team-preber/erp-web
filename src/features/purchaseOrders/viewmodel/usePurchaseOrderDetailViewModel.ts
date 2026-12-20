@@ -58,10 +58,10 @@ export type PurchaseOrderHistoryRow = {
 
 // 확정 시 다시 검증하는 참조가 바뀐 경우 (취소 후 재등록 안내)
 const CONFIRM_REVALIDATION_CODES = [
-  'INACTIVE_VENDOR',
-  'INACTIVE_WAREHOUSE',
-  'INACTIVE_ITEM',
-  'PAST_EXPECTED_ARRIVAL_DATE',
+  'VENDOR_INACTIVE',
+  'WAREHOUSE_INACTIVE',
+  'ITEM_INACTIVE',
+  'EXPECTED_ARRIVAL_DATE_PASSED',
 ]
 
 function toActorText(actor: PurchaseOrderActor): string {
@@ -193,7 +193,7 @@ export function usePurchaseOrderDetailViewModel() {
         }
         // 등록 이후 참조가 바뀌어 확정 불가 → 취소 후 재등록 안내
         if (CONFIRM_REVALIDATION_CODES.includes(error.code)) {
-          toast.error(`${error.message}. 주문을 취소한 뒤 다시 등록해 주세요.`)
+          toast.error(`${error.message.replace(/\.$/, '')}. 주문을 취소한 뒤 다시 등록해 주세요.`)
           return
         }
         toast.error(error.message)
