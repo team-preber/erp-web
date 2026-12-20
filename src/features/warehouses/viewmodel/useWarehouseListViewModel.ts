@@ -22,6 +22,8 @@ import {
 } from '@/features/warehouses/model/warehouseQueries'
 import type { WarehouseFormTarget } from '@/features/warehouses/viewmodel/useWarehouseFormViewModel'
 import { isApiError } from '@/shared/api/apiError'
+import { useAuthStore } from '@/shared/auth/authStore'
+import { isBranchRole } from '@/shared/auth/permissions'
 import { usePermission } from '@/shared/auth/usePermission'
 import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
@@ -104,6 +106,9 @@ export function useWarehouseListViewModel() {
   const [statusTarget, setStatusTarget] = useState<Warehouse | null>(null)
   const [statusError, setStatusError] = useState('')
   const canWrite = usePermission('warehouse.write')
+  const role = useAuthStore((state) => state.user?.role)
+  // 지점은 조회만 해서 메뉴와 같이 창고 목록으로 부른다
+  const title = role !== undefined && isBranchRole(role) ? '창고 목록' : '창고 관리'
   const changeStatus = useChangeWarehouseStatus()
 
   const request: WarehouseListRequest = {
@@ -167,6 +172,7 @@ export function useWarehouseListViewModel() {
 
   return {
     // 상단 (쓰기는 관리자, 본사 매니저만)
+    title,
     canWrite,
     isReadOnly: !canWrite,
     openCreate: () => setFormTarget({ mode: 'create' }),

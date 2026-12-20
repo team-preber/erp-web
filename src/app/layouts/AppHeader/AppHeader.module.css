@@ -1,18 +1,11 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   height: var(--layout-header-height);
   padding: 0 var(--space-6);
   background: var(--color-surface);
   border-bottom: var(--border-width) solid var(--color-border);
-}
-
-.title {
-  white-space: nowrap;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
 }
 
 .actions {

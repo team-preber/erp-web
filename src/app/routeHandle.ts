@@ -23,11 +23,6 @@ export function getRouteHandle(matches: UIMatch[]): RouteHandle | undefined {
     return handles.at(-1)
 }
 
-// 일치한 라우트 중 가장 안쪽 화면의 title. 없으면 빈 문자열
-export function getRouteTitle(matches: UIMatch[]): string {
-    return getRouteHandle(matches)?.title ?? ''
-}
-
 // 일치한 라우트 중 가장 안쪽 화면의 허용 역할. 지정하지 않았으면 undefined (로그인만 하면 접근 가능)
 export function getRouteRoles(matches: UIMatch[]): readonly Role[] | undefined {
     return getRouteHandle(matches)?.roles
