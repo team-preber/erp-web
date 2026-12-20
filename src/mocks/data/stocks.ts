@@ -710,10 +710,82 @@ function buildMovements(): MockMovement[] {
     }
   })
   // 일시 순서대로 id를 매기고 작업번호,사유,처리자,변경 전후 수량을 채운다
+  const enriched = movements
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.stockId - b.stockId)
+    .map((movement, index) => enrichMovement({ ...movement, id: 50001 + index }, index))
+  const recent = buildRecentBranchFieldOutbounds(50001 + enriched.length)
   return withRunningQuantity(
-    movements
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.stockId - b.stockId)
-      .map((movement, index) => enrichMovement({ ...movement, id: 50001 + index }, index)),
+    [...enriched, ...recent].sort(
+      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id - b.id,
+    ),
+  )
+}
+
+// DA-02 지점 대시보드 확인용: 서울 강남지점(창고 102, BR001 · BR003)의 오늘 · 최근 7일 현장 출고
+// 한 작업번호에 부품이 여러 개인 경우(오늘 WO 두 번째)를 넣어 건수(작업번호)와 행 수가 다르게 한다
+type RecentFieldOutboundSeed = [
+  daysAgo: number,
+  time: string,
+  sku: string,
+  quantity: number,
+  reason: 'REPAIR' | 'REPLACEMENT' | 'INSPECTION' | 'OTHER',
+  actorUserId: number,
+  workOrder: number,
+  memo?: string,
+]
+
+const DASHBOARD_BRANCH_WAREHOUSE_ID = 102
+
+const RECENT_FIELD_OUTBOUND_SEEDS: RecentFieldOutboundSeed[] = [
+  [0, '10:42', 'BRK-PAD-FR-001', 2, 'REPAIR', 5, 9],
+  [0, '10:05', 'OIL-FLT-001', 3, 'REPLACEMENT', 5, 8],
+  [0, '09:48', 'AIR-FLT-002', 3, 'REPLACEMENT', 5, 8],
+  [0, '09:20', 'WSH-FLU-2L', 2, 'INSPECTION', 5, 7],
+  [0, '09:02', 'WPR-BLD-24', 2, 'REPLACEMENT', 4, 6],
+  [1, '16:30', 'BAT-12V-60', 1, 'REPLACEMENT', 5, 5],
+  [1, '11:12', 'BRK-FLU-DOT4-1L', 2, 'REPAIR', 5, 4],
+  [2, '15:40', 'BRK-PAD-RR-001', 2, 'REPAIR', 5, 3],
+  [2, '10:15', 'OIL-FLT-001', 4, 'REPLACEMENT', 5, 2],
+  [4, '11:00', 'WSH-FLU-2L', 1, 'OTHER', 4, 1, '고객 차량 워셔액 보충 서비스'],
+  [5, '13:05', 'ENG-OIL-5W30-1L', 6, 'REPLACEMENT', 5, 0],
+  [6, '09:40', 'BAT-12V-60', 2, 'REPLACEMENT', 5, -1],
+]
+
+function buildRecentBranchFieldOutbounds(firstId: number): MockMovement[] {
+  return RECENT_FIELD_OUTBOUND_SEEDS.flatMap(
+    ([daysAgo, time, sku, quantity, reason, actorUserId, workOrder, memo], index) => {
+      const item = mockItems.find((candidate) => candidate.sku === sku)
+      const stock = mockStocks.find(
+        (candidate) =>
+          candidate.warehouseId === DASHBOARD_BRANCH_WAREHOUSE_ID && candidate.itemId === item?.id,
+      )
+      if (!item || !stock) return []
+      const [hour = 9, minute = 0] = time.split(':').map(Number)
+      const createdAt = kstDateTime(daysAgo, hour, minute)
+      return [
+        {
+          id: firstId + index,
+          stockId: stock.id,
+          itemId: item.id,
+          warehouseId: stock.warehouseId,
+          movementType: 'FIELD_OUTBOUND' as const,
+          deltaQuantity: -quantity,
+          // 변경 전후 수량은 withRunningQuantity가 채운다
+          previousQuantity: 0,
+          newQuantity: 0,
+          referenceType: 'FIELD_OUTBOUND' as const,
+          referenceId: null,
+          // 작업번호는 제출마다 하나 (IV-10). 목업 형식 WO-연도-일련번호
+          referenceNumber: `WO-${createdAt.slice(0, 4)}-${String(9100 + workOrder).padStart(4, '0')}`,
+          reason,
+          memo: memo ?? null,
+          actorUserId,
+          inputMethod: 'BARCODE_SCAN' as const,
+          unitPrice: item.unitPrice,
+          createdAt,
+        },
+      ]
+    },
   )
 }
 

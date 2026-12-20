@@ -13,3 +13,5 @@ export {
   SALES_ORDER_ACTIVE_STATUSES,
   widestSalesOrderRange,
 } from './viewmodel/salesOrderListShared'
+
+export type { BranchOrderCreateState, BranchOrderPrefillItem } from './model/salesOrder.types'
