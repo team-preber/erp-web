@@ -5,10 +5,9 @@ import {
   FIELD_OUTBOUND_PERIOD,
   FIELD_OUTBOUND_PERIOD_LABEL,
   FIELD_OUTBOUND_REASON_LABEL,
-  FIELD_OUTBOUND_REASONS,
+  FIELD_OUTBOUND_REASON_TONE,
   LOW_STOCK_STATUS,
   type FieldOutboundPeriod,
-  type FieldOutboundReason,
 } from '@/features/dashboard/model/dashboard.constants'
 import {
   useBranchFieldOutbounds,
@@ -17,18 +16,20 @@ import {
 import {
   SALES_ORDER_ACTIVE_STATUSES,
   SALES_ORDER_STATUS,
-  SALES_ORDER_STATUS_LABEL,
   useSalesOrderList,
   useSalesOrderOverview,
   widestSalesOrderRange,
   type BranchOrderCreateState,
+  type SalesOrderStatus,
 } from '@/features/salesOrders'
 import { STOCK_MOVEMENT_TYPE, STOCK_STATUS_FILTER } from '@/features/stocks'
 import { useMyWarehouse } from '@/features/warehouses'
 import { isApiError } from '@/shared/api/apiError'
+import { usePermission } from '@/shared/auth/usePermission'
 import { ROUTES } from '@/shared/constants/routes'
+import { withBackTo, type BackToState } from '@/shared/lib/navigation/backTo'
 import { formatDate } from '@/shared/lib/format/date'
-import { formatNumber, formatWon } from '@/shared/lib/format/number'
+import { formatNumber } from '@/shared/lib/format/number'
 
 // 카드 색: 값이 0보다 클 때만 테두리 · 숫자에 색 (warning = 주황, danger = 빨강, info = 파랑)
 export type BranchKpiTone = 'default' | 'warning' | 'danger' | 'info'
@@ -58,12 +59,14 @@ export type FieldOutboundRow = {
   itemSku: string
   quantityText: string
   unit: string
-  reason: FieldOutboundReason
   reasonLabel: string
+  reasonTone: (typeof FIELD_OUTBOUND_REASON_TONE)[keyof typeof FIELD_OUTBOUND_REASON_TONE]
   // 사유 배지에 마우스를 올리면 보이는 메모 (없으면 '')
   memo: string
   workOrderNumber: string
-  actorText: string
+  // 처리자는 두 줄 (사번 / 이름)
+  actorEmployeeNumber: string
+  actorName: string
   // 금액을 볼 수 없는 역할이면 ''
   amountText: string
 }
@@ -83,8 +86,7 @@ export type BranchOrderRow = {
   id: number
   orderNumber: string
   href: string
-  status: string
-  statusLabel: string
+  status: SalesOrderStatus
   lineCountText: string
   totalQuantityText: string
   desiredArrivalText: string
@@ -121,6 +123,7 @@ function errorMessageOf(error: unknown, fallback: string): string {
 export function useBranchDashboardViewModel() {
   // 1. 훅
   const navigate = useNavigate()
+  const canCreateOrder = usePermission('branchOrder.create')
   const [period, setPeriod] = useState<FieldOutboundPeriod>(FIELD_OUTBOUND_PERIOD.TODAY)
   // 부족 재고에서 고른 재고 행 (처음엔 선택 없음)
   const [pickedStockIds, setPickedStockIds] = useState<number[]>([])
@@ -233,26 +236,16 @@ export function useBranchDashboardViewModel() {
     itemSku: movement.itemSku,
     quantityText: formatNumber(movement.quantity),
     unit: movement.unit,
-    reason: movement.reason,
     reasonLabel: FIELD_OUTBOUND_REASON_LABEL[movement.reason],
+    reasonTone: FIELD_OUTBOUND_REASON_TONE[movement.reason],
     memo: movement.memo,
     workOrderNumber: movement.workOrderNumber,
-    actorText: `${movement.actorEmployeeNumber} ${movement.actorName}`.trim(),
+    actorEmployeeNumber: movement.actorEmployeeNumber,
+    actorName: movement.actorName,
     amountText: movement.amount === null ? '' : formatNumber(movement.amount),
   }))
   // 금액은 서버가 볼 수 있는 역할에만 준다 (BRANCH_STAFF는 null)
   const isAmountVisible = outbound !== undefined && outbound.summary.totalAmount !== null
-  const outboundSummaryText = outbound
-    ? [
-        `${formatNumber(outbound.summary.workOrderCount)}건`,
-        `${formatNumber(outbound.summary.totalQuantity)}개`,
-        ...FIELD_OUTBOUND_REASONS.filter((reason) => outbound.summary.reasonCounts[reason] > 0).map(
-          (reason) =>
-            `${FIELD_OUTBOUND_REASON_LABEL[reason]} ${outbound.summary.reasonCounts[reason]}`,
-        ),
-        ...(outbound.summary.totalAmount === null ? [] : [formatWon(outbound.summary.totalAmount)]),
-      ].join(', ')
-    : ''
 
   // 부족 재고 (새로고침으로 사라진 행은 선택에서 뺀다)
   const lowItems = low?.items ?? []
@@ -277,7 +270,6 @@ export function useBranchDashboardViewModel() {
       orderNumber: order.orderNumber,
       href: ROUTES.branchOrderDetail(String(order.id)),
       status: order.status,
-      statusLabel: SALES_ORDER_STATUS_LABEL[order.status],
       lineCountText: formatNumber(order.lineCount),
       totalQuantityText: formatNumber(order.totalQuantity),
       desiredArrivalText: formatDate(order.desiredArrivalDate),
@@ -307,7 +299,8 @@ export function useBranchDashboardViewModel() {
 
   const requestOrder = () => {
     if (selectedItems.length === 0) return
-    const state: BranchOrderCreateState = {
+    const state: BranchOrderCreateState & BackToState = {
+      ...withBackTo(ROUTES.dashboard),
       prefillItems: selectedItems.map((item) => ({
         itemId: item.itemId,
         sku: item.itemSku,
@@ -332,7 +325,10 @@ export function useBranchDashboardViewModel() {
       void orderList.refetch()
       void orderOverview.refetch()
     },
+    canCreateOrder,
     createOrderHref: ROUTES.branchOrderCreate,
+    // 대시보드에서 연 화면의 '취소' · '←'가 대시보드로 돌아오게 넘기는 라우터 state
+    backToDashboardState: withBackTo(ROUTES.dashboard),
 
     // KPI
     kpiCards,
@@ -342,7 +338,6 @@ export function useBranchDashboardViewModel() {
     selectPeriod: setPeriod,
     outboundRows,
     isAmountVisible,
-    outboundSummaryText,
     hasMoreOutbounds: outbound?.hasMore ?? false,
     fieldOutboundHistoryHref,
     isOutboundLoading: fieldOutbounds.isPending,
@@ -354,12 +349,13 @@ export function useBranchDashboardViewModel() {
     lowStockRows,
     selectedLowCount: selectedItems.length,
     isAllLowSelected,
-    canRequestOrder: selectedItems.length > 0,
+    canRequestOrder: canCreateOrder && selectedItems.length > 0,
     toggleLowStock,
     toggleAllLowStocks: () =>
       setPickedStockIds(isAllLowSelected ? [] : lowItems.map((item) => item.stockId)),
     requestOrder,
-    lowStockHref,
+    // 카드 아래 '재고 조회 ›'는 필터 없이 전체 재고
+    stockListHref: ROUTES.inventory,
     isLowStockLoading: lowStocks.isPending,
     isLowStockError: lowStocks.isError,
     lowStockErrorMessage: errorMessageOf(lowStocks.error, '부족 재고를 불러오지 못했습니다.'),

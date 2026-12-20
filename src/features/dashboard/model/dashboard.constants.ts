@@ -19,13 +19,22 @@ export const FIELD_OUTBOUND_REASON = {
 } as const
 export type FieldOutboundReason = (typeof FIELD_OUTBOUND_REASON)[keyof typeof FIELD_OUTBOUND_REASON]
 
-export const FIELD_OUTBOUND_REASONS = Object.values(FIELD_OUTBOUND_REASON)
-
 export const FIELD_OUTBOUND_REASON_LABEL: Record<FieldOutboundReason, string> = {
   REPAIR: '수리',
   REPLACEMENT: '교체',
   INSPECTION: '점검',
   OTHER: '기타',
+}
+
+// 사유 배지 색 (shared Badge tone). 수리 남색, 교체 초록, 점검 회색, 기타 주황
+export const FIELD_OUTBOUND_REASON_TONE: Record<
+  FieldOutboundReason,
+  'primary' | 'success' | 'neutral' | 'warning'
+> = {
+  REPAIR: 'primary',
+  REPLACEMENT: 'success',
+  INSPECTION: 'neutral',
+  OTHER: 'warning',
 }
 
 // DA-05 행 상태

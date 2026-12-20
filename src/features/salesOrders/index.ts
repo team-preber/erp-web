@@ -15,3 +15,5 @@ export {
 } from './viewmodel/salesOrderListShared'
 
 export type { BranchOrderCreateState, BranchOrderPrefillItem } from './model/salesOrder.types'
+export { SalesOrderStatusBadge } from './view/components/SalesOrderStatusBadge/SalesOrderStatusBadge'
+export type { SalesOrderStatus } from './model/salesOrder.constants'

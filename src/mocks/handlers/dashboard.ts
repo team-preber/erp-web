@@ -79,6 +79,11 @@ function toAmount(movement: MockMovement): number {
   return Math.abs(movement.deltaQuantity) * (movement.unitPrice ?? 0)
 }
 
+// 안전재고 대비 현재고 비율 (안전재고 0인 무재고는 0)
+function stockRatio(quantity: number, safety: number): number {
+  return safety > 0 ? quantity / safety : 0
+}
+
 export const dashboardHandlers: AnyHandler[] = [
   // API DA-04 지점 대시보드 현장 출고 내역
   http.get(`${API_URL}/dashboard/branch/field-outbounds`, async ({ request }) => {
@@ -156,7 +161,7 @@ export const dashboardHandlers: AnyHandler[] = [
   }),
 
   // API DA-05 지점 대시보드 부족 재고 (페이징 없음)
-  // 기준: 안전재고 미만(현재고 < 안전재고). 2026-12-20 백엔드에 전달, 수정 반영 전 가정
+  // 부족 재고 = 안전재고 미만 + 무재고 (2026-12-20 회의 결론). lowStockCount도 무재고 포함
   http.get(`${API_URL}/dashboard/branch/low-stocks`, async ({ request }) => {
     await delay()
     const branch = resolveBranchUser(request)
@@ -175,14 +180,16 @@ export const dashboardHandlers: AnyHandler[] = [
       .filter((stock) => stock.warehouseId === warehouseId)
       .flatMap((stock) => {
         const item = mockItems.find((candidate) => candidate.id === stock.itemId)
-        if (!item || stock.quantity >= item.safetyQuantity) return []
+        if (!item) return []
+        if (stock.quantity > 0 && stock.quantity >= item.safetyQuantity) return []
         return [{ stock, item }]
       })
       // 무재고 먼저, 그다음 안전재고 대비 현재고 비율이 낮은 순 (IV-01 부족 우선 정렬)
       .sort(
         (a, b) =>
           Number(a.stock.quantity > 0) - Number(b.stock.quantity > 0) ||
-          a.stock.quantity / a.item.safetyQuantity - b.stock.quantity / b.item.safetyQuantity ||
+          stockRatio(a.stock.quantity, a.item.safetyQuantity) -
+            stockRatio(b.stock.quantity, b.item.safetyQuantity) ||
           a.item.sku.localeCompare(b.item.sku),
       )
       .map(({ stock, item }) => ({

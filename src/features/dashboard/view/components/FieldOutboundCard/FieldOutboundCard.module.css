@@ -1,0 +1,202 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardHeader {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--table-row-height);
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cardTitle {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.tabs {
+  display: flex;
+  gap: calc(var(--border-width) * 2);
+  padding: calc(var(--border-width) * 3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.tab {
+  height: calc(var(--space-6) + var(--space-1));
+  padding: 0 calc(var(--space-2) + var(--border-width) * 2);
+  border: 0;
+  border-radius: calc(var(--radius-md) - var(--border-width) * 2);
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tabSelected {
+  background: var(--color-surface);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.tabCount {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.headerLink {
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+/* 표 (머리글 고정, 본문만 스크롤) */
+.table {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 열: 출고 일자 | 부품(남는 폭) | 수량 | 사용 사유 | 작업번호 | 처리자 | 금액(볼 수 있는 역할만)
+   최소 창 폭(1280)에서도 부품 칸이 남도록 고정 열은 내용 폭에 맞춘다 */
+.grid {
+  display: grid;
+  grid-template-columns:
+    calc(var(--space-8) * 2.5) minmax(0, 1fr) calc(var(--space-8) * 1.75)
+    calc(var(--space-8) * 1.5) calc(var(--space-8) * 3) calc(var(--space-8) * 1.75);
+  column-gap: var(--space-2);
+  align-items: center;
+  padding: 0 calc(var(--space-4) + var(--space-1));
+}
+
+.withAmount {
+  grid-template-columns:
+    calc(var(--space-8) * 2.5) minmax(0, 1fr) calc(var(--space-8) * 1.75)
+    calc(var(--space-8) * 1.5) calc(var(--space-8) * 3) calc(var(--space-8) * 1.75)
+    calc(var(--space-8) * 2.25);
+}
+
+/* 칸 안 글자가 옆 칸으로 넘치지 않게 (넘치면 말줄임) */
+.grid > * {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.head {
+  flex-shrink: 0;
+  height: var(--table-row-height-sm);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.row {
+  height: var(--table-row-height);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.twoLine {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--border-width) * 1);
+  min-width: 0;
+}
+
+.date {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.itemName {
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actorName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quantity {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.unit {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.workOrder {
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount,
+.alignRight {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.empty {
+  padding: var(--space-8) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}

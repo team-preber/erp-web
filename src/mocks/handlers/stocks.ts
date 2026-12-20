@@ -55,6 +55,12 @@ function isStockStatus(value: string): value is StockStatus {
 }
 
 // 재고 상태 산정 (처음 만족하는 조건): 없음 → 부족 → 과잉 → 정상
+// '부족' 묶음 = 안전재고 미만 + 무재고 (2026-12-20 회의 결론, 백엔드 쿼리 변경 예정)
+// 행 상태(배지)는 그대로: 0이면 없음, 1개 이상 안전재고 미만이면 부족
+function isShortageStatus(status: StockStatus): boolean {
+  return status === 'LOW' || status === 'OUT_OF_STOCK'
+}
+
 function toStatus(quantity: number, safety: number): StockStatus {
   if (quantity === 0) return 'OUT_OF_STOCK'
   if (quantity < safety) return 'LOW'
@@ -250,7 +256,8 @@ export const stockHandlers: AnyHandler[] = [
             row.item.sku.toLowerCase().includes(keyword) ||
             row.item.name.toLowerCase().includes(keyword)) &&
           (warehouseIds.length === 0 || warehouseIds.includes(row.warehouse.id)) &&
-          (status === null || row.status === status) &&
+          (status === null ||
+            (status === 'LOW' ? isShortageStatus(row.status) : row.status === status)) &&
           scopedWarehouseIds.has(row.warehouse.id),
       )
       .sort(compareRows(sortField, sortDirection))
@@ -277,7 +284,7 @@ export const stockHandlers: AnyHandler[] = [
     const since = Date.now() - RECENT_DAYS * 24 * 60 * 60 * 1000
     return ok({
       totalSkuCount: new Set(rows.filter((row) => row.item.active).map((row) => row.item.id)).size,
-      lowStockCount: rows.filter((row) => row.status === 'LOW').length,
+      lowStockCount: rows.filter((row) => isShortageStatus(row.status)).length,
       outOfStockCount: rows.filter((row) => row.status === 'OUT_OF_STOCK').length,
       recentAdjustmentCount: mockMovements.filter(
         (movement) =>
