@@ -8,6 +8,7 @@ import { ErrorPage } from '@/app/pages/ErrorPage/ErrorPage'
 import { NotFoundPage } from '@/app/pages/NotFoundPage/NotFoundPage'
 import { PlaceholderPage } from '@/app/pages/PlaceholderPage/PlaceholderPage'
 import type { RouteHandle } from '@/app/routeHandle'
+import { DashboardPage } from '@/features/dashboard'
 import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
 import { ChangePasswordPage, LoginPage, MyPage } from '@/features/auth'
@@ -68,7 +69,7 @@ export const router = createBrowserRouter(
                     {
                       path: ROUTES.dashboard,
                       handle: { screenId: 'DA', title: '대시보드' } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <DashboardPage />,
                     },
                     {
                       path: ROUTES.myPage,
