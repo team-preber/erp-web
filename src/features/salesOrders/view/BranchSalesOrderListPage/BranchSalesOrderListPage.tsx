@@ -52,7 +52,7 @@ export function BranchSalesOrderListPage() {
         errorMessage={vm.errorMessage}
         onRetry={vm.retry}
         isEmpty={vm.isEmpty}
-        emptyMessage="조건에 맞는 발주 요청이 없습니다"
+        emptyMessage="지정하신 기간 내 항목이 없습니다"
         onReset={vm.reset}
         totalElements={vm.totalElements}
         unit="건"
