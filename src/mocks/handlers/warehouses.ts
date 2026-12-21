@@ -198,13 +198,13 @@ export const warehouseHandlers: AnyHandler[] = [
     if (!canWriteWarehouse(user.role)) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
     const warehouse = findMockWarehouse(Number(params.warehouseId))
     if (!warehouse) return errorResponse(404, 'WAREHOUSE_NOT_FOUND', '창고를 찾을 수 없습니다')
-    const body = (await request.json()) as WarehouseBody
+    // 수정 요청에는 유형이 없다. 검사는 저장된 유형 기준
+    const body: WarehouseBody = {
+      ...((await request.json()) as Omit<WarehouseBody, 'type'>),
+      type: warehouse.type,
+    }
     const invalid = validateBody(body)
     if (invalid) return errorResponse(400, 'INVALID_INPUT_VALUE', invalid)
-    // 유형(권역 ↔ 지점)은 등록 후 바꿀 수 없다
-    if (body.type !== warehouse.type) {
-      return errorResponse(400, 'INVALID_INPUT_VALUE', '창고 유형은 바꿀 수 없습니다')
-    }
     const type = warehouse.type
     const supplyError = checkSupplyWarehouse(body, warehouse.id)
     if (supplyError) return supplyError

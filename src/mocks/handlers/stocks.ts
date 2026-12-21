@@ -274,7 +274,6 @@ export const stockHandlers: AnyHandler[] = [
   }),
 
   // API IV-02 KPI 집계 (권한 범위 전체)
-  // TODO(윤서): 응답 필드명은 IV-02 명세 원문과 다시 맞춰 보기
   http.get(`${API_URL}/stocks/overview`, async ({ request }) => {
     await delay()
     const user = getRequestUser(request)

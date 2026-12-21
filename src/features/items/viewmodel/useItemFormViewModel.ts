@@ -7,6 +7,7 @@ import {
   ITEM_NAME_MAX_LENGTH,
   ITEM_PRICE_MAX_DIGITS,
   ITEM_UNIT_OPTIONS,
+  itemStatusChangedText,
   type ItemUnit,
 } from '@/features/items/model/item.constants'
 import type { CreateItemRequest, Item, UpdateItemRequest } from '@/features/items/model/item.types'
@@ -29,6 +30,7 @@ import { isApiError } from '@/shared/api/apiError'
 import { usePermission } from '@/shared/auth/usePermission'
 import { formatDateTime } from '@/shared/lib/format/date'
 import { formatNumber, formatWon } from '@/shared/lib/format/number'
+import { toast } from '@/shared/ui'
 
 export type ItemFormTarget = { mode: 'create' } | { mode: 'view'; itemId: number }
 type ItemFormMode = 'create' | 'view' | 'edit'
@@ -156,7 +158,7 @@ export function useItemFormViewModel({ target, onClose, onCreated }: UseItemForm
   // 상세를 여는 사이 다른 사용자가 지운 부품이면 모달을 닫고 목록을 다시 받는다
   useEffect(() => {
     if (!isNotFound) return
-    // TODO(윤서): Toast가 생기면 "부품을 찾을 수 없습니다" 토스트
+    toast.error('부품을 찾을 수 없습니다')
     refreshItemLists()
     onClose()
   }, [isNotFound, refreshItemLists, onClose])
@@ -190,23 +192,26 @@ export function useItemFormViewModel({ target, onClose, onCreated }: UseItemForm
       return
     }
     if (error.status === 403 || error.status === 404) {
-      // TODO(윤서): Toast가 생기면 "권한이 없습니다" / "부품을 찾을 수 없습니다" 토스트
+      toast.error(error.message)
       if (error.status === 404) refreshItemLists()
       onClose()
       return
     }
     // TODO(지석): apiError가 공통 규약(errors · reason)을 읽게 되면 applyServerErrors로 교체
-    error.fieldErrors.forEach(({ field, message }) => {
+    const fieldErrors = error.fieldErrors.filter(({ field }) => SERVER_FIELD_MAP[field])
+    fieldErrors.forEach(({ field, message }) => {
       const name = SERVER_FIELD_MAP[field]
       if (name) setError(name, { message })
     })
+    // 칸에 붙일 수 없는 오류는 토스트로
+    if (fieldErrors.length === 0) toast.error(error.message)
   }
 
   const submitCreate = form.handleSubmit((formValues) => {
     if (hasWarnings) return
     createItem.mutate(toCreateRequest(formValues), {
-      onSuccess: () => {
-        // TODO(윤서): Toast — "부품이 등록되었습니다" / "{부품코드} · {부품명}" / "목록 첫 페이지로 이동해 갱신했습니다."
+      onSuccess: (created) => {
+        toast.success(`${created.name} 부품이 등록되었습니다 (${created.sku})`)
         onCreated()
         onClose()
       },
@@ -387,7 +392,7 @@ export function useItemFormViewModel({ target, onClose, onCreated }: UseItemForm
         { itemId: item.id, request: toUpdateRequest(getValues(), item.barcode) },
         {
           onSuccess: () => {
-            // TODO(윤서): Toast — "부품 정보가 수정되었습니다" / "목록의 해당 행도 갱신했습니다."
+            toast.success('부품 정보가 수정되었습니다')
             setDialog(null)
             setWarnings(EMPTY_WARNINGS)
             setMode('view')
@@ -410,7 +415,7 @@ export function useItemFormViewModel({ target, onClose, onCreated }: UseItemForm
       changeStatus.mutate(
         { itemId: item.id, isActive: !item.isActive },
         {
-          // TODO(윤서): Toast — "부품을 비활성화했습니다 / 활성화했습니다"
+          onSuccess: (updated) => toast.success(itemStatusChangedText(updated)),
           onSettled: () => setDialog(null),
           onError: handleWriteError,
         },

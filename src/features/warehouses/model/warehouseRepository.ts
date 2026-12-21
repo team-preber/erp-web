@@ -13,7 +13,8 @@ import type {
   WarehouseListRequest,
   WarehousePage,
   WarehouseSummaryDto,
-  WarehouseWriteRequest,
+  WarehouseCreateRequest,
+  WarehouseUpdateRequest,
 } from '@/features/warehouses/model/warehouse.types'
 import { client } from '@/shared/api/client'
 import type { ApiResponse, PageResponse } from '@/shared/api/types'
@@ -142,13 +143,13 @@ async function getMine(signal?: AbortSignal): Promise<Warehouse> {
 }
 
 // 창고 등록. 응답은 요약 DTO, 창고코드는 서버가 만든다
-async function create(request: WarehouseWriteRequest): Promise<Warehouse> {
+async function create(request: WarehouseCreateRequest): Promise<Warehouse> {
   const response = await client.post<ApiResponse<WarehouseSummaryDto>>('/warehouses', request)
   return toWarehouse(unwrap(response))
 }
 
 // 창고 수정
-async function update(warehouseId: number, request: WarehouseWriteRequest): Promise<Warehouse> {
+async function update(warehouseId: number, request: WarehouseUpdateRequest): Promise<Warehouse> {
   const response = await client.put<ApiResponse<WarehouseSummaryDto>>(
     `/warehouses/${warehouseId}`,
     request,

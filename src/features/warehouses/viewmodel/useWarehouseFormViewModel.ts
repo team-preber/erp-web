@@ -10,7 +10,8 @@ import {
 } from '@/features/warehouses/model/warehouse.constants'
 import type {
   WarehouseDetail,
-  WarehouseWriteRequest,
+  WarehouseCreateRequest,
+  WarehouseUpdateRequest,
 } from '@/features/warehouses/model/warehouse.types'
 import {
   WAREHOUSE_FORM_DEFAULT_VALUES,
@@ -55,16 +56,18 @@ function toFormValues(warehouse: WarehouseDetail): WarehouseFormValues {
 }
 
 // 권역은 소속 권역을 null로 보낸다. 주소는 비우면 null (PUT 전체 교체라 항상 보냄)
-// 유형은 수정 때 바꿀 수 없어 저장된 값이 그대로 간다
-// TODO(윤서): 백엔드가 수정 요청에서 type을 빼면 여기서도 뺀다
-function toWriteRequest(values: WarehouseFormValues): WarehouseWriteRequest {
+function toUpdateRequest(values: WarehouseFormValues): WarehouseUpdateRequest {
   const isHq = values.type === WAREHOUSE_TYPE.HQ
   return {
     name: values.name.trim(),
-    type: values.type,
     supplyWarehouseId: isHq ? null : Number(values.supplyWarehouseId),
     address: values.address.trim() || null,
   }
+}
+
+// 등록만 유형을 보낸다 (수정에서는 바꿀 수 없음)
+function toCreateRequest(values: WarehouseFormValues): WarehouseCreateRequest {
+  return { ...toUpdateRequest(values), type: values.type }
 }
 
 type UseWarehouseFormViewModelParams = {
@@ -165,9 +168,8 @@ export function useWarehouseFormViewModel({ target, onClose }: UseWarehouseFormV
   }
 
   const submit = form.handleSubmit((formValues) => {
-    const request = toWriteRequest(formValues)
     if (target.mode === 'create') {
-      createWarehouse.mutate(request, {
+      createWarehouse.mutate(toCreateRequest(formValues), {
         onSuccess: (created) => {
           toast.success(`${created.name} 창고가 등록되었습니다 (${created.code})`)
           onClose()
@@ -177,7 +179,7 @@ export function useWarehouseFormViewModel({ target, onClose }: UseWarehouseFormV
       return
     }
     updateWarehouse.mutate(
-      { warehouseId: target.warehouseId, request },
+      { warehouseId: target.warehouseId, request: toUpdateRequest(formValues) },
       {
         onSuccess: () => {
           toast.success('창고 정보가 수정되었습니다')

@@ -7,6 +7,7 @@ import {
   ITEM_SORT_FIELD_LABEL,
   ITEM_STATUS_FILTER,
   ITEM_STATUS_FILTER_OPTIONS,
+  itemStatusChangedText,
   type ItemSortField,
   type ItemStatusFilter,
   type SortDirection,
@@ -25,6 +26,7 @@ import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { formatNumber } from '@/shared/lib/format/number'
+import { toast } from '@/shared/ui'
 
 export type ItemFilterDraft = {
   q: string
@@ -253,8 +255,10 @@ export function useItemListViewModel() {
       changeStatus.mutate(
         { itemId: statusTarget.id, isActive: !statusTarget.isActive },
         {
-          // TODO(윤서): shared/ui Toast가 생기면 "부품을 비활성화했습니다 / 활성화했습니다" 토스트
-          // 실패 토스트는 MutationCache 공통 처리(TODO 지석)에 맡기고, 행은 그대로 둔다
+          onSuccess: (updated) => toast.success(itemStatusChangedText(updated)),
+          // 실패하면 행은 그대로 두고 서버 메시지만 알린다
+          onError: (error) =>
+            toast.error(isApiError(error) ? error.message : '상태를 바꾸지 못했습니다'),
           onSettled: () => setStatusTarget(null),
         },
       )
