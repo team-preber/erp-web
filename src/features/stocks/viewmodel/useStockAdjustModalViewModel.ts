@@ -48,14 +48,16 @@ const SERVER_FIELD_MAP: Record<string, keyof StockAdjustmentFormValues | undefin
 
 // 이 오류들은 수량 칸 아래에 보여 준다
 const QUANTITY_ERROR_CODES: readonly string[] = [
-  STOCK_ERROR_CODE.NEGATIVE_STOCK,
-  STOCK_ERROR_CODE.NO_STOCK_CHANGE,
-  STOCK_ERROR_CODE.RESERVED_STOCK_CONFLICT,
+  STOCK_ERROR_CODE.QUANTITY_ZERO,
+  STOCK_ERROR_CODE.QUANTITY_OUT_OF_RANGE,
+  STOCK_ERROR_CODE.NO_CHANGE,
+  STOCK_ERROR_CODE.BELOW_RESERVED,
 ]
 
 // 대상 부품,창고가 그사이 없어졌거나 비활성이 됨 → 닫고 목록을 다시 받는다
 const TARGET_GONE_ERROR_CODES: readonly string[] = [
-  STOCK_ERROR_CODE.INACTIVE_ITEM_OR_WAREHOUSE,
+  STOCK_ERROR_CODE.ITEM_INACTIVE,
+  STOCK_ERROR_CODE.WAREHOUSE_INACTIVE,
   STOCK_ERROR_CODE.ITEM_NOT_FOUND,
   STOCK_ERROR_CODE.WAREHOUSE_NOT_FOUND,
 ]
@@ -160,6 +162,10 @@ export function useStockAdjustModalViewModel({
     }
     if (QUANTITY_ERROR_CODES.includes(error.code)) {
       setError('quantity', { message: error.message }, { shouldFocus: true })
+      return
+    }
+    if (error.code === STOCK_ERROR_CODE.MEMO_REQUIRED) {
+      setError('memo', { message: error.message }, { shouldFocus: true })
       return
     }
     if (error.status === 403 || TARGET_GONE_ERROR_CODES.includes(error.code)) {

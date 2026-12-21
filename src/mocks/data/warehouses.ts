@@ -177,7 +177,7 @@ export function toWarehouseDetailDto(warehouse: MockWarehouse) {
   }
 }
 
-// 진행 중인 주문이 있다고 보는 창고: 부산 창고 · 서울 강남지점 → 비활성화가 409 WAREHOUSE_IN_USE
+// 진행 중인 주문이 있다고 보는 창고: 부산 창고 · 서울 강남지점 → 비활성화가 409 WAREHOUSE_HAS_IN_PROGRESS_PURCHASE_ORDERS
 // 재고만 남은 창고(나머지)는 비활성화할 수 있다
 export const MOCK_WAREHOUSE_IDS_WITH_OPEN_ORDERS = new Set([2, 102])
 

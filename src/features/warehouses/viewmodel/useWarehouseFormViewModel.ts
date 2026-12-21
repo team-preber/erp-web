@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useForm, useWatch, type Path } from 'react-hook-form'
 import {
   WAREHOUSE_ADDRESS_MAX_LENGTH,
-  WAREHOUSE_ERROR_CODE,
+  WAREHOUSE_SUPPLY_ERROR_CODES,
   WAREHOUSE_NAME_MAX_LENGTH,
   WAREHOUSE_TYPE,
   type WarehouseType,
@@ -144,7 +144,7 @@ export function useWarehouseFormViewModel({ target, onClose }: UseWarehouseFormV
       return
     }
     // 소속 권역이 없거나 비활성이 됨 → 선택지를 새로 받는다
-    if (error.code === WAREHOUSE_ERROR_CODE.INVALID_SUPPLY) {
+    if (WAREHOUSE_SUPPLY_ERROR_CODES.includes(error.code)) {
       setError('supplyWarehouseId', { message: error.message }, { shouldFocus: true })
       void activeHqs.refetch()
       return
