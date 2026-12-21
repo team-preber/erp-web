@@ -35,9 +35,7 @@ export function DashboardKpiCards({ cards, isLoading }: DashboardKpiCardsProps) 
             {!card.isUnavailable && <span className={styles.unit}>{card.unit}</span>}
             {card.extraText && <span className={styles.extra}>{card.extraText}</span>}
           </span>
-          <span className={clsx(styles.formula, card.isUnavailable && styles.unavailable)}>
-            {card.isUnavailable ? '불러오지 못했습니다' : card.formula}
-          </span>
+          {card.isUnavailable && <span className={styles.unavailable}>불러오지 못했습니다</span>}
           <span className={styles.link}>
             {card.linkText}
             <ChevronRight className={styles.linkIcon} aria-hidden />
