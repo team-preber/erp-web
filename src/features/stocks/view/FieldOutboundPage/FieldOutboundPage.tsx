@@ -30,8 +30,11 @@ export function FieldOutboundPage() {
           code={vm.scanCode}
           message={vm.scanMessage}
           isDisabled={vm.isScanDisabled || vm.isBusy}
+          isCameraOn={vm.isCameraOn}
           onCodeChange={vm.changeScanCode}
           onSubmit={vm.submitScan}
+          onCameraToggle={vm.toggleCamera}
+          onBarcodeDetect={vm.scanBarcode}
         />
 
         <section className={styles.card} aria-labelledby="so7-info">

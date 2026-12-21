@@ -1,4 +1,7 @@
+/* 옆 출고 정보 카드와 높이가 같아지면 남는 높이는 카메라 영역이 채운다 */
 .card {
+  display: flex;
+  flex-direction: column;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -19,13 +22,20 @@
   color: var(--color-text);
 }
 
-/* 본문 여백 14 · 20 · 16, 줄 간격 10 */
+/* 본문 여백 14 · 20 · 10, 줄 간격 10 (스캔 결과 박스 위아래 간격을 같게) */
 .body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: calc(var(--space-2) + var(--border-width) * 2);
   padding: calc(var(--space-3) + var(--border-width) * 2) calc(var(--space-4) + var(--space-1))
-    var(--space-4);
+    calc(var(--space-2) + var(--border-width) * 2);
+}
+
+.camera {
+  flex: 1;
+  height: auto;
+  min-height: calc(var(--space-8) * 5);
 }
 
 .field {

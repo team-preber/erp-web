@@ -1,15 +1,18 @@
 import clsx from 'clsx'
 import type { FormEvent } from 'react'
 import type { ScanMessage } from '@/features/stocks/viewmodel/useFieldOutboundViewModel'
-import { InputBox } from '@/shared/ui'
+import { BarcodeCamera, InputBox } from '@/shared/ui'
 import styles from './FieldOutboundScanCard.module.css'
 
 type FieldOutboundScanCardProps = {
   code: string
   message: ScanMessage | null
   isDisabled: boolean
+  isCameraOn: boolean
   onCodeChange: (code: string) => void
   onSubmit: () => void
+  onCameraToggle: () => void
+  onBarcodeDetect: (value: string) => void
 }
 
 // 바코드 스캔 카드. USB · 블루투스 스캐너는 키보드처럼 글자를 넣고 Enter를 누르므로 입력칸 하나로 받는다
@@ -17,8 +20,11 @@ export function FieldOutboundScanCard({
   code,
   message,
   isDisabled,
+  isCameraOn,
   onCodeChange,
   onSubmit,
+  onCameraToggle,
+  onBarcodeDetect,
 }: FieldOutboundScanCardProps) {
   // 3. 핸들러
   // form submit으로 Enter와 '추가' 버튼을 함께 처리한다
@@ -36,6 +42,12 @@ export function FieldOutboundScanCard({
         </h2>
       </div>
       <div className={styles.body}>
+        <BarcodeCamera
+          className={styles.camera}
+          isOn={isCameraOn}
+          onToggle={onCameraToggle}
+          onDetect={onBarcodeDetect}
+        />
         <form className={styles.field} onSubmit={handleSubmit}>
           <label htmlFor="so7-code" className={styles.label}>
             스캐너, 직접 입력

@@ -138,6 +138,8 @@ export function useFieldOutboundViewModel() {
   const [submitError, setSubmitError] = useState('')
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
   const [isResetOpen, setIsResetOpen] = useState(false)
+  // 웹 카메라 스캔 (기본 켜짐, 디자인 결정)
+  const [isCameraOn, setIsCameraOn] = useState(true)
   const [result, setResult] = useState<FieldOutboundResult | null>(null)
   // 같은 제출의 재시도(응답 없음, 5xx)는 같은 키로. 입력을 바꾸거나 4xx면 새 키
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
@@ -445,8 +447,13 @@ export function useFieldOutboundViewModel() {
     scanCode,
     changeScanCode: setScanCode,
     submitScan,
-    // 6단계 카메라 스캔이 부를 함수
-    scanBarcode: (code: string) => void scan(code, STOCK_INPUT_METHOD.BARCODE_SCAN),
+    isCameraOn,
+    toggleCamera: () => setIsCameraOn((isOn) => !isOn),
+    // 카메라가 읽은 바코드. 모달이 떠 있거나 등록 중이면 뒤에서 품목이 늘지 않게 무시한다
+    scanBarcode: (code: string) => {
+      if (isBusy || isConfirmOpen || isResetOpen || result !== null) return
+      void scan(code, STOCK_INPUT_METHOD.BARCODE_SCAN)
+    },
     isScanning,
     scanMessage,
     isScanDisabled: warehouseId === undefined,
