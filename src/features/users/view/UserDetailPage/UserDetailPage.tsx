@@ -11,6 +11,7 @@ import {
   ErrorState,
   FormField,
   InputBox,
+  SearchSelect,
   Select,
   LoginHistoryTable,
 } from '@/shared/ui'
@@ -143,14 +144,17 @@ function UserDetailContent() {
                     isRequired
                     error={vm.errors.tenancyId?.message || vm.tenancyLoadError}
                   >
-                    <Select
+                    <SearchSelect
                       id="us-03-tenancy"
-                      size="lg"
+                      className={styles.tenancySelect}
                       options={vm.tenancyOptions}
                       value={vm.tenancyId}
+                      onValueChange={vm.changeTenancy}
+                      searchPlaceholder="소속명 검색"
+                      emptyText="일치하는 소속이 없습니다"
+                      isLoading={vm.isTenancyLoading}
                       isInvalid={Boolean(vm.errors.tenancyId)}
                       disabled={vm.isSaving}
-                      onValueChange={vm.changeTenancy}
                     />
                   </FormField>
 

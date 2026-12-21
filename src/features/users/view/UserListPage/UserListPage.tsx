@@ -29,6 +29,8 @@ export function UserListPage() {
         roleOptions={vm.roleOptions}
         tenancy={vm.tenancy}
         tenancyOptions={vm.tenancyOptions}
+        isTenancyLoading={vm.isTenancyLoading}
+        isTenancyError={vm.isTenancyError}
         status={vm.status}
         statusOptions={vm.statusOptions}
         isSearching={vm.isSearching}

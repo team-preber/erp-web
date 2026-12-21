@@ -1,7 +1,13 @@
 import { RotateCcw, Search } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { USER_KEYWORD_MAX_LENGTH } from '@/features/users/model/user.constants'
-import { Button, Select, type SelectOption } from '@/shared/ui'
+import {
+  Button,
+  SearchSelect,
+  type SearchSelectOption,
+  Select,
+  type SelectOption,
+} from '@/shared/ui'
 import styles from './UserFilterBar.module.css'
 
 type UserFilterBarProps = {
@@ -9,7 +15,9 @@ type UserFilterBarProps = {
   role: string
   roleOptions: readonly SelectOption<string>[]
   tenancy: string
-  tenancyOptions: readonly SelectOption<string>[]
+  tenancyOptions: readonly SearchSelectOption[]
+  isTenancyLoading: boolean
+  isTenancyError: boolean
   status: string
   statusOptions: readonly SelectOption<string>[]
   isSearching: boolean
@@ -27,6 +35,8 @@ export function UserFilterBar({
   roleOptions,
   tenancy,
   tenancyOptions,
+  isTenancyLoading,
+  isTenancyError,
   status,
   statusOptions,
   isSearching,
@@ -69,12 +79,17 @@ export function UserFilterBar({
         value={role}
         onValueChange={onRoleChange}
       />
-      <Select
+      {/* 지점이 많아 이름으로 찾을 수 있게 SearchSelect */}
+      <SearchSelect
         aria-label="소속"
         className={styles.tenancy}
         options={tenancyOptions}
         value={tenancy}
         onValueChange={onTenancyChange}
+        searchPlaceholder="소속명 검색"
+        emptyText="일치하는 소속이 없습니다"
+        isLoading={isTenancyLoading}
+        isError={isTenancyError}
       />
       <Select
         aria-label="상태"
