@@ -1,6 +1,7 @@
 import type { AnyHandler } from 'msw'
 import { authHandlers } from '@/mocks/handlers/auth'
 import { dashboardHandlers } from '@/mocks/handlers/dashboard'
+import { hqDashboardHandlers } from '@/mocks/handlers/hqDashboard'
 import { itemHandlers } from '@/mocks/handlers/items'
 import { purchaseOrderHandlers } from '@/mocks/handlers/purchaseOrders'
 import { salesOrderHandlers } from '@/mocks/handlers/salesOrders'
@@ -19,6 +20,8 @@ export const handlers: AnyHandler[] = [
   ...userHandlers,
   ...vendorHandlers,
   ...purchaseOrderHandlers,
+  // /sales-orders/pending이 /sales-orders/:id에 잡히지 않게 발주 핸들러보다 먼저
+  ...hqDashboardHandlers,
   ...salesOrderHandlers,
   ...dashboardHandlers,
 ]
