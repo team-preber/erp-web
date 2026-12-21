@@ -76,15 +76,8 @@
   color: var(--color-danger);
 }
 
-.formula {
-  overflow: hidden;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 .unavailable {
+  font-size: var(--font-size-xs);
   color: var(--color-danger);
 }
 

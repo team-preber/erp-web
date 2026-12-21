@@ -1,8 +1,8 @@
-/* 처리 대기와 같은 높이 */
+/* 처리 대기와 같은 높이 (최소 높이, 화면이 크면 차트가 늘어남) */
 .card {
   display: flex;
   flex-direction: column;
-  height: calc(var(--table-row-height-sm) * 8 + var(--space-2));
+  min-height: calc(var(--table-row-height-sm) * 8 + var(--space-2));
   overflow: hidden;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);

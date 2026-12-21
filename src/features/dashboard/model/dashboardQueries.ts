@@ -38,7 +38,6 @@ export function usePendingOrders(type: PendingOrderType) {
   return useQuery({
     queryKey: dashboardKeys.pending(type),
     queryFn: ({ signal }) => dashboardRepository.getPendingOrders(type, signal),
-    placeholderData: keepPreviousData,
     staleTime: DASHBOARD_STALE_TIME,
   })
 }

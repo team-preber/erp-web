@@ -25,7 +25,6 @@ export type DashboardKpiCard = {
   unit: string
   // 그 서비스 조회 실패로 값이 없을 때
   isUnavailable: boolean
-  formula: string
   linkText: string
   href: string
   flagTone: KpiFlagTone | null
@@ -143,7 +142,6 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
     card('totalSkuCount', {
       label: '총 SKU',
       unit: 'SKU',
-      formula: '활성 부품 수',
       linkText: '부품 마스터',
       href: `${ROUTES.items}?status=active`,
       flagTone: null,
@@ -151,7 +149,6 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
     card('lowStockCount', {
       label: '부족 재고',
       unit: '건',
-      formula: '안전재고 미만이거나 무재고인 창고별 재고',
       linkText: '부족 재고 보기',
       href: `${ROUTES.inventory}?status=LOW`,
       flagTone: flagIf(value('lowStockCount'), 'warning'),
@@ -159,7 +156,6 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
     card('outOfStockCount', {
       label: '무재고',
       unit: '건',
-      formula: '현재고 0인 창고별 재고',
       linkText: '무재고 보기',
       href: `${ROUTES.inventory}?status=OUT_OF_STOCK`,
       flagTone: flagIf(value('outOfStockCount'), 'danger'),
@@ -167,7 +163,6 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
     card('recentAdjustmentCount', {
       label: '최근 7일 조정',
       unit: '건',
-      formula: '최근 7일 재고 조정 건수',
       linkText: '조정 이력 보기',
       href: `${ROUTES.inventoryMovements}?type=ADJUST&from=${adjustFrom}&to=${today.format(DATE_FORMAT)}`,
       flagTone: null,
@@ -175,7 +170,6 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
     card('poDraftCount', {
       label: '확정 대기 구매',
       unit: '건',
-      formula: '확정 전 구매 주문',
       linkText: '확정 대기 보기',
       href: `${ROUTES.purchaseOrders}?status=DRAFT`,
       flagTone: null,
@@ -183,7 +177,6 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
     card('poConfirmedCount', {
       label: '도착 예정 구매',
       unit: '건',
-      formula: '확정 후 입고 전 구매 주문',
       linkText: '도착 예정 보기',
       href: `${ROUTES.purchaseOrders}?status=CONFIRMED`,
       flagTone: flagIf(poOverdue, 'danger'),
@@ -192,7 +185,6 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
     card('soRequestedCount', {
       label: '승인 대기 발주',
       unit: '건',
-      formula: '지점 요청 중 승인 전',
       linkText: '승인 대기 보기',
       href: `${ROUTES.salesOrders}?status=REQUESTED`,
       flagTone: flagIf(value('soRequestedCount'), 'warning'),
@@ -200,7 +192,6 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
     card('soApprovedCount', {
       label: '도착 대기 발주',
       unit: '건',
-      formula: '출고 후 지점 도착 확인 전',
       linkText: '도착 대기 보기',
       href: `${ROUTES.salesOrders}?status=APPROVED`,
       flagTone: null,
@@ -215,7 +206,10 @@ export function useHqDashboardViewModel() {
 
   // 2. 데이터
   const overview = useDashboardOverview()
-  const pending = usePendingOrders(pendingType)
+  // 탭을 바꿀 때 기다리거나 이전 탭 목록이 비치지 않게 두 탭을 함께 받는다
+  const requestedOrders = usePendingOrders('REQUESTED')
+  const overdueOrders = usePendingOrders('OVERDUE')
+  const pending = pendingType === 'REQUESTED' ? requestedOrders : overdueOrders
   const activity = useRecentActivity()
   const canApprove = usePermission('so.approve')
 
@@ -226,8 +220,13 @@ export function useHqDashboardViewModel() {
   const isOverviewComplete =
     overview.isSuccess && OVERVIEW_FIELDS.every((field) => overview.data[field] !== null)
   const completedAt =
-    isOverviewComplete && pending.isSuccess && activity.isSuccess
-      ? Math.max(overview.dataUpdatedAt, pending.dataUpdatedAt, activity.dataUpdatedAt)
+    isOverviewComplete && requestedOrders.isSuccess && overdueOrders.isSuccess && activity.isSuccess
+      ? Math.max(
+          overview.dataUpdatedAt,
+          requestedOrders.dataUpdatedAt,
+          overdueOrders.dataUpdatedAt,
+          activity.dataUpdatedAt,
+        )
       : null
   if (completedAt !== null && completedAt !== lastUpdatedAt) setLastUpdatedAt(completedAt)
 
@@ -255,12 +254,17 @@ export function useHqDashboardViewModel() {
     ? activity.data.inboundTotal + activity.data.outboundTotal
     : null
 
-  const isRefreshing = overview.isFetching || pending.isFetching || activity.isFetching
+  const isRefreshing =
+    overview.isFetching ||
+    requestedOrders.isFetching ||
+    overdueOrders.isFetching ||
+    activity.isFetching
 
   // 4. 동작
   const refresh = () => {
     void overview.refetch()
-    void pending.refetch()
+    void requestedOrders.refetch()
+    void overdueOrders.refetch()
     void activity.refetch()
   }
 
