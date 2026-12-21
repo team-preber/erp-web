@@ -79,7 +79,7 @@ export function usePurchaseOrderReceiveModalViewModel({
             toast.error(SUBMIT_ERROR_FALLBACK)
             return
           }
-          if (error.code === 'INVALID_RECEIPT_DATE') {
+          if (error.code === 'RECEIPT_DATE_OUT_OF_RANGE') {
             setError('receiptDate', { message: error.message }, { shouldFocus: true })
             return
           }

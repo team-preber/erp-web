@@ -52,13 +52,16 @@ function checkSupplyWarehouse(body: WarehouseBody, selfId: number | null) {
     return errorResponse(400, 'INVALID_SUPPLY_WAREHOUSE', '소속 권역 창고를 선택해 주세요')
   }
   const supply = findMockWarehouse(supplyId)
-  if (!supply || supply.type !== 'HQ' || supply.id === selfId) {
+  if (!supply) {
+    return errorResponse(400, 'SUPPLY_WAREHOUSE_NOT_FOUND', '담당 공급 창고를 찾을 수 없습니다.')
+  }
+  if (supply.type !== 'HQ' || supply.id === selfId) {
     return errorResponse(400, 'INVALID_SUPPLY_WAREHOUSE', '소속 권역 창고가 올바르지 않습니다')
   }
   if (!supply.active) {
     return errorResponse(
       409,
-      'INVALID_SUPPLY_WAREHOUSE',
+      'SUPPLY_WAREHOUSE_INACTIVE',
       '비활성 권역 창고는 소속 권역으로 지정할 수 없습니다',
     )
   }
@@ -225,18 +228,17 @@ export const warehouseHandlers: AnyHandler[] = [
 
     if (!active) {
       // 재고가 남아 있어도 비활성화할 수 있다. 진행 중인 주문이 있으면 막는다
-      // TODO(윤서): 오류 코드는 백엔드와 확정 전
       if (MOCK_WAREHOUSE_IDS_WITH_OPEN_ORDERS.has(warehouse.id)) {
         return errorResponse(
           409,
-          'WAREHOUSE_IN_USE',
+          'WAREHOUSE_HAS_IN_PROGRESS_PURCHASE_ORDERS',
           '진행 중인 주문이 존재하는 창고는 비활성화할 수 없습니다.',
         )
       }
       if (warehouse.type === 'HQ' && hasActiveBranches(warehouse)) {
         return errorResponse(
           409,
-          'WAREHOUSE_IN_USE',
+          'WAREHOUSE_HAS_ACTIVE_BRANCHES',
           '활성 지점이 소속된 권역 창고는 비활성화할 수 없습니다.',
         )
       }
@@ -246,7 +248,7 @@ export const warehouseHandlers: AnyHandler[] = [
       if (warehouse.type === 'HQ' && !otherActiveHq) {
         return errorResponse(
           409,
-          'WAREHOUSE_LAST_ACTIVE_HQ',
+          'LAST_ACTIVE_HQ_WAREHOUSE',
           '마지막 활성 권역 창고는 비활성화할 수 없습니다.',
         )
       }
@@ -259,7 +261,7 @@ export const warehouseHandlers: AnyHandler[] = [
       if (!supply?.active) {
         return errorResponse(
           409,
-          'INVALID_SUPPLY_WAREHOUSE',
+          'SUPPLY_WAREHOUSE_INACTIVE',
           '소속 권역 창고가 비활성 상태라 다시 활성화할 수 없습니다.',
         )
       }

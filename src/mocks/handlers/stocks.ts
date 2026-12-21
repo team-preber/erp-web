@@ -55,6 +55,12 @@ function isStockStatus(value: string): value is StockStatus {
 }
 
 // 재고 상태 산정 (처음 만족하는 조건): 없음 → 부족 → 과잉 → 정상
+// '부족' 묶음 = 안전재고 미만 + 무재고 (2026-12-20 회의 결론, 백엔드 쿼리 변경 예정)
+// 행 상태(배지)는 그대로: 0이면 없음, 1개 이상 안전재고 미만이면 부족
+function isShortageStatus(status: StockStatus): boolean {
+  return status === 'LOW' || status === 'OUT_OF_STOCK'
+}
+
 function toStatus(quantity: number, safety: number): StockStatus {
   if (quantity === 0) return 'OUT_OF_STOCK'
   if (quantity < safety) return 'LOW'
@@ -250,7 +256,8 @@ export const stockHandlers: AnyHandler[] = [
             row.item.sku.toLowerCase().includes(keyword) ||
             row.item.name.toLowerCase().includes(keyword)) &&
           (warehouseIds.length === 0 || warehouseIds.includes(row.warehouse.id)) &&
-          (status === null || row.status === status) &&
+          (status === null ||
+            (status === 'LOW' ? isShortageStatus(row.status) : row.status === status)) &&
           scopedWarehouseIds.has(row.warehouse.id),
       )
       .sort(compareRows(sortField, sortDirection))
@@ -277,7 +284,7 @@ export const stockHandlers: AnyHandler[] = [
     const since = Date.now() - RECENT_DAYS * 24 * 60 * 60 * 1000
     return ok({
       totalSkuCount: new Set(rows.filter((row) => row.item.active).map((row) => row.item.id)).size,
-      lowStockCount: rows.filter((row) => row.status === 'LOW').length,
+      lowStockCount: rows.filter((row) => isShortageStatus(row.status)).length,
       outOfStockCount: rows.filter((row) => row.status === 'OUT_OF_STOCK').length,
       recentAdjustmentCount: mockMovements.filter(
         (movement) =>
@@ -294,7 +301,7 @@ export const stockHandlers: AnyHandler[] = [
     const user = getRequestUser(request)
     if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
     const item = mockItems.find((candidate) => candidate.id === Number(params.itemId))
-    if (!item) return errorResponse(404, 'ITEM_NOT_FOUND', '부품을 찾을 수 없습니다')
+    if (!item) return errorResponse(404, 'STOCK_ITEM_NOT_FOUND', '부품을 찾을 수 없습니다.')
 
     const rows = getScopedRows(user)
       .filter((row) => row.item.id === item.id)
@@ -440,14 +447,17 @@ export const stockHandlers: AnyHandler[] = [
     }
 
     const item = mockItems.find((candidate) => candidate.id === itemId)
-    if (!item) return errorResponse(404, 'ITEM_NOT_FOUND', '부품을 찾을 수 없습니다')
+    if (!item) return errorResponse(404, 'STOCK_ITEM_NOT_FOUND', '부품을 찾을 수 없습니다.')
     const warehouse = findMockWarehouse(warehouseId)
     if (!warehouse) return errorResponse(404, 'WAREHOUSE_NOT_FOUND', '창고를 찾을 수 없습니다')
-    if (!item.active || !warehouse.active) {
+    if (!item.active) {
+      return errorResponse(409, 'STOCK_ITEM_INACTIVE', '비활성 부품의 재고는 변경할 수 없습니다.')
+    }
+    if (!warehouse.active) {
       return errorResponse(
-        400,
-        'INACTIVE_ITEM_OR_WAREHOUSE',
-        '비활성 부품 또는 창고는 재고를 조정할 수 없습니다',
+        409,
+        'STOCK_WAREHOUSE_INACTIVE',
+        '비활성 창고의 재고는 변경할 수 없습니다.',
       )
     }
 
@@ -466,8 +476,8 @@ export const stockHandlers: AnyHandler[] = [
       if (processed.signature !== signature) {
         return errorResponse(
           409,
-          'IDEMPOTENCY_KEY_CONFLICT',
-          '같은 요청 키로 다른 조정이 이미 처리되었습니다. 다시 시도해 주세요.',
+          'IDEMPOTENCY_KEY_REUSED',
+          '같은 요청 키로 다른 내용의 요청이 이미 처리되었습니다.',
         )
       }
       const stock = mockStocks.find((candidate) => candidate.id === processed.stockId)
@@ -493,10 +503,18 @@ export const stockHandlers: AnyHandler[] = [
           ? previous - amount
           : amount
     if (next < 0) {
-      return errorResponse(400, 'NEGATIVE_STOCK', '조정 결과 재고가 음수가 됩니다')
+      return errorResponse(
+        400,
+        'STOCK_QUANTITY_OUT_OF_RANGE',
+        '변경 후 재고가 0보다 작거나 허용 범위를 벗어납니다.',
+      )
     }
     if (next === previous) {
-      return errorResponse(400, 'NO_STOCK_CHANGE', '현재고와 같아 바뀌는 수량이 없습니다')
+      return errorResponse(
+        409,
+        'STOCK_ADJUSTMENT_NO_CHANGE',
+        '현재 재고와 같은 수량으로는 조정할 수 없습니다.',
+      )
     }
 
     const stock: MockStock = existing ?? {

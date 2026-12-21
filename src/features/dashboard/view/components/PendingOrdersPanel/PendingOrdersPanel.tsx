@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { PendingOrderType } from '@/features/dashboard/model/dashboard.types'
 import type { PendingRow, PendingTab } from '@/features/dashboard/viewmodel/useHqDashboardViewModel'
+import type { BackToState } from '@/shared/lib/navigation/backTo'
 import { ErrorState } from '@/shared/ui'
 import styles from './PendingOrdersPanel.module.css'
 
@@ -10,6 +11,7 @@ type PendingOrdersPanelProps = {
   tabs: readonly PendingTab[]
   onSelectTab: (type: PendingOrderType) => void
   rows: readonly PendingRow[]
+  linkState: BackToState
   dateLabel: string
   badgeLabel: string
   emptyText: string
@@ -24,6 +26,7 @@ export function PendingOrdersPanel({
   tabs,
   onSelectTab,
   rows,
+  linkState,
   dateLabel,
   badgeLabel,
   emptyText,
@@ -89,7 +92,7 @@ export function PendingOrdersPanel({
             {rows.map((row) => (
               <tr key={row.id}>
                 <td className={styles.colNumber}>
-                  <Link to={row.href} className={styles.orderNumber}>
+                  <Link to={row.href} state={linkState} className={styles.orderNumber}>
                     {row.orderNumber}
                   </Link>
                 </td>
@@ -103,6 +106,7 @@ export function PendingOrdersPanel({
                     {row.canApprove && (
                       <Link
                         to={row.href}
+                        state={linkState}
                         className={styles.approve}
                         title="발주 상세에서 승인합니다"
                       >

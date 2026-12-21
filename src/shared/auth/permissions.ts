@@ -68,7 +68,6 @@ export const PERMISSION_KEYS = [
   'so.approve',
   'branchOrder.create',
   'branchOrder.receive',
-  'dashboard.hq',
   // TODO(지석): BRANCH_STAFF 금액 공개 여부 확정 후 'amount.view' 추가
 ] as const
 
@@ -93,8 +92,6 @@ export const PERMISSIONS: Record<Permission, readonly Role[]> = {
   'so.approve': ADMIN_AND_HQ_MANAGER,
   'branchOrder.create': BRANCH_ROLES,
   'branchOrder.receive': BRANCH_ROLES,
-  // 본사 대시보드 (지점은 지점 대시보드)
-  'dashboard.hq': ADMIN_AND_HQ,
 }
 
 /** role이 해당 권한을 가졌는지 판단한다 */

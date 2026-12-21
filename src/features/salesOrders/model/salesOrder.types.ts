@@ -204,3 +204,17 @@ export type SalesOrderPage = {
   totalPages: number
   hasNext: boolean
 }
+
+// SO-05 등록 화면에 미리 채울 부품 (DA-02 부족 재고 → '발주 요청'). 라우터 state로 넘긴다
+export type BranchOrderPrefillItem = {
+  itemId: number
+  sku: string
+  name: string
+  unit: string
+  currentQuantity: number
+  safetyQuantity: number
+}
+
+export type BranchOrderCreateState = {
+  prefillItems: BranchOrderPrefillItem[]
+}

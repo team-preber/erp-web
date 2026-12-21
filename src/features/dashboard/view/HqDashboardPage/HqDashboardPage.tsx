@@ -47,6 +47,7 @@ export function HqDashboardPage() {
           tabs={vm.pendingTabs}
           onSelectTab={vm.selectPendingType}
           rows={vm.pendingRows}
+          linkState={vm.pendingLinkState}
           dateLabel={vm.pendingDateLabel}
           badgeLabel={vm.pendingBadgeLabel}
           emptyText={vm.pendingEmptyText}

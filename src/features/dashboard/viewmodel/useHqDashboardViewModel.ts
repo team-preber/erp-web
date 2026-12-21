@@ -12,6 +12,7 @@ import {
 } from '@/features/dashboard/model/dashboardQueries'
 import { usePermission } from '@/shared/auth/usePermission'
 import { ROUTES } from '@/shared/constants/routes'
+import { withBackTo } from '@/shared/lib/navigation/backTo'
 import { formatDateTime } from '@/shared/lib/format/date'
 import { formatNumber } from '@/shared/lib/format/number'
 
@@ -150,7 +151,7 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
     card('lowStockCount', {
       label: '부족 재고',
       unit: '건',
-      formula: '안전재고 미만인 창고별 재고',
+      formula: '안전재고 미만이거나 무재고인 창고별 재고',
       linkText: '부족 재고 보기',
       href: `${ROUTES.inventory}?status=LOW`,
       flagTone: flagIf(value('lowStockCount'), 'warning'),
@@ -280,6 +281,8 @@ export function useHqDashboardViewModel() {
     pendingTabs,
     selectPendingType: setPendingType,
     pendingRows,
+    // 발주 상세의 '←'가 대시보드로 돌아오게
+    pendingLinkState: withBackTo(ROUTES.dashboard),
     pendingDateLabel: pendingType === 'REQUESTED' ? '요청일' : '도착 희망일',
     pendingBadgeLabel: pendingType === 'REQUESTED' ? '대기' : '지연',
     pendingEmptyText: PENDING_EMPTY_TEXT[pendingType],

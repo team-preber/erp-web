@@ -168,7 +168,7 @@ export const purchaseOrderHandlers: AnyHandler[] = [
     const vendor = findMockVendor(body.vendorId ?? 0)
     if (!vendor) return errorResponse(404, 'VENDOR_NOT_FOUND', '공급사를 찾을 수 없습니다')
     if (!vendor.active) {
-      return errorResponse(400, 'INACTIVE_VENDOR', '거래 중단된 공급사입니다', [
+      return errorResponse(400, 'VENDOR_INACTIVE', '거래 중단된 공급사입니다', [
         { field: 'vendorId', message: '거래 중단된 공급사입니다' },
       ])
     }
@@ -199,13 +199,13 @@ export const purchaseOrderHandlers: AnyHandler[] = [
     }
     const itemIds = lines.map((line) => line.itemId ?? 0)
     if (new Set(itemIds).size !== itemIds.length) {
-      return errorResponse(409, 'DUPLICATE_ITEM', '같은 부품이 두 번 이상 들어 있습니다')
+      return errorResponse(400, 'DUPLICATE_LINE_ITEM', '같은 부품이 두 번 이상 들어 있습니다')
     }
     for (const line of lines) {
       const item = mockItems.find((candidate) => candidate.id === line.itemId)
       if (!item) return errorResponse(404, 'ITEM_NOT_FOUND', '부품을 찾을 수 없습니다')
       if (!item.active) {
-        return errorResponse(400, 'INACTIVE_ITEM', `비활성 부품입니다 (${item.sku})`)
+        return errorResponse(400, 'ITEM_INACTIVE', `비활성 부품입니다 (${item.sku})`)
       }
       if (!Number.isInteger(line.quantity) || (line.quantity ?? 0) < 1) {
         return errorResponse(400, 'INVALID_INPUT_VALUE', '수량은 1 이상 정수로 입력해 주세요')
@@ -349,17 +349,17 @@ export const purchaseOrderHandlers: AnyHandler[] = [
     if (order.status !== 'DRAFT') {
       return errorResponse(
         409,
-        'INVALID_PURCHASE_ORDER_STATUS',
+        'PURCHASE_ORDER_INVALID_STATUS',
         '확정 대기 상태의 주문만 확정할 수 있습니다',
       )
     }
     if (!findMockVendor(order.vendorId)?.active) {
-      return errorResponse(400, 'INACTIVE_VENDOR', '거래 중단된 공급사의 주문은 확정할 수 없습니다')
+      return errorResponse(400, 'VENDOR_INACTIVE', '거래 중단된 공급사의 주문은 확정할 수 없습니다')
     }
     if (!findMockWarehouse(order.warehouseId)?.active) {
       return errorResponse(
         400,
-        'INACTIVE_WAREHOUSE',
+        'WAREHOUSE_INACTIVE',
         '비활성 창고로 납품하는 주문은 확정할 수 없습니다',
       )
     }
@@ -369,14 +369,14 @@ export const purchaseOrderHandlers: AnyHandler[] = [
     if (inactiveSkus.length > 0) {
       return errorResponse(
         400,
-        'INACTIVE_ITEM',
+        'ITEM_INACTIVE',
         `비활성 부품이 포함되어 있습니다 (${inactiveSkus.join(', ')})`,
       )
     }
     if (order.expectedArrivalDate < todayKst()) {
       return errorResponse(
         400,
-        'PAST_EXPECTED_ARRIVAL_DATE',
+        'EXPECTED_ARRIVAL_DATE_PASSED',
         '도착 희망일이 지나 확정할 수 없습니다',
       )
     }
@@ -400,7 +400,7 @@ export const purchaseOrderHandlers: AnyHandler[] = [
     if (order.status !== 'CONFIRMED') {
       return errorResponse(
         409,
-        'INVALID_PURCHASE_ORDER_STATUS',
+        'PURCHASE_ORDER_INVALID_STATUS',
         '입고 대기 상태의 주문만 입고할 수 있습니다',
       )
     }
@@ -414,7 +414,7 @@ export const purchaseOrderHandlers: AnyHandler[] = [
     ) {
       return errorResponse(
         400,
-        'INVALID_RECEIPT_DATE',
+        'RECEIPT_DATE_OUT_OF_RANGE',
         '입고 일자는 확정일부터 오늘까지만 선택할 수 있습니다',
       )
     }
@@ -423,7 +423,7 @@ export const purchaseOrderHandlers: AnyHandler[] = [
       return errorResponse(400, 'INVALID_INPUT_VALUE', '메모는 500자 이내로 입력해 주세요')
     }
     if (!findMockWarehouse(order.warehouseId)?.active) {
-      return errorResponse(400, 'INACTIVE_WAREHOUSE', '비활성 창고로는 입고할 수 없습니다')
+      return errorResponse(400, 'WAREHOUSE_INACTIVE', '비활성 창고로는 입고할 수 없습니다')
     }
 
     // 재고 반영 + 입고 원장 (라인마다 한 건)
@@ -505,7 +505,7 @@ export const purchaseOrderHandlers: AnyHandler[] = [
       )
     }
     if (order.status !== 'DRAFT' && order.status !== 'CONFIRMED') {
-      return errorResponse(409, 'INVALID_PURCHASE_ORDER_STATUS', '이미 취소된 주문입니다')
+      return errorResponse(409, 'PURCHASE_ORDER_INVALID_STATUS', '이미 취소된 주문입니다')
     }
     order.status = 'CANCELED'
     order.canceledAt = nowKst()
