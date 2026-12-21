@@ -206,3 +206,7 @@
     font-size: var(--font-size-sm);
     color: var(--color-danger);
 }
+/* 소속 SearchSelect를 다른 칸(Select size lg)과 같은 높이로 */
+.tenancySelect {
+    height: var(--control-height-lg);
+}

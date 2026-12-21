@@ -23,7 +23,7 @@ import { ROUTES } from '@/shared/constants/routes'
 import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
-import { toast } from '@/shared/ui'
+import { type SearchSelectOption, toast } from '@/shared/ui'
 
 const EMPTY_VALUE = '—'
 
@@ -135,7 +135,7 @@ export function useUserListViewModel() {
   const totalPages = userList.data?.totalPages ?? 0
   const isOutOfRange = !userList.isPending && totalPages > 0 && params.page > totalPages
   const isEmpty = !userList.isPending && !userList.isError && totalElements === 0
-  const tenancyOptions = [
+  const tenancyOptions: SearchSelectOption[] = [
     { value: '', label: '소속 전체' },
     { value: HQ_TENANCY.id, label: HQ_TENANCY.name },
     ...(branches.data ?? []).map((branch) => ({ value: String(branch.id), label: branch.name })),
@@ -212,6 +212,8 @@ export function useUserListViewModel() {
     changeRole: (role: string) => setParams({ role, page: 1 }),
     tenancy: params.tenancy,
     tenancyOptions,
+    isTenancyLoading: branches.isLoading,
+    isTenancyError: branches.isError,
     changeTenancy: (tenancy: string) => setParams({ tenancy, page: 1 }),
     status: isUserStatus(params.status) ? params.status : '',
     statusOptions: USER_STATUS_FILTER_OPTIONS,

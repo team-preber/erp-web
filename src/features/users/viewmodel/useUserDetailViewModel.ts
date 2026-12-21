@@ -35,7 +35,7 @@ import { formatDate, formatDateTime } from '@/shared/lib/format/date.ts'
 import { ROUTES } from '@/shared/constants/routes.ts'
 import { type Role, ROLE_LABEL } from '@/shared/auth/permissions.ts'
 import { USER_STATUS } from '@/shared/auth/types.ts'
-import { type SelectOption, toast } from '@/shared/ui'
+import { type SearchSelectOption, type SelectOption, toast } from '@/shared/ui'
 import { toLoginHistoryRows } from '@/shared/auth/loginHistory.ts'
 
 // 1 이상의 10진수만. Number()는 '0x1' · '1e2' · '1.0' · ' 1'도 정수로 바꿔 버리므로 형식부터 본다
@@ -103,7 +103,7 @@ function toPositionOptions(current: string): SelectOption<string>[] {
 function toTenancyOptions(
   branches: readonly { id: number; name: string }[],
   current: UserTenancy | undefined,
-): SelectOption<string>[] {
+): SearchSelectOption[] {
   const options = [
     { value: HQ_TENANCY.id, label: HQ_TENANCY.name },
     ...branches.map((branch) => ({ value: String(branch.id), label: branch.name })),
@@ -296,6 +296,7 @@ export function useUserDetailViewModel() {
     nameMaxLength: USER_NAME_MAX_LENGTH,
     tenancyId,
     tenancyOptions,
+    isTenancyLoading: branches.isLoading,
     tenancyLoadError: branches.isError ? '지점 목록을 불러오지 못했습니다' : '',
     changeTenancy,
     role,
