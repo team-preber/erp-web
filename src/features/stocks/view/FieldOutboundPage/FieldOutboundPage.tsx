@@ -63,18 +63,23 @@ export function FieldOutboundPage() {
                 사용 사유 <span className={styles.required}>*</span>
               </span>
               <div role="radiogroup" aria-labelledby="so7-reason" className={styles.reasonGroup}>
+                {/* 진짜 라디오를 숨겨 두고 라벨을 버튼처럼 그린다. 방향키 이동 · Tab 한 번은 브라우저가 처리 */}
                 {vm.reasonChoices.map((choice) => (
-                  <button
+                  <label
                     key={choice.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={choice.isSelected}
                     className={clsx(styles.reasonButton, choice.isSelected && styles.reasonOn)}
-                    disabled={vm.isBusy}
-                    onClick={() => vm.changeReason(choice.value)}
                   >
+                    <input
+                      type="radio"
+                      name="so7-reason"
+                      className={styles.reasonInput}
+                      value={choice.value}
+                      checked={choice.isSelected}
+                      disabled={vm.isBusy}
+                      onChange={() => vm.changeReason(choice.value)}
+                    />
                     {choice.label}
-                  </button>
+                  </label>
                 ))}
               </div>
             </div>
@@ -99,6 +104,8 @@ export function FieldOutboundPage() {
                 maxLength={vm.memoMaxLength}
                 placeholder={vm.memoPlaceholder}
                 isInvalid={Boolean(vm.memoError)}
+                // 오류 문구(FormField가 '<id>-message'로 그린다)를 화면 읽기 프로그램이 함께 읽게 연결
+                aria-describedby={vm.memoError ? 'so7-memo-message' : undefined}
                 disabled={vm.isBusy}
                 {...vm.memoField}
               />
@@ -110,6 +117,8 @@ export function FieldOutboundPage() {
       <FieldOutboundLineTable
         rows={vm.rows}
         linesError={vm.linesError}
+        hasStaleLines={vm.hasStaleLines}
+        onRefreshStale={vm.refreshStaleLines}
         itemCountText={vm.itemCountText}
         totalQuantityText={vm.totalQuantityText}
         totalAmountText={vm.totalAmountText}

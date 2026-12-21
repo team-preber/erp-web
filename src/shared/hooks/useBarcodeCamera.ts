@@ -59,6 +59,13 @@ export function useBarcodeCamera(onDetect: (value: string) => void) {
     let stream: MediaStream | null = null
     let timer: number | undefined
     let lastValue: string | null = null
+    // 시작이 이미 실패했으면, 늦게 허용된 카메라도 바로 끈다
+    let isFailed = false
+
+    const stopStream = () => {
+      stream?.getTracks().forEach((track) => track.stop())
+      stream = null
+    }
 
     const detectLoop = async (detector: BarcodeDetector) => {
       if (isCancelled) return
@@ -83,17 +90,18 @@ export function useBarcodeCamera(onDetect: (value: string) => void) {
         return
       }
       try {
-        const [detector, mediaStream] = await Promise.all([
-          loadDetector(),
+        // 카메라를 받는 즉시 stream에 기록한다. 판독기 로딩이 실패해도 아래 catch · 정리 함수가 끌 수 있게
+        const streamPromise = navigator.mediaDevices
           // 휴대폰 · 태블릿이면 뒤쪽 카메라
-          navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }),
-        ])
-        // 기다리는 사이 화면을 떠났으면 바로 끈다
-        if (isCancelled) {
-          mediaStream.getTracks().forEach((track) => track.stop())
-          return
-        }
-        stream = mediaStream
+          .getUserMedia({ video: { facingMode: 'environment' } })
+          .then((mediaStream) => {
+            stream = mediaStream
+            // 기다리는 사이 화면을 떠났거나 판독기 로딩이 먼저 실패했으면 바로 끈다
+            if (isCancelled || isFailed) stopStream()
+            return mediaStream
+          })
+        const [detector, mediaStream] = await Promise.all([loadDetector(), streamPromise])
+        if (isCancelled) return
         // 웹캠은 facingMode를 알려 주지 않는 경우가 많아, 뒤쪽 카메라라고 확실할 때만 뒤집지 않는다
         const [track] = mediaStream.getVideoTracks()
         setIsMirrored(track?.getSettings().facingMode !== 'environment')
@@ -105,6 +113,9 @@ export function useBarcodeCamera(onDetect: (value: string) => void) {
         setStatus('scanning')
         void detectLoop(detector)
       } catch (error) {
+        // 판독기 로딩 · 영상 재생이 실패해도 이미 켠 카메라는 끈다
+        isFailed = true
+        stopStream()
         if (!isCancelled) setStatus(toFailStatus(error))
       }
     }
@@ -115,7 +126,7 @@ export function useBarcodeCamera(onDetect: (value: string) => void) {
     return () => {
       isCancelled = true
       window.clearTimeout(timer)
-      stream?.getTracks().forEach((track) => track.stop())
+      stopStream()
     }
   }, [])
 

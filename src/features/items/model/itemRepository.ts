@@ -119,24 +119,34 @@ async function getPartOptions(
   }
 }
 
-// 부품 코드(SKU)가 정확히 같은 부품 1건 (SO-07 스캔). 없으면 null
-// 전용 API가 없어 부품 검색(부분 일치)을 부르고 여기서 정확히 같은 것만 고른다
+// SKU 정확 일치를 찾을 때 넘겨 볼 최대 페이지 수 (20건씩 → 200건). 이보다 많으면 오류로 본다
+const SKU_LOOKUP_MAX_PAGES = 10
+
+// 부품 코드(SKU)가 정확히 같은 부품 1건 (SO-07 스캔). 정말 없으면 null
+// 전용 API가 없어 부품 검색(부분 일치)을 부르고 여기서 정확히 같은 것만 고른다.
+// 비슷한 코드가 많으면 정확한 SKU가 뒤 페이지로 밀릴 수 있어, 찾거나 마지막 페이지까지 넘겨 본다
 async function findPartBySku(
   warehouseId: number,
   sku: string,
   signal?: AbortSignal,
 ): Promise<PartOption | null> {
-  const page = await getPartOptions(
-    {
-      warehouseId,
-      keyword: sku,
-      sort: PART_OPTION_SORT.SHORTAGE_FIRST,
-      page: 0,
-      size: PART_OPTION_PAGE_SIZE,
-    },
-    signal,
-  )
-  return page.options.find((option) => option.sku.toUpperCase() === sku) ?? null
+  for (let page = 0; page < SKU_LOOKUP_MAX_PAGES; page += 1) {
+    const result = await getPartOptions(
+      {
+        warehouseId,
+        keyword: sku,
+        sort: PART_OPTION_SORT.SHORTAGE_FIRST,
+        page,
+        size: PART_OPTION_PAGE_SIZE,
+      },
+      signal,
+    )
+    const found = result.options.find((option) => option.sku.toUpperCase() === sku)
+    if (found) return found
+    if (!result.hasNext) return null
+  }
+  // 끝까지 확인하지 못했으므로 '없음(null)'이라고 단정하지 않는다
+  throw new Error(`부품 코드 ${sku}로 찾은 부품이 너무 많아 확인하지 못했습니다`)
 }
 
 export const itemRepository = {

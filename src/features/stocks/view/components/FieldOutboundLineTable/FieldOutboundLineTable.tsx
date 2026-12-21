@@ -6,6 +6,7 @@ import styles from './FieldOutboundLineTable.module.css'
 type FieldOutboundLineTableProps = {
   rows: readonly FieldOutboundRow[]
   linesError: string
+  hasStaleLines: boolean
   itemCountText: string
   totalQuantityText: string
   totalAmountText: string
@@ -14,12 +15,14 @@ type FieldOutboundLineTableProps = {
   onQuantityBlur: (itemId: number) => void
   onStep: (itemId: number, delta: 1 | -1) => void
   onRemove: (itemId: number) => void
+  onRefreshStale: () => void
 }
 
 // 출고 품목 표. 수량은 − · + 버튼이나 직접 입력, 표 아래 합계 줄은 열에 맞춰 놓는다
 export function FieldOutboundLineTable({
   rows,
   linesError,
+  hasStaleLines,
   itemCountText,
   totalQuantityText,
   totalAmountText,
@@ -28,6 +31,7 @@ export function FieldOutboundLineTable({
   onQuantityBlur,
   onStep,
   onRemove,
+  onRefreshStale,
 }: FieldOutboundLineTableProps) {
   return (
     <section className={styles.card} aria-labelledby="so7-lines">
@@ -38,6 +42,20 @@ export function FieldOutboundLineTable({
         {linesError && (
           <span className={styles.linesError} role="alert">
             {linesError}
+          </span>
+        )}
+        {/* 재고 충돌 뒤 현재고를 다시 받지 못한 품목이 있을 때 */}
+        {hasStaleLines && (
+          <span className={styles.staleNotice} role="alert">
+            현재고를 불러오지 못한 품목이 있습니다
+            <button
+              type="button"
+              className={styles.refreshButton}
+              disabled={isBusy}
+              onClick={onRefreshStale}
+            >
+              다시 불러오기
+            </button>
           </span>
         )}
       </div>

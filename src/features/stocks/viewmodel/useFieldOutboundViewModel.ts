@@ -136,7 +136,10 @@ export function useFieldOutboundViewModel() {
   const [lines, setLines] = useState<FieldOutboundLine[]>([])
   const [scanCode, setScanCode] = useState('')
   const [scanMessage, setScanMessage] = useState<ScanMessage | null>(null)
-  const [isScanning, setIsScanning] = useState(false)
+  // 응답을 기다리는 부품 조회 수. 0보다 크면 등록을 막는다
+  const [pendingScanCount, setPendingScanCount] = useState(0)
+  // 현재고를 다시 받지 못한 품목 (재고 충돌 뒤). 다시 불러오기 전에는 등록을 막는다
+  const [staleItemIds, setStaleItemIds] = useState<number[]>([])
   // 서버가 알려 준 줄 오류 (재고 부족 등). 부품 ID → 문구
   const [serverLineErrors, setServerLineErrors] = useState<Record<number, string>>({})
   const [submitError, setSubmitError] = useState('')
@@ -151,6 +154,10 @@ export function useFieldOutboundViewModel() {
   const lastScanRef = useRef<{ code: string; at: number } | null>(null)
   // 스캔 결과 번호 (ScanMessage.id)
   const scanCountRef = useRef(0)
+  // 출고 목록의 최신 값. 조회 응답이 늦게 도착해도 렌더를 기다리지 않고 지금 목록 기준으로 판단한다
+  const linesRef = useRef<FieldOutboundLine[]>([])
+  // 출고 작업 번호. 초기화 · 등록 성공 때 바뀌어, 그 전에 시작한 조회 응답은 버린다
+  const sessionRef = useRef(0)
 
   // 스캔 결과 문구는 잠시 뒤 사라진다. 새로 스캔하면 타이머를 처음부터 다시 잰다
   useEffect(() => {
@@ -165,6 +172,7 @@ export function useFieldOutboundViewModel() {
   // 2. 계산값
   const warehouseId = myWarehouse.data?.id
   const isBusy = registerOutbound.isPending
+  const isScanning = pendingScanCount > 0
   const rows: FieldOutboundRow[] = lines.map((line) => {
     const afterTone = afterToneOf(line)
     return {
@@ -177,7 +185,10 @@ export function useFieldOutboundViewModel() {
       afterTone,
       afterNoteText: AFTER_NOTE_TEXT[afterTone],
       amountText: formatWon(line.unitPrice * line.quantity),
-      error: serverLineErrors[line.itemId] || quantityError(line),
+      error:
+        serverLineErrors[line.itemId] ||
+        (staleItemIds.includes(line.itemId) ? '현재고를 다시 불러오지 못했습니다' : '') ||
+        quantityError(line),
       canDecrease: !isBusy && line.quantity > 1,
       canIncrease: !isBusy && line.quantity < line.currentQuantity,
     }
@@ -194,8 +205,16 @@ export function useFieldOutboundViewModel() {
     setSubmitError('')
   }
 
+  // 목록을 바꿀 때는 항상 여기로: ref와 화면 상태를 같이 바꾼다
+  const replaceLines = (update: (previous: FieldOutboundLine[]) => FieldOutboundLine[]) => {
+    const next = update(linesRef.current)
+    linesRef.current = next
+    setLines(next)
+  }
+
+  // 사용자가 목록을 바꾼 경우 (다른 제출이 되므로 멱등 키도 비운다)
   const updateLines = (update: (previous: FieldOutboundLine[]) => FieldOutboundLine[]) => {
-    setLines(update)
+    replaceLines(update)
     resetSubmission()
   }
 
@@ -246,19 +265,22 @@ export function useFieldOutboundViewModel() {
     lastScanRef.current = { code, at: now }
 
     // 이미 목록에 있으면 서버를 다시 부르지 않는다
-    const existing = lines.find((line) => line.sku.toUpperCase() === code)
+    const existing = linesRef.current.find((line) => line.sku.toUpperCase() === code)
     if (existing) {
       increase(existing)
       return
     }
-    if (lines.length >= FIELD_OUTBOUND_LINE_MAX) {
+    if (linesRef.current.length >= FIELD_OUTBOUND_LINE_MAX) {
       showScanMessage('danger', `한 번에 ${FIELD_OUTBOUND_LINE_MAX}개 부품까지 출고할 수 있습니다`)
       return
     }
 
-    setIsScanning(true)
+    const session = sessionRef.current
+    setPendingScanCount((count) => count + 1)
     try {
       const part = await findPartBySku(warehouseId, code)
+      // 기다리는 사이 초기화 · 등록 성공으로 새 출고가 시작됐으면 이 응답은 버린다
+      if (session !== sessionRef.current) return
       // 검색 API는 활성 부품만 주므로 미등록과 비활성이 구분되지 않는다
       if (!part) {
         showScanMessage('danger', `미등록 - 등록되지 않았거나 사용 중지된 부품입니다 (${code})`)
@@ -268,19 +290,26 @@ export function useFieldOutboundViewModel() {
         showScanMessage('danger', `재고 없음 - ${partText(part.name, part.sku)}`)
         return
       }
-      // 조회하는 사이 같은 부품이 먼저 들어왔을 수 있어 이전 값 기준으로 합친다
-      updateLines((previous) =>
-        previous.some((line) => line.itemId === part.itemId)
-          ? previous.map((line) =>
-              line.itemId === part.itemId ? { ...line, quantity: line.quantity + 1 } : line,
-            )
-          : [...previous, toLine(part, inputMethod)],
-      )
+      // 조회하는 사이 같은 부품이 먼저 들어왔거나 목록이 찼을 수 있어, 지금 목록으로 다시 확인한다
+      const added = linesRef.current.find((line) => line.itemId === part.itemId)
+      if (added) {
+        increase(added)
+        return
+      }
+      if (linesRef.current.length >= FIELD_OUTBOUND_LINE_MAX) {
+        showScanMessage(
+          'danger',
+          `한 번에 ${FIELD_OUTBOUND_LINE_MAX}개 부품까지 출고할 수 있습니다`,
+        )
+        return
+      }
+      updateLines((previous) => [...previous, toLine(part, inputMethod)])
       showScanMessage('success', `추가 - ${partText(part.name, part.sku)}`)
     } catch {
+      if (session !== sessionRef.current) return
       showScanMessage('danger', `부품을 조회하지 못했습니다. 다시 스캔해 주세요 (${code})`)
     } finally {
-      setIsScanning(false)
+      setPendingScanCount((count) => count - 1)
     }
   }
 
@@ -301,7 +330,7 @@ export function useFieldOutboundViewModel() {
 
   // 수량 칸에서 포커스가 빠질 때: 비었거나 1 미만이면 1로 되돌린다
   const fixQuantity = (itemId: number) => {
-    const line = lines.find((item) => item.itemId === itemId)
+    const line = linesRef.current.find((item) => item.itemId === itemId)
     if (!line || line.quantity >= 1) return
     updateLines((previous) =>
       previous.map((item) => (item.itemId === itemId ? { ...item, quantity: 1 } : item)),
@@ -326,37 +355,59 @@ export function useFieldOutboundViewModel() {
   const removeLine = (itemId: number) => {
     updateLines((previous) => previous.filter((line) => line.itemId !== itemId))
     clearLineError(itemId)
+    setStaleItemIds((ids) => ids.filter((id) => id !== itemId))
+  }
+
+  // 새 출고를 시작한다: 목록 · 오류를 비우고, 진행 중인 조회 응답은 버리게 한다
+  const startNewSession = () => {
+    sessionRef.current += 1
+    replaceLines(() => [])
+    setServerLineErrors({})
+    setStaleItemIds([])
+    setScanMessage(null)
+    setIdempotencyKey(null)
+    setSubmitError('')
+    form.reset(FIELD_OUTBOUND_FORM_DEFAULT_VALUES)
   }
 
   // 초기화 확인 → 품목과 출고 정보(사유 · 메모)를 모두 비운다
   const confirmReset = () => {
-    updateLines(() => [])
-    setServerLineErrors({})
-    setScanMessage(null)
-    form.reset(FIELD_OUTBOUND_FORM_DEFAULT_VALUES)
+    startNewSession()
     setIsResetOpen(false)
   }
 
   // 다른 사람이 먼저 출고해 현재고가 바뀐 경우: 목록 부품의 현재고를 다시 받는다
   const refreshLines = async (targets: FieldOutboundLine[]) => {
-    if (warehouseId === undefined) return
+    if (warehouseId === undefined || targets.length === 0) return
+    const session = sessionRef.current
     const parts = await Promise.all(
       targets.map((line) => findPartBySku(warehouseId, line.sku).catch(() => undefined)),
     )
+    if (session !== sessionRef.current) return
     const partById = new Map(targets.map((line, index) => [line.itemId, parts[index]]))
-    setLines((previous) =>
-      previous.flatMap((line) => {
+    // 조회 실패한 품목은 표시해 두고 '현재고 다시 불러오기'로 다시 시도하게 한다
+    setStaleItemIds(
+      targets.filter((_, index) => parts[index] === undefined).map((line) => line.itemId),
+    )
+    // 그사이 사용 중지된 품목은 조용히 빼지 않고, 줄에 알려 사용자가 지우게 한다
+    const goneErrors = Object.fromEntries(
+      targets
+        .filter((_, index) => parts[index] === null)
+        .map((line) => [line.itemId, '사용할 수 없는 부품입니다. 목록에서 삭제해 주세요']),
+    )
+    if (Object.keys(goneErrors).length > 0) {
+      setServerLineErrors((previous) => ({ ...previous, ...goneErrors }))
+    }
+    replaceLines((previous) =>
+      previous.map((line) => {
         const part = partById.get(line.itemId)
-        if (part === undefined) return [line] // 조회 실패: 그대로 둔다
-        if (part === null) return [] // 그사이 비활성: 목록에서 뺀다
-        return [
-          {
-            ...line,
-            currentQuantity: part.currentQuantity,
-            safetyQuantity: part.safetyQuantity,
-            unitPrice: part.unitPrice,
-          },
-        ]
+        if (!part) return line
+        return {
+          ...line,
+          currentQuantity: part.currentQuantity,
+          safetyQuantity: part.safetyQuantity,
+          unitPrice: part.unitPrice,
+        }
       }),
     )
   }
@@ -385,8 +436,14 @@ export function useFieldOutboundViewModel() {
     ) {
       void refreshLines(submitted)
     }
-    if (error.code === FIELD_OUTBOUND_ERROR_CODE.MEMO_REQUIRED) {
-      form.setError('memo', { message: error.message }, { shouldFocus: true })
+    // 메모 오류는 전용 코드(기타 사유 메모 누락)든 일반 400의 memo 필드 오류든 메모 칸에 붙인다
+    const memoFieldError = error.fieldErrors.find(({ field }) => field === 'memo')
+    if (error.code === FIELD_OUTBOUND_ERROR_CODE.MEMO_REQUIRED || memoFieldError) {
+      form.setError(
+        'memo',
+        { message: memoFieldError?.message ?? error.message },
+        { shouldFocus: true },
+      )
       return
     }
     setSubmitError(error.message || SUBMIT_ERROR_FALLBACK)
@@ -398,8 +455,13 @@ export function useFieldOutboundViewModel() {
       setSubmitError('출고할 부품을 먼저 스캔해 주세요')
       return
     }
+    // 조회 중인 부품이 등록에서 빠지지 않게, 조회가 끝난 뒤에 등록한다
+    if (isScanning) {
+      setSubmitError('부품 조회가 끝난 뒤 다시 등록해 주세요')
+      return
+    }
     if (hasLineError) {
-      setSubmitError('출고 수량을 확인해 주세요')
+      setSubmitError('출고 품목을 확인해 주세요')
       return
     }
     setSubmitError('')
@@ -408,11 +470,11 @@ export function useFieldOutboundViewModel() {
 
   // 확인 모달의 등록
   const confirm = () => {
-    if (registerOutbound.isPending) return
+    if (registerOutbound.isPending || isScanning) return
     const key = idempotencyKey ?? crypto.randomUUID()
     setIdempotencyKey(key)
     const values = form.getValues()
-    const submitted = lines
+    const submitted = linesRef.current
     registerOutbound.mutate(
       {
         request: {
@@ -430,11 +492,7 @@ export function useFieldOutboundViewModel() {
         onSuccess: (outbound) => {
           setIsConfirmOpen(false)
           setResult(outbound)
-          setLines([])
-          setServerLineErrors({})
-          setScanMessage(null)
-          setIdempotencyKey(null)
-          form.reset(FIELD_OUTBOUND_FORM_DEFAULT_VALUES)
+          startNewSession()
         },
         onError: (error) => handleSubmitError(error, submitted),
       },
@@ -489,6 +547,10 @@ export function useFieldOutboundViewModel() {
     rows,
     isEmpty: rows.length === 0,
     linesError: hasOverLine ? '현재고를 초과한 품목이 있습니다' : '',
+    // 현재고를 다시 받지 못한 품목이 있으면 '다시 불러오기'
+    hasStaleLines: staleItemIds.length > 0,
+    refreshStaleLines: () =>
+      void refreshLines(linesRef.current.filter((line) => staleItemIds.includes(line.itemId))),
     changeQuantity,
     fixQuantity,
     stepQuantity,
