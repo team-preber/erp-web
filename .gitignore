@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 개인 Claude Code 컨텍스트
+.claude-local/
+CLAUDE.local.md
+.claude/settings.local.json

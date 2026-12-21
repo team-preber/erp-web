@@ -1,0 +1,334 @@
+/* 화면 높이에 맞춘다. 도착 품목 카드가 남는 높이를 채우고 그 안에서 스크롤 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100%;
+  min-height: 0;
+}
+
+/* 뒤로 + 경로 + 제목 */
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.back {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.back svg {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--border-width) * 2);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.breadcrumbLink {
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+}
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-2) + var(--border-width) * 2);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.orderNumber {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.back:focus-visible,
+.breadcrumbLink:focus-visible,
+.cancelLink:focus-visible,
+.stateLink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* 카드 공통 */
+.card {
+  flex-shrink: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--control-height-md) + var(--space-2));
+  padding: 0 var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cardTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cardTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.countBadge {
+  padding: calc(var(--border-width) * 2) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+/* 발주 요약 3칸 */
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.summaryCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+}
+
+.summaryLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.summaryValue {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+/* 도착 품목: 남는 높이를 채우고, 작은 화면에서도 최소 높이는 유지 */
+.linesCard {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: calc(var(--space-8) * 7);
+}
+
+.tableScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-size-sm);
+}
+
+.th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+.th:first-child,
+.td:first-child {
+  padding-left: var(--space-4);
+}
+
+.th:last-child,
+.td:last-child {
+  padding-right: var(--space-4);
+}
+
+.colUnit {
+  width: calc(var(--space-8) * 2);
+}
+
+.colQuantity {
+  width: calc(var(--space-8) * 4);
+}
+
+.row {
+  height: var(--table-row-height);
+}
+
+.td {
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.right {
+  text-align: right;
+}
+
+.bold {
+  font-weight: var(--font-weight-bold);
+}
+
+.primary {
+  color: var(--color-primary);
+}
+
+.itemName {
+  display: block;
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemSku {
+  display: block;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.unit {
+  padding: calc(var(--border-width) * 2) calc(var(--space-1) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.totals {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: calc(var(--space-4) + var(--space-2));
+  height: calc(var(--control-height-lg) + var(--space-3));
+  padding: 0 var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.totalValue {
+  color: var(--color-text);
+}
+
+/* 도착 정보: 도착 일자 | 수령자, 메모는 두 칸 전체 */
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-4);
+}
+
+.memoField {
+  grid-column: 1 / -1;
+}
+
+.memo {
+  height: var(--layout-memo-box-height);
+  resize: none;
+}
+
+/* 도착 일자: 칸 어디를 눌러도 달력 */
+.dateBox input {
+  cursor: pointer;
+}
+
+/* 하단 버튼 줄 */
+.actionBar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.submitError {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+.actionButtons {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.cancelLink {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height-lg);
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+/* 불러오는 중 · 도착 확인 불가 */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: calc(var(--space-8) * 3) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.stateLink {
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}

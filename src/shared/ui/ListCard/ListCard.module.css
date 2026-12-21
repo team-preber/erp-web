@@ -1,0 +1,74 @@
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* 표가 남는 높이를 채우고, 표 안에서 스크롤한다 */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8) 0;
+  font-size: var(--font-size-base);
+  color: var(--color-text-muted);
+}
+
+/* 조회 조건이 맞지 않아 요청하지 않은 상태 (예: 시작일 > 종료일) */
+.notice {
+  padding: var(--space-8) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-danger);
+  text-align: center;
+}
+
+/* 총 개수, 안내 문구, 페이지당 개수, 페이지 번호 */
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--control-height-lg) + var(--space-4));
+  padding: 0 var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.count {
+  color: var(--color-primary);
+}
+
+.hint {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageSizeLabel {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.pageSize {
+  flex-shrink: 0;
+  width: calc(var(--space-8) * 2.5);
+}

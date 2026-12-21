@@ -1,0 +1,78 @@
+/* 오른쪽 열 높이에 맞추고 목록만 스크롤 */
+.card {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: calc(var(--space-8) * 9);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.cardHeader {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: calc(var(--control-height-md) + var(--space-2));
+    padding: 0 var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cardTitle {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.cardMeta {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+.list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-bg);
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.by {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+}
+
+.note {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+}
+
+.memo {
+    margin-top: var(--space-1);
+    padding: var(--space-2) calc(var(--space-2) + var(--border-width) * 2);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+    color: var(--color-text);
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}

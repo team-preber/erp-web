@@ -1,0 +1,443 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* 화면 높이에 맞춘다. 주문 품목 카드가 남는 높이를 채우고 그 안에서 스크롤 */
+  height: 100%;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.breadcrumbLink {
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+}
+
+.breadcrumbLink:focus-visible,
+.cancelLink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.owner {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.card {
+  flex-shrink: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: calc(var(--control-height-md) + var(--space-3));
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cardTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-2) + var(--border-width) * 2);
+}
+
+.cardTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.countBadge {
+  padding: calc(var(--border-width) * 2) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.linesError {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+}
+
+.needWarehouse {
+  font-size: var(--font-size-xs);
+  color: var(--color-warning);
+}
+
+.buttonIcon {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+/* 주문 정보 2열. 가운데 좁은 열은 공급사 → 납품 창고 화살표 */
+.infoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4) calc(var(--space-4) + var(--space-1));
+}
+
+/* 둘째 줄 오른쪽 칸 (가운데 화살표 열을 건너뛴다) */
+.lastColumn {
+  grid-column: 3;
+}
+
+/* FormField와 같은 틀(라벨 줄 + 입력 높이)로 만들어 화살표가 입력칸 가운데에 오게 한다 */
+.flowArrow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.flowArrowSpacer {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-md);
+}
+
+.flowArrowIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-height-md);
+  color: var(--color-text-muted);
+}
+
+.memo {
+  height: var(--control-height-lg);
+  resize: none;
+}
+
+/* 주문 품목 */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-size-sm);
+}
+
+.th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+.th:first-child,
+.td:first-child {
+  padding-left: calc(var(--space-4) + var(--space-1));
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.colUnit {
+  width: calc(var(--space-8) * 1.75);
+}
+
+.colStock {
+  width: calc(var(--space-8) * 3);
+}
+
+.colInput {
+  width: calc(var(--space-8) * 3.75);
+}
+
+.colAfter {
+  width: calc(var(--space-8) * 4);
+}
+
+.colAmount {
+  width: calc(var(--space-8) * 4);
+}
+
+.colRemove {
+  width: calc(var(--space-8) * 1.75);
+}
+
+.td {
+  padding: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.right {
+  text-align: right;
+}
+
+.center {
+  text-align: center;
+}
+
+.part {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-lg);
+  padding: var(--space-1) calc(var(--space-1) + var(--border-width) * 2) var(--space-1)
+    calc(var(--space-2) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.partText {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemName {
+  display: block;
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemSku {
+  display: block;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.changeButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  height: calc(var(--control-height-md) - var(--space-2) - var(--border-width) * 2);
+  padding: 0 calc(var(--space-2) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.changeButton:focus-visible,
+.removeButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.changeIcon {
+  width: var(--font-size-sm);
+  height: var(--font-size-sm);
+}
+
+.muted {
+  line-height: var(--control-height-lg);
+  color: var(--color-text-secondary);
+}
+
+.strong {
+  display: block;
+  font-weight: var(--font-weight-bold);
+  line-height: calc(var(--control-height-lg) / 2);
+}
+
+.subText {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.danger {
+  color: var(--color-danger);
+}
+
+.warning {
+  color: var(--color-warning);
+}
+
+.success {
+  color: var(--color-success);
+}
+
+.amount {
+  font-weight: var(--font-weight-bold);
+  line-height: var(--control-height-lg);
+}
+
+.cellError {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  text-align: right;
+}
+
+.removeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-8) + var(--space-1));
+  height: var(--control-height-lg);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  background: var(--color-bg);
+  color: var(--color-danger);
+}
+
+.removeButton svg {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+.empty {
+  padding: var(--space-8) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.totals {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-4) + var(--space-2));
+  height: calc(var(--control-height-lg) + var(--space-4));
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border-top: var(--border-width) solid var(--color-border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-bg-subtle);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.totalValue {
+  color: var(--color-text);
+}
+
+.totalAmountLabel {
+  margin-left: auto;
+}
+
+.totalAmount {
+  font-size: var(--font-size-xl);
+  color: var(--color-primary);
+}
+
+/* 하단 버튼 줄 */
+.actionBar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) calc(var(--space-4) + var(--space-1));
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.submitError {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+.actionButtons {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.cancelLink {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height-lg);
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.doneActions {
+  display: flex;
+  margin-left: auto;
+}
+
+.doneText {
+  font-size: var(--font-size-md);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.doneNumber {
+  font-family: ui-monospace, Menlo, monospace;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* 주문 품목: 남는 높이를 채우고, 작은 화면에서도 최소 높이는 유지 */
+.linesCard {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: calc(var(--space-8) * 8);
+  overflow: hidden;
+}
+
+.tableScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}

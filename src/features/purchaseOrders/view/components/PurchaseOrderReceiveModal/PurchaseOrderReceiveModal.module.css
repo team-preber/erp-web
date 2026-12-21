@@ -1,0 +1,94 @@
+.orderNumber {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.notice {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-subtle);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-primary);
+}
+
+.dateField {
+  width: calc(var(--space-8) * 7);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.th,
+.thUnit,
+.thNumber {
+  padding: var(--space-2);
+  background: var(--color-bg-subtle);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+.thUnit {
+  width: calc(var(--space-8) * 2);
+}
+
+.thNumber {
+  width: calc(var(--space-8) * 3.5);
+  text-align: right;
+}
+
+.td,
+.tdNumber,
+.tdAfter {
+  height: var(--table-row-height-sm);
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.tdNumber {
+  text-align: right;
+}
+
+.tdAfter {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-success);
+  text-align: right;
+}
+
+.sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.sumValue {
+  font-size: var(--font-size-lg);
+  color: var(--color-primary);
+}
+
+.help {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.footerActions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}

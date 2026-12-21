@@ -62,6 +62,7 @@ src/
 - 도메인 단계: 3(조합) → 2(업무 흐름) → 1(기준 정보) → shared. 같은 단계끼리 import 금지
 - shared는 features · app을 import하지 않는다. 도메인 지식(SO 상태 등)은 해당 도메인에 둔다
 - import는 모두 `@/` alias. `../` 금지, `@base-ui/react`는 shared/ui 안에서만 (ESLint 강제)
+- 예외: users(1)는 warehouses(1)의 공개 API `useBranchWarehouses`만 import한다 (지점 = 지점 창고, warehouses는 users를 쓰지 않아 순환 없음)
 
 **도메인**
 
@@ -71,13 +72,11 @@ src/
 | users | US-01~03 | 1 |
 | items | IM-01 · IM-02, PartPicker(공개) | 1 |
 | warehouses | WH-01 | 1 |
-| vendors | PO-04 | 1 |
+| vendors | PO-04 · PO-05 | 1 |
 | inventory | IV-01~03 | 2 |
 | purchase-orders | PO-01~03 | 2 |
-| sales-orders | SO-01~06 (SO-02 상세는 본사 · 지점 공용) | 2 |
-| notifications | NT-01, 헤더 알림 드롭다운(공개) | 2 |
+| sales-orders | SO-01~07 (SO-02 상세는 본사 · 지점 공용, SO-07 현장 출고 등록) | 2 |
 | dashboard | DA-01 · DA-02 | 3 |
-| sales-report | RP-01 | 3 |
 
 **이름 규칙**: 도메인 폴더는 복수형 kebab-case, 파일 접두어는 단수형 camelCase(긴 이름은 po · so), 컴포넌트 · 페이지는 PascalCase 폴더
 
@@ -108,8 +107,9 @@ src/
 - 리스트 key는 비즈니스 ID, button에는 type 필수, useEffect 최소화
 - 확인 문구는 "~하시겠습니까?" 대신 결과 설명. 날짜 · 숫자 · 금액은 공통 포맷 함수
 - 임시 console.log는 develop 머지 전 삭제. 인증 정보는 로그에 출력하지 않는다
-- 커밋: {type}({scope}): {제목} — 예: feat(items): IM-01 부품 목록 검색 필터 추가
-- 브랜치: main · develop · {type}/{화면 ID}-{설명}. main · develop 직접 push 금지
+- 커밋: {type}: {제목} (괄호 scope 없음) — 예: feat: IM-01 부품 목록 검색 필터 추가
+- 브랜치: main · develop · {type}/ERP-{지라 번호}-{화면 ID}-{설명} (예: feat/ERP-162-US-02-user-create). main · develop 직접 push 금지
+- 지라 hook(`sh tools/git/install-jira-hook.sh`로 설치)이 커밋 메시지 앞에 [ERP-번호]를 자동으로 붙인다
 
 ## 코드 리뷰
 

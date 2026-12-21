@@ -1,0 +1,149 @@
+.span2 {
+  grid-column: span 2;
+}
+
+/* 상세 (view) */
+.detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.detailItem dt {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.detailItem dd {
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+.dtNote {
+  font-size: var(--font-size-xs);
+}
+
+.code {
+  font-family: ui-monospace, Menlo, monospace;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.strong {
+  font-weight: var(--font-weight-medium);
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.description {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-base);
+  white-space: pre-wrap;
+}
+
+.muted {
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.divider {
+  height: var(--border-width);
+  background: var(--color-bg);
+}
+
+.skeleton {
+  height: calc(var(--control-height-lg) * 5);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+/* 추가 · 편집 (create · edit) */
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.retryRow {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.priceNote {
+  align-self: center;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-base);
+  color: var(--color-text-muted);
+}
+
+.priceNote strong {
+  color: var(--color-text-secondary);
+}
+
+.dates {
+  display: flex;
+  gap: var(--space-6);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-bg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.dateValue {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.infoBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.infoIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+/* 하단 */
+.noChange {
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  color: var(--color-warning);
+}
+
+.deactivateButton {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.activateButton {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+/* 확인 다이얼로그 */
+.dialogItem {
+  color: var(--color-text);
+}
+
+.editNote {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

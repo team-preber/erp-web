@@ -1,0 +1,99 @@
+.grid {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.card {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--kpi-card-height);
+  padding: calc(var(--space-2) + var(--border-width) * 2)
+    calc(var(--space-3) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card:hover {
+  border-color: var(--color-border-strong);
+}
+
+.card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* 확인이 필요한 카드 테두리 */
+.warningBorder,
+.warningBorder:hover {
+  border-color: var(--color-warning-border);
+}
+
+.dangerBorder,
+.dangerBorder:hover {
+  border-color: var(--color-danger-border);
+}
+
+/* 켜진 필터 카드: 테두리를 두 배로, 안쪽 여백은 그만큼 줄여 크기 유지 */
+.pressed,
+.pressed:hover {
+  padding: calc(var(--space-2) + var(--border-width)) calc(var(--space-3) + var(--border-width));
+  border: calc(var(--border-width) * 2) solid var(--color-primary);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.flag {
+  padding: calc(var(--space-1) - var(--border-width)) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.flag.warning {
+  background: var(--color-warning-subtle);
+}
+
+.flag.danger {
+  background: var(--color-danger-subtle);
+}
+
+.valueLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.value {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.warning {
+  color: var(--color-warning);
+}
+
+.danger {
+  color: var(--color-danger);
+}
+
+.unit {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

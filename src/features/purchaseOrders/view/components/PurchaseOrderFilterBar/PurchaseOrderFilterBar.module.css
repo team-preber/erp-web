@@ -1,0 +1,171 @@
+.filterBar {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* 두 줄 모두 높이 고정: 상태 줄에 정렬이 있든(구매 주문) 없든(발주 요청) 칩 위치가 같다 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-md);
+}
+
+.searchBox {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: calc(var(--space-8) * 5);
+  height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.searchBox:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+.searchIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  color: var(--color-text-muted);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+/* 공급사 · 납품 창고 (발주 요청의 지점 선택과 같은 폭) */
+.select {
+  flex-shrink: 0;
+  width: calc(var(--space-8) * 5.5);
+}
+
+.label {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* 등록일 */
+.period {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+}
+
+.date {
+  box-sizing: border-box;
+  height: var(--control-height-md);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.date:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.dateInvalid {
+  border-color: var(--color-danger);
+}
+
+/* 상태 칩 */
+.chips {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+}
+
+.chip {
+  height: calc(var(--space-6) + var(--space-1));
+  padding: 0 calc(var(--space-2) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: calc((var(--space-6) + var(--space-1)) / 2);
+  background: var(--color-surface);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--color-primary);
+}
+
+.chip:focus-visible,
+.overdueChip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chipOn {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.overdueChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: calc(var(--space-6) + var(--space-1));
+  padding: 0 var(--space-2) 0 calc(var(--space-2) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-danger-border);
+  border-radius: calc((var(--space-6) + var(--space-1)) / 2);
+  background: var(--color-danger-subtle);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-danger);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chipIcon {
+  width: var(--font-size-sm);
+  height: var(--font-size-sm);
+}
+
+/* 기간 안내 (발주 요청의 기간 오류와 같은 글자) */
+.notice {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-warning);
+  white-space: nowrap;
+}
+
+.noticeDanger {
+  color: var(--color-danger);
+}
+
+/* 검색 줄에 공급사 · 창고 두 칸이 있어 정렬은 상태 줄 오른쪽 (디자인 PO-01). 폭은 발주 요청과 같게 */
+.sort {
+  flex-shrink: 0;
+  width: calc(var(--space-8) * 5.5);
+  margin-left: auto;
+}

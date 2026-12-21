@@ -1,0 +1,78 @@
+.viewport {
+    position: fixed;
+    top: var(--layout-toast-top);
+    right: var(--layout-toast-right);
+    z-index: var(--z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: var(--layout-toast-width);
+    max-width: calc(100vw - var(--space-8));
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-success-border);
+    border-radius: var(--radius-toast);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-popover);
+    transition: opacity var(--duration-fast), transform var(--duration-fast);
+}
+
+/* 나타날 때 · 사라질 때 위에서 살짝 내려오며 흐려진다 */
+.toast[data-starting-style],
+.toast[data-ending-style] {
+    opacity: 0;
+    transform: translateY(calc(var(--space-2) * -1));
+}
+
+.error {
+    border-color: var(--color-danger-border);
+}
+
+.icon {
+    flex-shrink: 0;
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+    color: var(--color-success);
+}
+
+.error .icon {
+    color: var(--color-danger);
+}
+
+.title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+}
+
+.close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-1);
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.close svg {
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+}
+
+.close:hover { color: var(--color-text); }
+
+.close:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}

@@ -1,0 +1,31 @@
+.loadMore {
+  min-height: var(--space-1);
+}
+
+.message,
+.last {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.last {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-disabled);
+}
+
+.spinner {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

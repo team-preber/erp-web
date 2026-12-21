@@ -1,0 +1,225 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* 한 줄에 두 칸 */
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* 사유는 좁게, 메모는 넓게 */
+.reasonRow {
+  display: grid;
+  grid-template-columns: calc(var(--space-8) * 6) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* FormField와 같은 간격,글자 (입력 칸이 아닌 읽기 전용 칸) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.readout,
+.expect {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--control-height-lg);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-disabled-bg);
+}
+
+.expect {
+  border: var(--border-width) solid transparent;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+/* 예상 재고가 음수 */
+.expectNegative {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.readoutValue {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: calc(var(--font-size-xs) * var(--line-height-base));
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-base);
+  color: var(--color-text-muted);
+}
+
+.noteDanger {
+  color: var(--color-danger);
+}
+
+.retry {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 조정 유형: 라디오 카드 세 개 */
+.typeField {
+  min-width: 0;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.typeChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.typeChoice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-lg);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.typeChoice:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+/* 선택된 카드는 테두리를 두껍게 */
+.typeChoiceSelected {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-primary);
+  background: var(--color-bg-subtle);
+  font-weight: var(--font-weight-bold);
+}
+
+.radio {
+  flex-shrink: 0;
+  width: var(--space-4);
+  height: var(--space-4);
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+/* +10 / +50 / +100 */
+.quickAdds {
+  display: flex;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+  margin-top: var(--space-1);
+}
+
+.quickAdd {
+  height: calc(var(--space-6) + var(--space-1));
+  padding: 0 calc(var(--space-2) + var(--border-width) * 2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: calc(var(--space-6) + var(--space-1));
+  background: var(--color-surface);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.quickAdd:hover {
+  background: var(--color-bg-subtle);
+}
+
+.quickAdd:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.quickAdd:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.memo {
+  min-height: calc(var(--control-height-lg) * 1.5);
+  resize: none;
+}
+
+/* 하단 안내 */
+.info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: calc(var(--space-2) + var(--border-width) * 2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-disabled-bg);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.infoIcon {
+  flex-shrink: 0;
+  width: var(--space-4);
+  height: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.submitError {
+  padding: calc(var(--space-2) + var(--border-width) * 2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-subtle);
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+/* 하단 버튼은 오른쪽 정렬 */
+.footerActions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}

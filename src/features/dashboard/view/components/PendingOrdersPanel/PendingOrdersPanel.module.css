@@ -1,0 +1,205 @@
+/* 최소 높이: 머리 + 표 머리 + 5행 + 안내문. 화면이 크면 아래까지 늘어나고, 탭을 바꿔도 크기 유지 */
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--table-row-height-sm) * 8 + var(--space-2));
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  height: calc(var(--space-8) + var(--space-6));
+  padding: 0 var(--space-4) 0 var(--space-6);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.tab {
+  height: calc(var(--space-6) + var(--space-1));
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tabSelected {
+  background: var(--color-surface);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  outline: var(--border-width) solid var(--color-border);
+}
+
+.tabCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.allLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.allIcon {
+  width: var(--font-size-base);
+  height: var(--font-size-base);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-size-sm);
+}
+
+.table th {
+  padding: var(--space-2) var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+.table td {
+  height: var(--table-row-height-sm);
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-bg);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-6);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--space-4);
+}
+
+.colNumber {
+  width: calc(var(--space-8) * 4);
+}
+
+.colDate {
+  width: calc(var(--space-8) * 3);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.colBadge {
+  width: calc(var(--space-8) * 5);
+}
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.orderNumber {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.orderNumber:hover {
+  text-decoration: underline;
+}
+
+.badgeCell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.badge {
+  padding: calc(var(--space-1) - var(--border-width)) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.warning {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.danger {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.approve {
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--space-6) + var(--space-1));
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-surface);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.approve:hover {
+  background: var(--color-primary-hover);
+}
+
+.empty {
+  height: calc(var(--table-row-height-sm) * 3);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.note {
+  margin-top: auto;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

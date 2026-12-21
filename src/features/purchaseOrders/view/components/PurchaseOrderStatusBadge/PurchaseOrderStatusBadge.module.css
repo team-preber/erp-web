@@ -1,0 +1,36 @@
+.badge {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  align-items: center;
+  height: var(--space-6);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.DRAFT {
+  border-style: dashed;
+  border-color: var(--color-text-disabled);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.CONFIRMED {
+  background: var(--color-info-subtle);
+  color: var(--color-info);
+}
+
+.RECEIVED {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.CANCELED {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
