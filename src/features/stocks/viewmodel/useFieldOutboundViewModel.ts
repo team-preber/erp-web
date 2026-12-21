@@ -1,0 +1,408 @@
+// src/features/stocks/viewmodel/useFieldOutboundViewModel.ts (새 파일 전체)
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useRef, useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { useFindPartBySku, type PartOption } from '@/features/items'
+import {
+  FIELD_OUTBOUND_ERROR_CODE,
+  FIELD_OUTBOUND_LINE_MAX,
+  FIELD_OUTBOUND_MEMO_MAX_LENGTH,
+  FIELD_OUTBOUND_QUANTITY_MAX,
+  FIELD_OUTBOUND_REASON,
+  FIELD_OUTBOUND_REASON_OPTIONS,
+  SCAN_DUPLICATE_IGNORE_MS,
+  STOCK_INPUT_METHOD,
+} from '@/features/stocks/model/fieldOutbound.constants'
+import type {
+  FieldOutboundReason,
+  FieldOutboundResult,
+  StockInputMethod,
+} from '@/features/stocks/model/fieldOutbound.types'
+import {
+  FIELD_OUTBOUND_FORM_DEFAULT_VALUES,
+  fieldOutboundFormSchema,
+  type FieldOutboundFormValues,
+} from '@/features/stocks/model/fieldOutboundForm.schema'
+import { useRegisterFieldOutbound } from '@/features/stocks/model/fieldOutboundQueries'
+import { STOCK_MOVEMENT_TYPE } from '@/features/stocks/model/stock.constants'
+import { useMyWarehouse } from '@/features/warehouses'
+import { isApiError } from '@/shared/api/apiError'
+import { useAuthStore } from '@/shared/auth/authStore'
+import { ROUTES } from '@/shared/constants/routes'
+import { formatNumber, formatWon } from '@/shared/lib/format/number'
+
+// 출고 목록 한 줄 (스캔한 부품)
+export type FieldOutboundLine = {
+  itemId: number
+  sku: string
+  name: string
+  unit: string
+  currentQuantity: number
+  unitPrice: number
+  quantity: number
+  inputMethod: StockInputMethod
+}
+
+// 화면에 그릴 한 줄 (계산값까지)
+export type FieldOutboundRow = FieldOutboundLine & {
+  quantityText: string
+  afterQuantityText: string
+  amountText: string
+  error: string
+}
+
+export type ScanMessage = {
+  tone: 'success' | 'warning' | 'danger'
+  text: string
+}
+
+const SUBMIT_ERROR_FALLBACK = '현장 출고를 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+
+// "브레이크 패드 (BRK-PAD-FR-001)"
+function partText(name: string, sku: string): string {
+  return `${name} (${sku})`
+}
+
+function toLine(part: PartOption, inputMethod: StockInputMethod): FieldOutboundLine {
+  return {
+    itemId: part.itemId,
+    sku: part.sku,
+    name: part.name,
+    unit: part.unit,
+    currentQuantity: part.currentQuantity,
+    unitPrice: part.unitPrice,
+    quantity: 1,
+    inputMethod,
+  }
+}
+
+// 줄 수량 검사. 문제가 없으면 ''
+function quantityError(line: FieldOutboundLine): string {
+  if (!Number.isInteger(line.quantity) || line.quantity < 1) return '수량은 1 이상이어야 합니다'
+  if (line.quantity > FIELD_OUTBOUND_QUANTITY_MAX) {
+    return `수량은 ${formatNumber(FIELD_OUTBOUND_QUANTITY_MAX)} 이하여야 합니다`
+  }
+  if (line.quantity > line.currentQuantity) {
+    return `현재고(${formatNumber(line.currentQuantity)})보다 많이 출고할 수 없습니다`
+  }
+  return ''
+}
+
+// 서버 오류 field "lines[2].quantity" → 2
+function lineIndexOf(field: string): number | null {
+  const match = /^lines\[(\d+)\]/.exec(field)
+  return match ? Number(match[1]) : null
+}
+
+// SO-07 현장 출고 등록. 스캔한 부품을 모아 한 번에 출고한다 (작업번호 하나)
+export function useFieldOutboundViewModel() {
+  // 1. 훅
+  const userName = useAuthStore((state) => state.user?.name ?? '')
+  const myWarehouse = useMyWarehouse(true)
+  const findPartBySku = useFindPartBySku()
+  const registerOutbound = useRegisterFieldOutbound()
+  const form = useForm<FieldOutboundFormValues>({
+    resolver: zodResolver(fieldOutboundFormSchema),
+    defaultValues: FIELD_OUTBOUND_FORM_DEFAULT_VALUES,
+  })
+  const reason = useWatch({ control: form.control, name: 'reason' })
+  const [lines, setLines] = useState<FieldOutboundLine[]>([])
+  const [scanCode, setScanCode] = useState('')
+  const [scanMessage, setScanMessage] = useState<ScanMessage | null>(null)
+  const [isScanning, setIsScanning] = useState(false)
+  // 서버가 알려 준 줄 오류 (재고 부족 등). 부품 ID → 문구
+  const [serverLineErrors, setServerLineErrors] = useState<Record<number, string>>({})
+  const [submitError, setSubmitError] = useState('')
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+  const [result, setResult] = useState<FieldOutboundResult | null>(null)
+  // 같은 제출의 재시도(응답 없음, 5xx)는 같은 키로. 입력을 바꾸거나 4xx면 새 키
+  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
+  // 마지막으로 읽은 코드와 시각 (1초 안 중복 무시). 화면에 안 그리는 값이라 ref
+  const lastScanRef = useRef<{ code: string; at: number } | null>(null)
+
+  // 2. 계산값
+  const warehouseId = myWarehouse.data?.id
+  const rows: FieldOutboundRow[] = lines.map((line) => ({
+    ...line,
+    quantityText: line.quantity > 0 ? String(line.quantity) : '',
+    afterQuantityText: formatNumber(line.currentQuantity - line.quantity),
+    amountText: formatWon(line.unitPrice * line.quantity),
+    error: serverLineErrors[line.itemId] || quantityError(line),
+  }))
+  const totalQuantity = lines.reduce((sum, line) => sum + line.quantity, 0)
+  const totalAmount = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0)
+  const hasLineError = rows.some((row) => row.error !== '')
+
+  // 3. 동작
+  // 입력이 바뀌면 다른 제출이므로 멱등 키와 저장 오류를 비운다
+  const resetSubmission = () => {
+    setIdempotencyKey(null)
+    setSubmitError('')
+  }
+
+  const updateLines = (update: (previous: FieldOutboundLine[]) => FieldOutboundLine[]) => {
+    setLines(update)
+    resetSubmission()
+  }
+
+  const clearLineError = (itemId: number) => {
+    setServerLineErrors((previous) => {
+      const next = { ...previous }
+      delete next[itemId]
+      return next
+    })
+  }
+
+  // 이미 목록에 있는 부품을 다시 스캔 → 수량 +1 (현재고를 넘으면 막는다)
+  const increase = (line: FieldOutboundLine) => {
+    if (line.quantity + 1 > line.currentQuantity) {
+      setScanMessage({ tone: 'warning', text: `재고 부족 ${partText(line.name, line.sku)}` })
+      return
+    }
+    updateLines((previous) =>
+      previous.map((item) =>
+        item.itemId === line.itemId ? { ...item, quantity: item.quantity + 1 } : item,
+      ),
+    )
+    clearLineError(line.itemId)
+    setScanMessage({
+      tone: 'success',
+      text: `추가 ${partText(line.name, line.sku)} · ${formatNumber(line.quantity + 1)}개`,
+    })
+  }
+
+  const scan = async (rawCode: string, inputMethod: StockInputMethod) => {
+    const code = rawCode.trim().toUpperCase()
+    if (!code || warehouseId === undefined) return
+    // 스캐너가 같은 코드를 연달아 두 번 보내는 경우를 거른다
+    const now = Date.now()
+    const last = lastScanRef.current
+    if (last && last.code === code && now - last.at < SCAN_DUPLICATE_IGNORE_MS) return
+    lastScanRef.current = { code, at: now }
+
+    // 이미 목록에 있으면 서버를 다시 부르지 않는다
+    const existing = lines.find((line) => line.sku.toUpperCase() === code)
+    if (existing) {
+      increase(existing)
+      return
+    }
+    if (lines.length >= FIELD_OUTBOUND_LINE_MAX) {
+      setScanMessage({
+        tone: 'danger',
+        text: `한 번에 ${FIELD_OUTBOUND_LINE_MAX}개 부품까지 출고할 수 있습니다`,
+      })
+      return
+    }
+
+    setIsScanning(true)
+    try {
+      const part = await findPartBySku(warehouseId, code)
+      // 검색 API는 활성 부품만 주므로 미등록과 비활성이 구분되지 않는다
+      if (!part) {
+        setScanMessage({ tone: 'danger', text: `미등록 · 비활성 부품 ${code}` })
+        return
+      }
+      if (part.currentQuantity <= 0) {
+        setScanMessage({ tone: 'warning', text: `재고 없음 ${partText(part.name, part.sku)}` })
+        return
+      }
+      // 조회하는 사이 같은 부품이 먼저 들어왔을 수 있어 이전 값 기준으로 합친다
+      updateLines((previous) =>
+        previous.some((line) => line.itemId === part.itemId)
+          ? previous.map((line) =>
+              line.itemId === part.itemId ? { ...line, quantity: line.quantity + 1 } : line,
+            )
+          : [...previous, toLine(part, inputMethod)],
+      )
+      setScanMessage({ tone: 'success', text: `추가 ${partText(part.name, part.sku)}` })
+    } catch {
+      setScanMessage({
+        tone: 'danger',
+        text: `부품을 조회하지 못했습니다. 다시 스캔해 주세요 (${code})`,
+      })
+    } finally {
+      setIsScanning(false)
+    }
+  }
+
+  // 입력칸 Enter (USB · 블루투스 스캐너도 키보드처럼 여기로 들어온다)
+  const submitScan = () => {
+    const code = scanCode
+    setScanCode('')
+    void scan(code, STOCK_INPUT_METHOD.MANUAL)
+  }
+
+  const changeQuantity = (itemId: number, value: string) => {
+    const quantity = value === '' ? 0 : Number(value)
+    updateLines((previous) =>
+      previous.map((line) => (line.itemId === itemId ? { ...line, quantity } : line)),
+    )
+    clearLineError(itemId)
+  }
+
+  const removeLine = (itemId: number) => {
+    updateLines((previous) => previous.filter((line) => line.itemId !== itemId))
+    clearLineError(itemId)
+  }
+
+  const clearLines = () => {
+    updateLines(() => [])
+    setServerLineErrors({})
+    setScanMessage(null)
+  }
+
+  // 다른 사람이 먼저 출고해 현재고가 바뀐 경우: 목록 부품의 현재고를 다시 받는다
+  const refreshLines = async (targets: FieldOutboundLine[]) => {
+    if (warehouseId === undefined) return
+    const parts = await Promise.all(
+      targets.map((line) => findPartBySku(warehouseId, line.sku).catch(() => undefined)),
+    )
+    const partById = new Map(targets.map((line, index) => [line.itemId, parts[index]]))
+    setLines((previous) =>
+      previous.flatMap((line) => {
+        const part = partById.get(line.itemId)
+        if (part === undefined) return [line] // 조회 실패: 그대로 둔다
+        if (part === null) return [] // 그사이 비활성: 목록에서 뺀다
+        return [{ ...line, currentQuantity: part.currentQuantity, unitPrice: part.unitPrice }]
+      }),
+    )
+  }
+
+  const handleSubmitError = (error: Error, submitted: FieldOutboundLine[]) => {
+    setIsConfirmOpen(false)
+    if (!isApiError(error)) {
+      setSubmitError(SUBMIT_ERROR_FALLBACK)
+      return
+    }
+    // 응답이 없거나 서버 오류면 처리됐을 수도 있어 같은 키로 다시 보내게 둔다
+    if (error.status !== 0 && error.status < 500) setIdempotencyKey(null)
+
+    // 줄 오류 "lines[i].quantity" → 보낸 순서의 i번째 부품
+    const lineErrors: Record<number, string> = {}
+    error.fieldErrors.forEach(({ field, message }) => {
+      const index = lineIndexOf(field)
+      const line = index === null ? undefined : submitted[index]
+      if (line) lineErrors[line.itemId] = message
+    })
+    if (Object.keys(lineErrors).length > 0) setServerLineErrors(lineErrors)
+
+    if (
+      error.code === FIELD_OUTBOUND_ERROR_CODE.INSUFFICIENT ||
+      error.code === FIELD_OUTBOUND_ERROR_CODE.ITEM_INACTIVE
+    ) {
+      void refreshLines(submitted)
+    }
+    if (error.code === FIELD_OUTBOUND_ERROR_CODE.MEMO_REQUIRED) {
+      form.setError('memo', { message: error.message }, { shouldFocus: true })
+      return
+    }
+    setSubmitError(error.message || SUBMIT_ERROR_FALLBACK)
+  }
+
+  // 등록 버튼: 폼 · 줄 검사를 통과하면 확인 모달을 연다
+  const openConfirm = form.handleSubmit(() => {
+    if (lines.length === 0) {
+      setSubmitError('출고할 부품을 먼저 스캔해 주세요')
+      return
+    }
+    if (hasLineError) {
+      setSubmitError('출고 수량을 확인해 주세요')
+      return
+    }
+    setSubmitError('')
+    setIsConfirmOpen(true)
+  })
+
+  // 확인 모달의 등록
+  const confirm = () => {
+    if (registerOutbound.isPending) return
+    const key = idempotencyKey ?? crypto.randomUUID()
+    setIdempotencyKey(key)
+    const values = form.getValues()
+    const submitted = lines
+    registerOutbound.mutate(
+      {
+        request: {
+          reason: values.reason,
+          memo: values.memo.trim() || null,
+          lines: submitted.map((line) => ({
+            itemId: line.itemId,
+            quantity: line.quantity,
+            inputMethod: line.inputMethod,
+          })),
+        },
+        idempotencyKey: key,
+      },
+      {
+        onSuccess: (outbound) => {
+          setIsConfirmOpen(false)
+          setResult(outbound)
+          setLines([])
+          setServerLineErrors({})
+          setScanMessage(null)
+          setIdempotencyKey(null)
+          form.reset(FIELD_OUTBOUND_FORM_DEFAULT_VALUES)
+        },
+        onError: (error) => handleSubmitError(error, submitted),
+      },
+    )
+  }
+
+  return {
+    // 창고 (출고 창고 = 내 지점 창고)
+    isWarehouseLoading: myWarehouse.isPending,
+    isWarehouseError: myWarehouse.isError,
+    retryWarehouse: () => void myWarehouse.refetch(),
+
+    // 출고 정보
+    workOrderText: '자동 생성',
+    actorName: userName,
+    warehouseName: myWarehouse.data?.name ?? '',
+    reasonOptions: FIELD_OUTBOUND_REASON_OPTIONS,
+    reason,
+    changeReason: (value: FieldOutboundReason) => {
+      form.setValue('reason', value, { shouldValidate: form.formState.isSubmitted })
+      resetSubmission()
+    },
+    memoField: form.register('memo', { onChange: resetSubmission }),
+    memoError: form.formState.errors.memo?.message ?? '',
+    memoMaxLength: FIELD_OUTBOUND_MEMO_MAX_LENGTH,
+    isMemoRequired: reason === FIELD_OUTBOUND_REASON.OTHER,
+
+    // 스캔
+    scanCode,
+    changeScanCode: setScanCode,
+    submitScan,
+    // 6단계 카메라 스캔이 부를 함수
+    scanBarcode: (code: string) => void scan(code, STOCK_INPUT_METHOD.BARCODE_SCAN),
+    isScanning,
+    scanMessage,
+    isScanDisabled: warehouseId === undefined,
+
+    // 출고 목록
+    rows,
+    isEmpty: rows.length === 0,
+    changeQuantity,
+    removeLine,
+    clearLines,
+    itemCountText: formatNumber(lines.length),
+    totalQuantityText: formatNumber(totalQuantity),
+    totalAmountText: formatWon(totalAmount),
+
+    // 등록
+    openConfirm,
+    isConfirmOpen,
+    closeConfirm: () => setIsConfirmOpen(false),
+    confirm,
+    isSubmitting: registerOutbound.isPending,
+    submitError,
+
+    // 완료
+    result,
+    resultAmountText: result?.totalAmount == null ? '' : formatWon(result.totalAmount),
+    continueScan: () => setResult(null),
+    movementHistoryHref: `${ROUTES.inventoryMovements}?${new URLSearchParams({
+      type: STOCK_MOVEMENT_TYPE.FIELD_OUTBOUND,
+    })}`,
+  }
+}

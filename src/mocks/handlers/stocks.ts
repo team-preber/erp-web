@@ -204,6 +204,65 @@ function toSummaryDtoByStock(stock: MockStock, item: MockItem, warehouse: MockWa
   })
 }
 
+// --- 현장 출고 (IV-10) ---
+const FIELD_OUTBOUND_REASONS = ['REPAIR', 'REPLACEMENT', 'INSPECTION', 'OTHER'] as const
+const STOCK_INPUT_METHODS = ['BARCODE_SCAN', 'MANUAL'] as const
+const FIELD_OUTBOUND_LINE_MAX = 100
+const FIELD_OUTBOUND_MEMO_MAX_LENGTH = 200
+
+type FieldOutboundLineBody = { itemId?: unknown; quantity?: unknown; inputMethod?: unknown }
+type FieldOutboundBody = { reason?: unknown; memo?: unknown; lines?: unknown }
+type FieldOutboundLine = {
+  itemId: number
+  quantity: number
+  inputMethod: (typeof STOCK_INPUT_METHODS)[number]
+}
+
+// 멱등 키 -> 처음 처리한 출고 응답 (같은 키 + 같은 내용이면 다시 출고하지 않는다)
+const processedFieldOutbounds = new Map<string, { signature: string; response: unknown }>()
+
+// 작업번호 WO-연도-일련번호. 같은 해의 가장 큰 번호 + 1
+function nextWorkOrderNumber(createdAt: string): string {
+  const prefix = `WO-${createdAt.slice(0, 4)}-`
+  const last = mockMovements.reduce((max, movement) => {
+    if (!movement.referenceNumber?.startsWith(prefix)) return max
+    return Math.max(max, Number(movement.referenceNumber.slice(prefix.length)) || 0)
+  }, 0)
+  return `${prefix}${String(last + 1).padStart(4, '0')}`
+}
+
+// 요청 본문 형식 검사. 통과하면 품목 줄, 아니면 필드 오류 목록
+function parseFieldOutboundLines(
+  lines: unknown,
+): { lines: FieldOutboundLine[] } | { errors: { field: string; message: string }[] } {
+  if (!Array.isArray(lines) || lines.length === 0) {
+    return { errors: [{ field: 'lines', message: '출고할 부품을 추가해 주세요.' }] }
+  }
+  if (lines.length > FIELD_OUTBOUND_LINE_MAX) {
+    return { errors: [{ field: 'lines', message: '출고 품목은 100개 이하여야 합니다.' }] }
+  }
+  const errors: { field: string; message: string }[] = []
+  const parsed = (lines as FieldOutboundLineBody[]).flatMap((line, index) => {
+    const { itemId, quantity, inputMethod } = line ?? {}
+    if (!isPositiveInteger(itemId)) {
+      errors.push({ field: `lines[${index}].itemId`, message: '부품을 선택해 주세요.' })
+    }
+    if (!isPositiveInteger(quantity) || quantity > ADJUSTMENT_QUANTITY_MAX) {
+      errors.push({
+        field: `lines[${index}].quantity`,
+        message: '수량은 1 이상 1,000,000 이하여야 합니다.',
+      })
+    }
+    const method = STOCK_INPUT_METHODS.find((candidate) => candidate === inputMethod)
+    if (!method) {
+      errors.push({ field: `lines[${index}].inputMethod`, message: '등록 방식을 선택해 주세요.' })
+    }
+    if (!isPositiveInteger(itemId) || !isPositiveInteger(quantity) || !method) return []
+    return [{ itemId, quantity, inputMethod: method }]
+  })
+  return errors.length > 0 ? { errors } : { lines: parsed }
+}
+
 export const stockHandlers: AnyHandler[] = [
   // API IV-01 재고 목록
   http.get(`${API_URL}/stocks`, async ({ request }) => {
@@ -553,5 +612,171 @@ export const stockHandlers: AnyHandler[] = [
     })
     processedAdjustments.set(idempotencyKey, { signature, stockId: stock.id })
     return ok(toSummaryDtoByStock(stock, item, warehouse), 201)
+  }),
+
+  // API IV-10 현장 출고 등록 (지점 역할). 품목 하나라도 재고가 부족하면 아무것도 출고하지 않는다
+  http.post(`${API_URL}/stocks/field-outbounds`, async ({ request }) => {
+    await delay()
+    const user = getRequestUser(request)
+    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
+    if (!isBranchRole(user.role)) {
+      return errorResponse(403, 'ACCESS_DENIED', '현장 출고는 지점 사용자만 등록할 수 있습니다.')
+    }
+    const idempotencyKey = request.headers.get('Idempotency-Key') ?? ''
+    if (!idempotencyKey.trim() || idempotencyKey.length > 120) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', 'Idempotency-Key 헤더가 필요합니다')
+    }
+
+    const body = (await request.json()) as FieldOutboundBody
+    const reason = FIELD_OUTBOUND_REASONS.find((candidate) => candidate === body.reason)
+    const memo = typeof body.memo === 'string' ? body.memo : null
+    const parsed = parseFieldOutboundLines(body.lines)
+    const fieldErrors = 'errors' in parsed ? [...parsed.errors] : []
+    if (!reason) fieldErrors.push({ field: 'reason', message: '출고 사유를 선택해 주세요.' })
+    if ((memo?.length ?? 0) > FIELD_OUTBOUND_MEMO_MAX_LENGTH) {
+      fieldErrors.push({ field: 'memo', message: '메모는 200자 이하여야 합니다.' })
+    }
+    if (!reason || 'errors' in parsed || fieldErrors.length > 0) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '입력값을 확인해 주세요', fieldErrors)
+    }
+    const { lines } = parsed
+    if (reason === 'OTHER' && !memo?.trim()) {
+      return errorResponse(
+        400,
+        'FIELD_OUTBOUND_MEMO_REQUIRED',
+        '사유가 기타이면 메모를 입력해 주세요.',
+      )
+    }
+    if (new Set(lines.map((line) => line.itemId)).size !== lines.length) {
+      return errorResponse(
+        400,
+        'FIELD_OUTBOUND_ITEM_DUPLICATED',
+        '같은 부품이 여러 줄에 있습니다. 한 줄로 합쳐 주세요.',
+      )
+    }
+
+    const warehouse = findMockMyWarehouse(user)
+    if (!warehouse) {
+      return errorResponse(404, 'BRANCH_WAREHOUSE_NOT_FOUND', '소속 지점 창고를 찾을 수 없습니다.')
+    }
+    if (!warehouse.active) {
+      return errorResponse(409, 'STOCK_WAREHOUSE_INACTIVE', '비활성 창고에서는 출고할 수 없습니다.')
+    }
+
+    // 같은 키 재시도: 품목 순서와 관계없이 같은 내용이면 처음 결과를, 다르면 409
+    const signature = JSON.stringify([
+      user.id,
+      reason,
+      memo?.trim() || null,
+      [...lines].sort((a, b) => a.itemId - b.itemId),
+    ])
+    const processed = processedFieldOutbounds.get(idempotencyKey)
+    if (processed) {
+      if (processed.signature !== signature) {
+        return errorResponse(
+          409,
+          'IDEMPOTENCY_KEY_REUSED',
+          '같은 요청 키로 다른 내용의 요청이 이미 처리되었습니다.',
+        )
+      }
+      return ok(processed.response, 201)
+    }
+
+    const targets = []
+    for (const line of lines) {
+      const item = mockItems.find((candidate) => candidate.id === line.itemId)
+      if (!item) return errorResponse(404, 'STOCK_ITEM_NOT_FOUND', '부품을 찾을 수 없습니다.')
+      if (!item.active) {
+        return errorResponse(409, 'STOCK_ITEM_INACTIVE', `비활성 부품입니다: ${item.name}`)
+      }
+      const stock = mockStocks.find(
+        (candidate) => candidate.itemId === item.id && candidate.warehouseId === warehouse.id,
+      )
+      targets.push({ line, item, stock })
+    }
+
+    // 부족한 품목을 모두 모아 lines[i].quantity로 알려 준다
+    const shortages = targets.flatMap(({ line, item, stock }, index) => {
+      const available = stock?.quantity ?? 0
+      if (line.quantity <= available) return []
+      return [
+        {
+          field: `lines[${index}].quantity`,
+          message: `${item.name}의 가용 재고가 부족합니다. (가용 ${available})`,
+        },
+      ]
+    })
+    if (shortages.length > 0) {
+      return errorResponse(
+        409,
+        'STOCK_INSUFFICIENT',
+        '가용 재고가 부족한 부품이 있습니다.',
+        shortages,
+      )
+    }
+
+    const createdAt = nowKst()
+    const referenceNumber = nextWorkOrderNumber(createdAt)
+    const isAmountVisible = user.role === ROLE.BRANCH_MANAGER
+    const responseLines = targets.map(({ line, item, stock }) => {
+      // 부족 검사를 통과했으므로 재고 행이 있다
+      const target = stock as MockStock
+      const previousQuantity = target.quantity
+      target.quantity -= line.quantity
+      target.version += 1
+      const movementId = Math.max(...mockMovements.map((movement) => movement.id)) + 1
+      mockMovements.push({
+        id: movementId,
+        stockId: target.id,
+        itemId: item.id,
+        warehouseId: warehouse.id,
+        movementType: 'FIELD_OUTBOUND',
+        deltaQuantity: -line.quantity,
+        previousQuantity,
+        newQuantity: target.quantity,
+        referenceType: 'FIELD_OUTBOUND',
+        referenceId: null,
+        referenceNumber,
+        reason,
+        memo: memo?.trim() || null,
+        actorUserId: user.id,
+        inputMethod: line.inputMethod,
+        unitPrice: item.unitPrice,
+        createdAt,
+      })
+      return {
+        movementId,
+        stockId: target.id,
+        itemId: item.id,
+        itemSku: item.sku,
+        itemName: item.name,
+        unit: item.unit,
+        inputMethod: line.inputMethod,
+        quantity: line.quantity,
+        previousQuantity,
+        newQuantity: target.quantity,
+        safetyQuantity: item.safetyQuantity,
+        // 지점 직원은 금액 필드를 아예 빼고 준다
+        ...(isAmountVisible && {
+          unitPrice: item.unitPrice,
+          lineAmount: item.unitPrice * line.quantity,
+        }),
+      }
+    })
+    const response = {
+      referenceNumber,
+      warehouseId: warehouse.id,
+      actorUserId: user.id,
+      createdAt,
+      reason,
+      memo: memo?.trim() || null,
+      lines: responseLines,
+      totalQuantity: lines.reduce((sum, line) => sum + line.quantity, 0),
+      ...(isAmountVisible && {
+        totalAmount: responseLines.reduce((sum, line) => sum + (line.lineAmount ?? 0), 0),
+      }),
+    }
+    processedFieldOutbounds.set(idempotencyKey, { signature, response })
+    return ok(response, 201)
   }),
 ]
