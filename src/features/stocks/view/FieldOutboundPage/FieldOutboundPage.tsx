@@ -1,18 +1,9 @@
-import { CircleCheck } from 'lucide-react'
+import clsx from 'clsx'
 import { Link } from 'react-router'
 import { FieldOutboundLineTable } from '@/features/stocks/view/components/FieldOutboundLineTable/FieldOutboundLineTable'
 import { FieldOutboundScanCard } from '@/features/stocks/view/components/FieldOutboundScanCard/FieldOutboundScanCard'
 import { useFieldOutboundViewModel } from '@/features/stocks/viewmodel/useFieldOutboundViewModel'
-import {
-  Button,
-  ConfirmDialog,
-  ErrorState,
-  FormField,
-  InputBox,
-  Modal,
-  SegmentedControl,
-  TextArea,
-} from '@/shared/ui'
+import { Button, ConfirmDialog, ErrorState, FormField, ResultDialog, TextArea } from '@/shared/ui'
 import styles from './FieldOutboundPage.module.css'
 
 // SO-07 현장 출고 등록 (지점). 스캔한 부품을 모아 내 지점 창고에서 바로 차감한다
@@ -50,52 +41,46 @@ export function FieldOutboundPage() {
             </h2>
           </div>
           <div className={styles.infoGrid}>
-            <FormField
-              label="작업번호"
-              htmlFor="so7-work-order"
-              hint="출고 등록 시 자동 생성됩니다"
-            >
-              <InputBox
-                id="so7-work-order"
-                value={vm.workOrderText}
-                suffix={<span className={styles.suffix}>등록 시 부여</span>}
-                readOnly
-              />
-            </FormField>
-            <FormField label="등록자" htmlFor="so7-actor" hint="등록 시 자동 기록">
-              <InputBox
-                id="so7-actor"
-                value={vm.actorName}
-                suffix={<span className={styles.suffix}>로그인 사용자</span>}
-                readOnly
-              />
-            </FormField>
-            <FormField
-              label="사용 사유"
-              htmlFor="so7-reason"
-              isRequired
-              hint="기본값 수리, 기타 선택 시 메모 필수"
-            >
-              <SegmentedControl
-                aria-label="사용 사유"
-                options={vm.reasonOptions}
-                value={vm.reason}
-                disabled={vm.isBusy}
-                onValueChange={vm.changeReason}
-              />
-            </FormField>
-            <FormField
-              label="출고 창고"
-              htmlFor="so7-warehouse"
-              hint="현재고는 이 창고 기준으로 표시됩니다"
-            >
-              <InputBox
-                id="so7-warehouse"
-                value={vm.warehouseName}
-                suffix={<span className={styles.suffix}>자기 지점, 고정</span>}
-                readOnly
-              />
-            </FormField>
+            {/* 읽기 전용 값: 입력칸이 아니라 회색 박스 */}
+            <div className={styles.field}>
+              <span className={styles.label}>작업번호</span>
+              <div className={styles.readonlyBox}>
+                <span className={styles.placeholderValue}>{vm.workOrderText}</span>
+                <span className={styles.boxNote}>등록 시 부여</span>
+              </div>
+            </div>
+            <div className={styles.field}>
+              <span className={styles.label}>등록자</span>
+              <div className={styles.readonlyBox}>
+                <strong>{vm.actorName}</strong>
+              </div>
+            </div>
+            <div className={styles.field}>
+              <span id="so7-reason" className={styles.label}>
+                사용 사유 <span className={styles.required}>*</span>
+              </span>
+              <div role="radiogroup" aria-labelledby="so7-reason" className={styles.reasonGroup}>
+                {vm.reasonChoices.map((choice) => (
+                  <button
+                    key={choice.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={choice.isSelected}
+                    className={clsx(styles.reasonButton, choice.isSelected && styles.reasonOn)}
+                    disabled={vm.isBusy}
+                    onClick={() => vm.changeReason(choice.value)}
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={styles.field}>
+              <span className={styles.label}>출고 창고</span>
+              <div className={styles.readonlyBox}>
+                <strong>{vm.warehouseName}</strong>
+              </div>
+            </div>
             <FormField
               className={styles.memoField}
               label="메모"
@@ -147,7 +132,13 @@ export function FieldOutboundPage() {
           >
             초기화
           </Button>
-          <Button type="button" size="lg" isLoading={vm.isBusy} onClick={vm.openConfirm}>
+          <Button
+            type="button"
+            size="lg"
+            className={styles.submitButton}
+            isLoading={vm.isBusy}
+            onClick={vm.openConfirm}
+          >
             출고 등록
           </Button>
         </div>
@@ -184,12 +175,11 @@ export function FieldOutboundPage() {
         onClose={vm.closeReset}
       />
 
-      <Modal
-        isOpen={vm.result !== null}
-        size="sm"
+      <ResultDialog
+        isOpen={vm.isDoneOpen}
         title="출고 등록 완료"
-        onRequestClose={vm.continueScan}
-        footer={
+        onClose={vm.continueScan}
+        actions={
           <>
             <Link to={vm.movementHistoryHref} className={styles.historyLink}>
               재고 이력 보기
@@ -199,15 +189,7 @@ export function FieldOutboundPage() {
             </Button>
           </>
         }
-      >
-        {vm.result && (
-          <div className={styles.done}>
-            <CircleCheck className={styles.doneIcon} aria-hidden />
-            <p className={styles.doneTitle}>작업번호 {vm.result.referenceNumber}</p>
-            <p className={styles.doneText}>{vm.resultSummaryText}</p>
-          </div>
-        )}
-      </Modal>
+      />
     </div>
   )
 }

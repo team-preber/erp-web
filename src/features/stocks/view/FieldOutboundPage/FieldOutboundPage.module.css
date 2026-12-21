@@ -28,13 +28,12 @@
   color: var(--color-text);
 }
 
-/* 스캔 카드 460 : 출고 정보 나머지 */
+/* 스캔 카드 : 출고 정보 = 4 : 5, 두 카드 높이는 같게 */
 .topGrid {
   display: grid;
   flex-shrink: 0;
-  grid-template-columns: calc(var(--space-8) * 14 + var(--space-3)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
   gap: var(--space-4);
-  align-items: start;
 }
 
 .card {
@@ -43,6 +42,7 @@
   background: var(--color-surface);
 }
 
+/* 카드 머리글 높이 52 */
 .cardHeader {
   display: flex;
   align-items: center;
@@ -52,7 +52,7 @@
 }
 
 .cardTitle {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
 }
@@ -60,23 +60,96 @@
 .infoGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2) var(--space-6);
-  padding: var(--space-4) calc(var(--space-4) + var(--space-1));
+  gap: calc(var(--space-2) + var(--border-width) * 2) var(--space-6);
+  padding: calc(var(--space-3) + var(--border-width) * 2) calc(var(--space-4) + var(--space-1))
+    var(--space-4);
 }
 
-/* 읽기 전용 칸 오른쪽 작은 설명 */
-.suffix {
+/* 라벨 · 값 · 안내 한 묶음 (간격 6) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+/* 읽기 전용 값: 회색 박스 (높이 44) */
+.readonlyBox {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-lg);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+}
+
+.placeholderValue {
+  color: var(--color-text-muted);
+}
+
+.boxNote {
+  margin-left: auto;
   font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
   color: var(--color-text-muted);
   white-space: nowrap;
+}
+
+/* 사용 사유: 떨어진 버튼 4개 (간격 6) */
+.reasonGroup {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+}
+
+.reasonButton {
+  height: var(--control-height-lg);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.reasonButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.reasonButton:disabled {
+  cursor: not-allowed;
+}
+
+.reasonOn {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-surface);
 }
 
 .memoField {
   grid-column: 1 / -1;
 }
 
+/* 메모 높이 76 */
 .memo {
-  height: var(--layout-memo-box-height);
+  height: calc(var(--control-height-lg) + var(--space-8));
   resize: none;
 }
 
@@ -95,6 +168,10 @@
 .submitError {
   font-size: var(--font-size-sm);
   color: var(--color-danger);
+}
+
+.submitButton {
+  padding: 0 var(--space-6);
 }
 
 .actionButtons {
@@ -132,33 +209,6 @@
 .summaryValue {
   font-size: var(--font-size-lg);
   color: var(--color-text);
-}
-
-/* 완료 모달 본문: 체크 아이콘 + 작업번호 가운데 */
-.done {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-4) 0;
-  text-align: center;
-}
-
-.doneIcon {
-  width: var(--result-icon-size);
-  height: var(--result-icon-size);
-  color: var(--color-success);
-}
-
-.doneTitle {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-}
-
-.doneText {
-  font-size: var(--font-size-md);
-  color: var(--color-text-secondary);
 }
 
 .historyLink {

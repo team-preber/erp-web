@@ -192,7 +192,10 @@ export function useFieldOutboundViewModel() {
   // 이미 목록에 있는 부품을 다시 스캔 → 수량 +1 (현재고를 넘으면 막는다)
   const increase = (line: FieldOutboundLine) => {
     if (line.quantity + 1 > line.currentQuantity) {
-      setScanMessage({ tone: 'warning', text: `재고 부족 ${partText(line.name, line.sku)}` })
+      setScanMessage({
+        tone: 'warning',
+        text: `${line.name}, 현재고(${formatNumber(line.currentQuantity)}) 이상 추가할 수 없습니다`,
+      })
       return
     }
     updateLines((previous) =>
@@ -201,10 +204,7 @@ export function useFieldOutboundViewModel() {
       ),
     )
     clearLineError(line.itemId)
-    setScanMessage({
-      tone: 'success',
-      text: `추가 ${partText(line.name, line.sku)} · ${formatNumber(line.quantity + 1)}개`,
-    })
+    setScanMessage({ tone: 'success', text: `추가, ${partText(line.name, line.sku)}` })
   }
 
   const scan = async (rawCode: string, inputMethod: StockInputMethod) => {
@@ -235,11 +235,14 @@ export function useFieldOutboundViewModel() {
       const part = await findPartBySku(warehouseId, code)
       // 검색 API는 활성 부품만 주므로 미등록과 비활성이 구분되지 않는다
       if (!part) {
-        setScanMessage({ tone: 'danger', text: `미등록 · 비활성 부품 ${code}` })
+        setScanMessage({
+          tone: 'danger',
+          text: `등록되지 않았거나 사용 중지된 부품입니다 (${code})`,
+        })
         return
       }
       if (part.currentQuantity <= 0) {
-        setScanMessage({ tone: 'warning', text: `재고 없음 ${partText(part.name, part.sku)}` })
+        setScanMessage({ tone: 'danger', text: `재고 부족, ${partText(part.name, part.sku)}` })
         return
       }
       // 조회하는 사이 같은 부품이 먼저 들어왔을 수 있어 이전 값 기준으로 합친다
@@ -250,7 +253,7 @@ export function useFieldOutboundViewModel() {
             )
           : [...previous, toLine(part, inputMethod)],
       )
-      setScanMessage({ tone: 'success', text: `추가 ${partText(part.name, part.sku)}` })
+      setScanMessage({ tone: 'success', text: `추가, ${partText(part.name, part.sku)}` })
     } catch {
       setScanMessage({
         tone: 'danger',
@@ -419,8 +422,11 @@ export function useFieldOutboundViewModel() {
     workOrderText: '자동 생성',
     actorName: userName,
     warehouseName: myWarehouse.data?.name ?? '',
-    reasonOptions: FIELD_OUTBOUND_REASON_OPTIONS,
-    reason,
+    // 사용 사유 버튼 4개 (선택된 것 표시)
+    reasonChoices: FIELD_OUTBOUND_REASON_OPTIONS.map((option) => ({
+      ...option,
+      isSelected: option.value === reason,
+    })),
     changeReason: (value: FieldOutboundReason) => {
       form.setValue('reason', value, { shouldValidate: form.formState.isSubmitted })
       resetSubmission()
@@ -472,16 +478,7 @@ export function useFieldOutboundViewModel() {
     confirmReset,
 
     // 완료
-    result,
-    // 지점 직원은 응답에 금액이 없어 품목 · 수량만
-    resultSummaryText: result
-      ? [
-          `${formatNumber(result.itemCount)}종, 합계 ${formatNumber(result.totalQuantity)}개 출고`,
-          result.totalAmount === null ? '' : `출고 금액 ${formatWon(result.totalAmount)}`,
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : '',
+    isDoneOpen: result !== null,
     continueScan: () => setResult(null),
     movementHistoryHref: `${ROUTES.inventoryMovements}?${new URLSearchParams({
       type: STOCK_MOVEMENT_TYPE.FIELD_OUTBOUND,

@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import type { FormEvent } from 'react'
 import type { ScanMessage } from '@/features/stocks/viewmodel/useFieldOutboundViewModel'
-import { Button, InputBox } from '@/shared/ui'
+import { InputBox } from '@/shared/ui'
 import styles from './FieldOutboundScanCard.module.css'
 
 type FieldOutboundScanCardProps = {
@@ -51,9 +51,10 @@ export function FieldOutboundScanCard({
               disabled={isDisabled}
               onChange={(event) => onCodeChange(event.target.value)}
             />
-            <Button type="submit" variant="secondary" size="lg" disabled={isDisabled}>
+            {/* 디자인: 네이비 외곽선 버튼 (등록 버튼과 구분) */}
+            <button type="submit" className={styles.addButton} disabled={isDisabled}>
               추가
-            </Button>
+            </button>
           </div>
         </form>
         {/* 스캔 결과는 화면 읽기 프로그램도 읽도록 status 영역에 */}

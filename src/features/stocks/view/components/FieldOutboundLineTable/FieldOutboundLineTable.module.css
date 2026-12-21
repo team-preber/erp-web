@@ -10,6 +10,7 @@
   background: var(--color-surface);
 }
 
+/* 카드 머리글 높이 52 */
 .cardHeader {
   display: flex;
   flex-shrink: 0;
@@ -21,7 +22,7 @@
 }
 
 .cardTitle {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
 }
@@ -44,11 +45,12 @@
   font-size: var(--font-size-sm);
 }
 
+/* 머리글: 위아래 10, 좌우 8 */
 .th {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: var(--space-2);
+  padding: calc(var(--space-2) + var(--border-width) * 2) var(--space-2);
   border-bottom: var(--border-width) solid var(--color-border);
   background: var(--color-bg-subtle);
   font-weight: var(--font-weight-medium);
@@ -57,7 +59,8 @@
 }
 
 .th:first-child,
-.td:first-child {
+.td:first-child,
+.foot:first-child {
   padding-left: calc(var(--space-4) + var(--space-1));
 }
 
@@ -83,10 +86,6 @@
   width: calc(var(--space-8) * 1.625);
 }
 
-.required {
-  color: var(--color-danger);
-}
-
 .td {
   padding: var(--space-2);
   border-bottom: var(--border-width) solid var(--color-bg);
@@ -94,9 +93,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 한 줄 칸은 수량 입력칸(40px) 높이 가운데에 맞춘다 */
+/* 한 줄 칸은 수량 칸(36) 높이 가운데에 맞춘다 */
 .cellLine {
-  line-height: var(--control-height-md);
+  line-height: calc(var(--space-8) + var(--space-1));
 }
 
 .right {
@@ -107,12 +106,22 @@
   text-align: center;
 }
 
+.unit {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
 .muted {
   color: var(--color-text-secondary);
 }
 
 .strong {
   font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.amount {
+  color: var(--color-text-secondary);
 }
 
 /* 현재고를 넘긴 줄 */
@@ -120,11 +129,13 @@
   background: var(--color-danger-subtle);
 }
 
+/* 부품명 줄 높이 22 */
 .itemName {
   display: block;
   overflow: hidden;
   font-weight: var(--font-weight-medium);
   line-height: calc(var(--space-4) + var(--space-1) + var(--border-width) * 2);
+  color: var(--color-text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -136,7 +147,7 @@
   color: var(--color-text-muted);
 }
 
-/* − 입력 + */
+/* − 입력 + (각 36) */
 .stepper {
   display: flex;
   align-items: center;
@@ -149,8 +160,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--control-height-md);
-  height: var(--control-height-md);
+  width: calc(var(--space-8) + var(--space-1));
+  height: calc(var(--space-8) + var(--space-1));
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -160,24 +171,42 @@
 
 .stepButton:disabled {
   background: var(--color-bg-subtle);
-  color: var(--color-text-disabled);
+  color: var(--color-border-strong);
   cursor: default;
 }
 
+.stepButton svg {
+  width: var(--font-size-md);
+  height: var(--font-size-md);
+}
+
 .stepButton:focus-visible,
-.removeButton:focus-visible {
+.removeButton:focus-visible,
+.quantity:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
 
-.stepButton svg,
-.removeButton svg {
-  width: var(--icon-size-md);
-  height: var(--icon-size-md);
+/* 수량 입력 64 × 36 */
+.quantity {
+  box-sizing: border-box;
+  width: calc(var(--space-8) * 2);
+  height: calc(var(--space-8) + var(--space-1));
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  text-align: right;
 }
 
-.quantity {
-  width: calc(var(--space-8) * 2);
+.quantity:disabled {
+  background: var(--color-disabled-bg);
+}
+
+.quantityInvalid {
+  border-color: var(--color-danger);
 }
 
 .cellError {
@@ -187,7 +216,7 @@
   text-align: center;
 }
 
-/* 출고 후 재고: 숫자 + 아래 작은 안내 */
+/* 출고 후 재고: 숫자(줄 높이 22) + 아래 작은 안내 */
 .after {
   display: block;
   font-weight: var(--font-weight-bold);
@@ -218,8 +247,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--control-height-md);
-  height: var(--control-height-md);
+  width: calc(var(--space-8) + var(--space-1));
+  height: calc(var(--space-8) + var(--space-1));
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
@@ -232,23 +261,26 @@
   color: var(--color-danger);
 }
 
+.removeButton svg {
+  width: var(--font-size-md);
+  height: var(--font-size-md);
+}
+
 .empty {
-  padding: var(--space-8) 0;
+  padding: calc(var(--space-8) + var(--space-1)) 0;
   font-size: var(--font-size-md);
   color: var(--color-text-muted);
   text-align: center;
 }
 
-.totals {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: calc(var(--space-4) + var(--space-2));
+/* 합계 줄 (높이 56): 스크롤해도 표 아래에 붙어 있다 */
+.foot {
+  position: sticky;
+  bottom: 0;
   height: calc(var(--control-height-lg) + var(--space-3));
-  padding: 0 calc(var(--space-4) + var(--space-1));
+  padding: 0 var(--space-2);
   border-top: var(--border-width) solid var(--color-border);
   background: var(--color-bg-subtle);
-  font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
 
@@ -257,7 +289,8 @@
 }
 
 .totalAmount {
-  margin-left: auto;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
 }
 
 .srOnly {

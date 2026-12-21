@@ -4,6 +4,7 @@
   background: var(--color-surface);
 }
 
+/* 카드 머리글 높이 52 */
 .cardHeader {
   display: flex;
   align-items: center;
@@ -13,16 +14,18 @@
 }
 
 .cardTitle {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
 }
 
+/* 본문 여백 14 · 20 · 16, 줄 간격 10 */
 .body {
   display: flex;
   flex-direction: column;
   gap: calc(var(--space-2) + var(--border-width) * 2);
-  padding: var(--space-4) calc(var(--space-4) + var(--space-1));
+  padding: calc(var(--space-3) + var(--border-width) * 2) calc(var(--space-4) + var(--space-1))
+    var(--space-4);
 }
 
 .field {
@@ -32,7 +35,7 @@
 }
 
 .label {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-secondary);
 }
@@ -45,6 +48,37 @@
 .input {
   flex: 1;
   min-width: 0;
+}
+
+.input input {
+  font-size: var(--font-size-md);
+}
+
+.addButton {
+  flex-shrink: 0;
+  height: var(--control-height-lg);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.addButton:hover:not(:disabled) {
+  background: var(--color-primary-subtle);
+}
+
+.addButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.addButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 /* 스캔 결과 한 줄. 결과가 없어도 높이를 유지해 아래 영역이 들썩이지 않게 한다 */

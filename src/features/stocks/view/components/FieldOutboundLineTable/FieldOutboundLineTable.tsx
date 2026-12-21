@@ -1,7 +1,6 @@
 import clsx from 'clsx'
 import { Minus, Plus, X } from 'lucide-react'
 import type { FieldOutboundRow } from '@/features/stocks/viewmodel/useFieldOutboundViewModel'
-import { InputBox } from '@/shared/ui'
 import styles from './FieldOutboundLineTable.module.css'
 
 type FieldOutboundLineTableProps = {
@@ -16,7 +15,7 @@ type FieldOutboundLineTableProps = {
   onRemove: (itemId: number) => void
 }
 
-// 출고 품목 표. 수량은 − · + 버튼이나 직접 입력, 표 아래에 합계
+// 출고 품목 표. 수량은 − · + 버튼이나 직접 입력, 표 아래 합계 줄은 열에 맞춰 놓는다
 export function FieldOutboundLineTable({
   rows,
   linesError,
@@ -41,7 +40,7 @@ export function FieldOutboundLineTable({
         )}
       </div>
 
-      {/* 품목이 많아지면 페이지가 아니라 이 영역만 스크롤 (머리글 고정) */}
+      {/* 품목이 많아지면 페이지가 아니라 이 영역만 스크롤 (머리글 · 합계 줄 고정) */}
       <div className={styles.tableScroll}>
         <table className={styles.table}>
           <thead>
@@ -59,7 +58,7 @@ export function FieldOutboundLineTable({
                 안전재고
               </th>
               <th scope="col" className={clsx(styles.th, styles.colQuantity, styles.center)}>
-                출고 수량 <span className={styles.required}>*</span>
+                출고 수량 *
               </th>
               <th scope="col" className={clsx(styles.th, styles.colAfter, styles.right)}>
                 출고 후 재고
@@ -81,7 +80,7 @@ export function FieldOutboundLineTable({
                   </span>
                   <span className={styles.itemSku}>{row.sku}</span>
                 </td>
-                <td className={clsx(styles.td, styles.cellLine, styles.muted)}>{row.unit}</td>
+                <td className={clsx(styles.td, styles.cellLine, styles.unit)}>{row.unit}</td>
                 <td className={clsx(styles.td, styles.cellLine, styles.right, styles.strong)}>
                   {row.currentQuantityText}
                 </td>
@@ -99,14 +98,13 @@ export function FieldOutboundLineTable({
                     >
                       <Minus aria-hidden />
                     </button>
-                    <InputBox
+                    <input
                       aria-label={`${row.name} 출고 수량`}
-                      className={styles.quantity}
+                      aria-invalid={Boolean(row.error)}
+                      className={clsx(styles.quantity, row.error && styles.quantityInvalid)}
                       inputMode="numeric"
-                      align="right"
                       maxLength={7}
                       value={row.quantityText}
-                      isInvalid={Boolean(row.error)}
                       disabled={isBusy}
                       // 숫자만 받는다 (붙여 넣은 글자 · 소수점 제거)
                       onChange={(event) =>
@@ -133,7 +131,9 @@ export function FieldOutboundLineTable({
                     {row.afterNoteText}
                   </span>
                 </td>
-                <td className={clsx(styles.td, styles.cellLine, styles.right)}>{row.amountText}</td>
+                <td className={clsx(styles.td, styles.cellLine, styles.right, styles.amount)}>
+                  {row.amountText}
+                </td>
                 <td className={clsx(styles.td, styles.center)}>
                   <button
                     type="button"
@@ -148,6 +148,25 @@ export function FieldOutboundLineTable({
               </tr>
             ))}
           </tbody>
+          {rows.length > 0 && (
+            <tfoot>
+              <tr>
+                <td className={styles.foot}>
+                  총 품목 <strong className={styles.totalValue}>{itemCountText}</strong>종
+                </td>
+                <td className={styles.foot} />
+                <td className={styles.foot} />
+                <td className={styles.foot} />
+                <td className={clsx(styles.foot, styles.center)}>
+                  합계 <strong className={styles.totalValue}>{totalQuantityText}</strong>
+                </td>
+                <td colSpan={2} className={clsx(styles.foot, styles.right)}>
+                  출고 금액 <strong className={styles.totalAmount}>{totalAmountText}</strong>
+                </td>
+                <td className={styles.foot} />
+              </tr>
+            </tfoot>
+          )}
         </table>
         {rows.length === 0 && (
           <p className={styles.empty}>
@@ -156,20 +175,6 @@ export function FieldOutboundLineTable({
           </p>
         )}
       </div>
-
-      {rows.length > 0 && (
-        <div className={styles.totals}>
-          <span>
-            총 품목 <strong className={styles.totalValue}>{itemCountText}</strong>종
-          </span>
-          <span>
-            합계 <strong className={styles.totalValue}>{totalQuantityText}</strong>
-          </span>
-          <span className={styles.totalAmount}>
-            출고 금액 <strong className={styles.totalValue}>{totalAmountText}</strong>
-          </span>
-        </div>
-      )}
     </section>
   )
 }
