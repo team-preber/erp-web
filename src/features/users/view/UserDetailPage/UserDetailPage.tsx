@@ -84,7 +84,6 @@ function UserDetailContent() {
           </Link>
           <div className={styles.titleGroup}>
             <h1 className={styles.title}>{vm.title}</h1>
-            <span className={styles.screenId}>US-03</span>
           </div>
         </div>
         {!vm.isError && <div className={styles.actions}>{actions}</div>}

@@ -15,7 +15,6 @@ export function UserListPage() {
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <h1 className={styles.title}>사용자 목록</h1>
-          <span className={styles.screenId}>US-01</span>
         </div>
         <Button type="button" onClick={vm.openCreate}>
           <Plus className={styles.buttonIcon} aria-hidden />
