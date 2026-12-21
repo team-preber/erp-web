@@ -92,10 +92,3 @@ export const PURCHASE_ORDER_STEP_LABEL: Record<PurchaseOrderStatus, string> = {
 // 등록: 품목 1~100개, 도착 희망일은 오늘부터 1년 이내
 export const PURCHASE_ORDER_LINE_MAX = 100
 export const PURCHASE_ORDER_ETA_MAX_DAYS = 365
-
-// 부품 선택 모달: 20건씩, 기본은 부족한 순 (현재고/안전재고 비율 낮은 순)
-export const PURCHASE_ORDER_ITEM_OPTION_PAGE_SIZE = 20
-export const PURCHASE_ORDER_ITEM_OPTION_SORT = {
-  SHORTAGE_FIRST: 'stockRatio,asc',
-  PLENTY_FIRST: 'stockRatio,desc',
-} as const

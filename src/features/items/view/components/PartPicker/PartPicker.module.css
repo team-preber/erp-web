@@ -240,6 +240,16 @@
   color: var(--color-text-secondary);
 }
 
+/* 창고에 재고 행이 없는 부품 (현재고 열) */
+.unstockedTag {
+  padding: var(--border-width) calc(var(--space-1) + var(--border-width) * 2);
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
 .stock {
   font-weight: var(--font-weight-bold);
 }

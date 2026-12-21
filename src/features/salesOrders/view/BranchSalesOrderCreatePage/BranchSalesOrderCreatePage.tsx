@@ -231,6 +231,7 @@ export function BranchSalesOrderCreatePage() {
 
       {vm.picker && (
         <PartPicker
+          warehouseId={vm.picker.warehouseId}
           mode={vm.picker.mode}
           excludeItemIds={vm.picker.excludeItemIds}
           onPick={vm.pickItems}

@@ -4,9 +4,6 @@ import type {
   PurchaseOrderCreateRequest,
   PurchaseOrderDetail,
   PurchaseOrderDetailDto,
-  PurchaseOrderItemOptionPage,
-  PurchaseOrderItemOptionPageDto,
-  PurchaseOrderItemOptionsRequest,
   PurchaseOrderListRequest,
   PurchaseOrderOverview,
   PurchaseOrderOverviewDto,
@@ -148,36 +145,6 @@ async function cancel(
   return toPurchaseOrderSummary(unwrap(response))
 }
 
-// 등록 화면 부품 선택 목록 (현재고/안전 부족 순)
-async function getItemOptions(
-  request: PurchaseOrderItemOptionsRequest,
-  signal?: AbortSignal,
-): Promise<PurchaseOrderItemOptionPage> {
-  const response = await client.get<ApiResponse<PurchaseOrderItemOptionPageDto>>(
-    '/purchase-orders/item-options',
-    { params: request, signal },
-  )
-  const data = unwrap(response)
-  return {
-    options: data.content.map((dto) => ({
-      itemId: dto.itemId,
-      sku: dto.sku,
-      name: dto.name,
-      categoryText: dto.categoryPath.join(' › '),
-      unit: dto.unit,
-      currentQuantity: dto.currentQuantity,
-      safetyQuantity: dto.safetyQuantity,
-      isShortage: dto.shortage,
-      unitPrice: dto.unitPrice,
-    })),
-    matchedCount: data.matchedCount,
-    shortageCount: data.shortageCount,
-    page: data.page,
-    totalElements: data.totalElements,
-    hasNext: data.hasNext,
-  }
-}
-
 // 등록 (DRAFT). 응답은 주문 목록 행과 같은 형식 한 건
 async function create(request: PurchaseOrderCreateRequest): Promise<PurchaseOrderSummary> {
   const response = await client.post<ApiResponse<PurchaseOrderSummaryDto>>(
@@ -188,7 +155,6 @@ async function create(request: PurchaseOrderCreateRequest): Promise<PurchaseOrde
 }
 
 export const purchaseOrderRepository = {
-  getItemOptions,
   create,
   getList,
   getOverview,

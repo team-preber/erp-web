@@ -98,11 +98,10 @@ export type ItemPage = {
 }
 
 // ── 부품 검색 모달 (공용) ──
-// TODO(지석): 명세 확정 후 경로 · 필드 확인 (PO-08을 Inventory로 옮긴 API, 가정: GET /stocks/item-options)
 
-// warehouseId: 본사는 필수, 지점은 생략하면 서버가 토큰의 지점 창고로 처리
+// warehouseId: 모든 역할 필수. 지점은 소속 창고만 (다른 창고는 403)
 export type PartOptionsRequest = {
-  warehouseId?: number
+  warehouseId: number
   keyword?: string
   rootCategoryId?: number
   categoryId?: number
@@ -119,6 +118,8 @@ export type PartOptionDto = {
   categoryId: number
   categoryPath: string[]
   unit: string
+  // 창고에 재고 행이 있는지. false면 미취급 (현재고 0, 부족 아님)
+  stocked: boolean
   currentQuantity: number
   safetyQuantity: number
   shortage: boolean
@@ -143,6 +144,7 @@ export type PartOption = {
   name: string
   categoryText: string
   unit: string
+  isStocked: boolean
   currentQuantity: number
   safetyQuantity: number
   isShortage: boolean

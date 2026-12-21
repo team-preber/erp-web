@@ -103,6 +103,7 @@ async function getPartOptions(
       name: dto.name,
       categoryText: dto.categoryPath.join(' › '),
       unit: dto.unit,
+      isStocked: dto.stocked,
       currentQuantity: dto.currentQuantity,
       safetyQuantity: dto.safetyQuantity,
       isShortage: dto.shortage,

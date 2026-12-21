@@ -185,7 +185,11 @@ export function PartPicker(props: UsePartPickerViewModelParams) {
                         row.isShortage && styles.danger,
                       )}
                     >
-                      {row.stockText}
+                      {row.isStocked ? (
+                        row.stockText
+                      ) : (
+                        <span className={styles.unstockedTag}>미취급</span>
+                      )}
                     </td>
                     {vm.isPriceVisible && (
                       <td className={clsx(styles.td, styles.right, styles.muted)}>

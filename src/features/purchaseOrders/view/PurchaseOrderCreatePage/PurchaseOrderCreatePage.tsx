@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { Link } from 'react-router'
-import { PurchaseOrderItemPicker } from '@/features/purchaseOrders/view/components/PurchaseOrderItemPicker/PurchaseOrderItemPicker'
+import { PartPicker } from '@/features/items'
 import { usePurchaseOrderCreateViewModel } from '@/features/purchaseOrders/viewmodel/usePurchaseOrderCreateViewModel'
 import {
   Button,
@@ -286,8 +286,9 @@ export function PurchaseOrderCreatePage() {
       </div>
 
       {vm.picker && (
-        <PurchaseOrderItemPicker
+        <PartPicker
           warehouseId={vm.picker.warehouseId}
+          isPriceVisible
           mode={vm.picker.mode}
           excludeItemIds={vm.picker.excludeItemIds}
           onPick={vm.pickItems}

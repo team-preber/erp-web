@@ -23,6 +23,8 @@ export type PartPickerRow = {
   categoryText: string
   unit: string
   stockText: string
+  // 창고에 재고 행이 없으면 현재고 대신 '미취급'
+  isStocked: boolean
   isShortage: boolean
   priceText: string
   // 이미 품목에 있는 부품은 고를 수 없다
@@ -31,8 +33,8 @@ export type PartPickerRow = {
 }
 
 export type UsePartPickerViewModelParams = {
-  // ★ 본사는 필수(PO 납품 창고), 지점은 생략 → 서버가 내 지점 창고로 처리
-  warehouseId?: number
+  // 현재고를 볼 창고 (구매 주문은 납품 창고, 지점 발주는 내 지점 창고)
+  warehouseId: number
   mode: PartPickerMode
   excludeItemIds: readonly number[]
   // ★ 단가 열 표시 (PO 표시, SO 숨김)
@@ -149,6 +151,7 @@ export function usePartPickerViewModel({
       categoryText: option.categoryText,
       unit: option.unit,
       stockText: `${formatNumber(option.currentQuantity)} / ${formatNumber(option.safetyQuantity)}`,
+      isStocked: option.isStocked,
       isShortage: option.isShortage,
       priceText: formatWon(option.unitPrice),
       isAdded: excludeItemIds.includes(option.itemId),
