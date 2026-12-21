@@ -131,3 +131,17 @@ export function usePartOptions(request: Omit<PartOptionsRequest, 'page'>) {
     staleTime: 0,
   })
 }
+
+// SKU 하나로 부품 찾기 (SO-07 스캔). 스캔할 때마다 부르는 "동작"이라 함수를 돌려준다
+export function useFindPartBySku() {
+  const queryClient = useQueryClient()
+  return (warehouseId: number, sku: string) => {
+    const code = sku.trim().toUpperCase()
+    return queryClient.fetchQuery({
+      queryKey: itemKeys.partBySku(warehouseId, code),
+      queryFn: ({ signal }) => itemRepository.findPartBySku(warehouseId, code, signal),
+      // 현재고가 계속 바뀌므로 매번 새로 받는다
+      staleTime: 0,
+    })
+  }
+}

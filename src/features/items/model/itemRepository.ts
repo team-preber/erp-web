@@ -8,6 +8,7 @@ import type {
   ItemDto,
   ItemListRequest,
   ItemPage,
+  PartOption,
   PartOptionPage,
   PartOptionPageDto,
   PartOptionsRequest,
@@ -15,6 +16,7 @@ import type {
 } from '@/features/items/model/item.types'
 import { client } from '@/shared/api/client'
 import type { ApiResponse, PageResponse } from '@/shared/api/types'
+import { PART_OPTION_PAGE_SIZE, PART_OPTION_SORT } from '@/features/items/model/item.constants'
 
 function unwrap<T>(response: AxiosResponse<ApiResponse<T>>): T {
   return response.data.data
@@ -117,6 +119,26 @@ async function getPartOptions(
   }
 }
 
+// 부품 코드(SKU)가 정확히 같은 부품 1건 (SO-07 스캔). 없으면 null
+// 전용 API가 없어 부품 검색(부분 일치)을 부르고 여기서 정확히 같은 것만 고른다
+async function findPartBySku(
+  warehouseId: number,
+  sku: string,
+  signal?: AbortSignal,
+): Promise<PartOption | null> {
+  const page = await getPartOptions(
+    {
+      warehouseId,
+      keyword: sku,
+      sort: PART_OPTION_SORT.SHORTAGE_FIRST,
+      page: 0,
+      size: PART_OPTION_PAGE_SIZE,
+    },
+    signal,
+  )
+  return page.options.find((option) => option.sku.toUpperCase() === sku) ?? null
+}
+
 export const itemRepository = {
   getList,
   getOne,
@@ -125,4 +147,5 @@ export const itemRepository = {
   update,
   changeStatus,
   getPartOptions,
+  findPartBySku,
 }

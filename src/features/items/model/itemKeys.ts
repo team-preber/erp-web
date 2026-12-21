@@ -10,4 +10,6 @@ export const itemKeys = {
     [...itemKeys.all, 'categories', parentCategoryId] as const,
   partOptions: (request: Omit<PartOptionsRequest, 'page'>) =>
     [...itemKeys.all, 'partOptions', request] as const,
+  partBySku: (warehouseId: number, sku: string) =>
+    [...itemKeys.all, 'partBySku', warehouseId, sku] as const,
 }
