@@ -40,6 +40,8 @@ export type BranchKpiCard = {
   valueText: string
   unit: string
   href: string
+  // 카드 아래 '어디로 가는지' 안내
+  linkText: string
   tone: BranchKpiTone
   isHighlighted: boolean
 }
@@ -168,6 +170,7 @@ export function useBranchDashboardViewModel() {
       valueText: countText(outbound?.kpi.todayWorkOrderCount),
       unit: '건',
       href: fieldOutboundHistoryHref,
+      linkText: '출고 이력 보기',
       tone: 'default',
       isHighlighted: false,
     },
@@ -178,6 +181,7 @@ export function useBranchDashboardViewModel() {
       unit: 'SKU',
       // TODO(지석): 부족 + 무재고 동시 필터는 IV-01 다중 상태 지원 후 변경 (백엔드 협의)
       href: lowStockHref,
+      linkText: '부족 재고 보기',
       tone: 'warning',
       isHighlighted: (low?.lowStockCount ?? 0) > 0,
     },
@@ -187,6 +191,7 @@ export function useBranchDashboardViewModel() {
       valueText: countText(low?.outOfStockCount),
       unit: 'SKU',
       href: withQuery(ROUTES.inventory, { status: STOCK_STATUS_FILTER.OUT_OF_STOCK }),
+      linkText: '무재고 보기',
       tone: 'danger',
       isHighlighted: (low?.outOfStockCount ?? 0) > 0,
     },
@@ -196,6 +201,7 @@ export function useBranchDashboardViewModel() {
       valueText: countText(overview?.activeCount),
       unit: '건',
       href: activeOrderHref,
+      linkText: '진행 중 발주 보기',
       tone: 'default',
       isHighlighted: false,
     },
@@ -208,6 +214,7 @@ export function useBranchDashboardViewModel() {
         status: SALES_ORDER_STATUS.APPROVED,
         ...orderRangeQuery,
       }),
+      linkText: '도착 대기 보기',
       tone: 'info',
       isHighlighted: (overview?.approvedCount ?? 0) > 0,
     },

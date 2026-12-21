@@ -49,7 +49,6 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
       isOpen
       size={'sm'}
       title={vm.title}
-      titleAside={<span className={styles.screenId}>US-02</span>}
       onRequestClose={vm.requestClose}
       isCloseDisabled={vm.isSubmitting}
       footer={footer}

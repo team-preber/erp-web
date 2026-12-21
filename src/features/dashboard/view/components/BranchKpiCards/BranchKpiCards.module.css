@@ -11,7 +11,9 @@
   box-sizing: border-box;
   flex-direction: column;
   justify-content: space-between;
-  height: var(--kpi-card-height);
+  gap: var(--space-1);
+  /* 아래 이동 안내 한 줄이 들어가 다른 화면 KPI(84px)보다 높다 */
+  min-height: var(--kpi-card-height);
   padding: calc(var(--space-2) + var(--border-width) * 2)
     calc(var(--space-3) + var(--border-width) * 2);
   border: var(--border-width) solid var(--color-border);
@@ -52,6 +54,23 @@
 .unit {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+/* 누르면 이동하는 곳 (본사 대시보드 KPI와 같은 모양) */
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.linkIcon {
+  flex-shrink: 0;
+  width: var(--font-size-xs);
+  height: var(--font-size-xs);
 }
 
 /* 값이 0보다 클 때만 붙는 색 (테두리 + 숫자) */

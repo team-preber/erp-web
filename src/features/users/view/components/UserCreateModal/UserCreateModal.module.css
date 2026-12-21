@@ -1,9 +1,3 @@
-.screenId {
-    font-family: ui-monospace, Menlo, monospace;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-}
-
 /* 입력 폼: 2열 */
 .form {
     display: grid;
