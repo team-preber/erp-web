@@ -12,7 +12,8 @@ import {
 } from '@/features/warehouses/model/warehouse.constants'
 import type {
   WarehouseListRequest,
-  WarehouseWriteRequest,
+  WarehouseCreateRequest,
+  WarehouseUpdateRequest,
 } from '@/features/warehouses/model/warehouse.types'
 import { stockKeys } from '@/features/stocks/model/stockKeys'
 import { warehouseKeys } from '@/features/warehouses/model/warehouseKeys'
@@ -121,7 +122,7 @@ function useInvalidateWarehouses() {
 export function useCreateWarehouse() {
   const invalidate = useInvalidateWarehouses()
   return useMutation({
-    mutationFn: (request: WarehouseWriteRequest) => warehouseRepository.create(request),
+    mutationFn: (request: WarehouseCreateRequest) => warehouseRepository.create(request),
     onSuccess: invalidate,
     meta: { skipErrorToast: true },
   })
@@ -135,7 +136,7 @@ export function useUpdateWarehouse() {
       request,
     }: {
       warehouseId: number
-      request: WarehouseWriteRequest
+      request: WarehouseUpdateRequest
     }) => warehouseRepository.update(warehouseId, request),
     onSuccess: invalidate,
     meta: { skipErrorToast: true },

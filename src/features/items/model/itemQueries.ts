@@ -74,6 +74,8 @@ export function useChangeItemStatus() {
     mutationFn: ({ itemId, isActive }: { itemId: number; isActive: boolean }) =>
       itemRepository.changeStatus(itemId, { active: isActive }),
     onSuccess: (updated) => applyUpdatedItem(queryClient, updated),
+    // 실패 토스트는 화면이 직접 띄운다
+    meta: { skipErrorToast: true },
   })
 }
 
@@ -95,6 +97,7 @@ export function useCreateItem() {
       queryClient.setQueryData(itemKeys.detail(created.id), created)
       void queryClient.invalidateQueries({ queryKey: itemKeys.lists() })
     },
+    meta: { skipErrorToast: true },
   })
 }
 
@@ -105,6 +108,7 @@ export function useUpdateItem() {
     mutationFn: ({ itemId, request }: { itemId: number; request: UpdateItemRequest }) =>
       itemRepository.update(itemId, request),
     onSuccess: (updated) => applyUpdatedItem(queryClient, updated),
+    meta: { skipErrorToast: true },
   })
 }
 

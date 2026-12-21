@@ -95,3 +95,8 @@ export const PART_OPTION_SORT = {
   SHORTAGE_FIRST: 'stockRatio,asc',
   PLENTY_FIRST: 'stockRatio,desc',
 } as const
+
+// 활성 상태를 바꾼 뒤 토스트 문구
+export function itemStatusChangedText(item: { name: string; isActive: boolean }): string {
+  return `${item.name} 부품이 ${item.isActive ? '활성화' : '비활성화'}되었습니다`
+}

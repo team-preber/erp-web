@@ -62,8 +62,8 @@ export const STOCK_MOVEMENT_REASON_LABEL: Record<string, string> = {
   RETURN: '반품',
   // 현장 출고
   REPAIR: '수리',
-  REPLACEMENT: '교환',
-  INSPECTION: '검사',
+  REPLACEMENT: '교체',
+  INSPECTION: '점검',
   // 공통
   OTHER: '기타',
 }

@@ -97,7 +97,7 @@ export function useStockMovementDetailViewModel(movementId: number) {
     warehouseName: detail?.warehouseName ?? '',
     typeLabel: detail ? STOCK_MOVEMENT_TYPE_LABEL[detail.movementType] : '',
     reasonLabel,
-    // 현장 출고 사용 사유 배지 색 (수리 남색, 교환 초록, 검사 회색, 기타 주황)
+    // 현장 출고 사용 사유 배지 색 (수리 남색, 교체 초록, 점검 회색, 기타 주황)
     fieldReasonTone: detail ? (FIELD_OUTBOUND_REASON_TONE[detail.reason] ?? 'neutral') : 'neutral',
     memoText: detail?.memo || EMPTY,
     actorText: detail ? actorText(detail) : '',

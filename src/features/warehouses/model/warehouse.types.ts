@@ -41,12 +41,15 @@ export type WarehouseListRequest = {
 // 등록, 수정 요청
 // 창고코드는 서버가 유형에 맞게 만들고 이후엔 바꿀 수 없게
 // HQ는 supplyWarehouseId를 null로, BRANCH는 활성 HQ의 id를 보낸다. PUT은 전체 교체라 address도 항상 보낸다
-export type WarehouseWriteRequest = {
+export type WarehouseCreateRequest = {
   name: string
   type: WarehouseType
   supplyWarehouseId: number | null
   address: string | null
 }
+
+// 유형은 등록 후 바꿀 수 없어 수정 요청에는 없다
+export type WarehouseUpdateRequest = Omit<WarehouseCreateRequest, 'type'>
 
 export type ChangeWarehouseStatusRequest = {
   active: boolean
