@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { BranchKpiCard } from '@/features/dashboard/viewmodel/useBranchDashboardViewModel'
 import styles from './BranchKpiCards.module.css'
@@ -21,6 +22,10 @@ export function BranchKpiCards({ cards }: BranchKpiCardsProps) {
           <span className={styles.valueLine}>
             <span className={styles.value}>{card.valueText}</span>
             <span className={styles.unit}>{card.unit}</span>
+          </span>
+          <span className={styles.link}>
+            {card.linkText}
+            <ChevronRight className={styles.linkIcon} aria-hidden />
           </span>
         </Link>
       ))}
