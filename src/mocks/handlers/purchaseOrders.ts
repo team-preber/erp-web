@@ -17,7 +17,6 @@ import {
 import { mockMovements, mockStocks } from '@/mocks/data/stocks'
 import { findMockVendor } from '@/mocks/data/vendors'
 import { findMockWarehouse } from '@/mocks/data/warehouses'
-import { toItemOptionPage } from '@/mocks/itemOptions'
 import { API_URL, errorResponse, getRequestUser, ok } from '@/mocks/mockUtils'
 import { isBranchRole, ROLE } from '@/shared/auth/permissions'
 
@@ -130,21 +129,6 @@ export const purchaseOrderHandlers: AnyHandler[] = [
       confirmedCount: orders.filter((order) => order.status === 'CONFIRMED').length,
       overdueCount: orders.filter(isOverdue).length,
     })
-  }),
-
-  // 구매 주문 부품 선택 목록 (납품 창고 기준 현재고, 부족 순 정렬)
-  // TODO(지석): PO-02가 공용 /stocks/item-options로 바뀌면 삭제
-  http.get(`${API_URL}/purchase-orders/item-options`, async ({ request }) => {
-    await delay()
-    const user = getRequestUser(request)
-    if (!user) return errorResponse(401, 'UNAUTHENTICATED', '로그인이 필요합니다')
-    if (isBranchRole(user.role)) return errorResponse(403, 'FORBIDDEN', '권한이 없습니다')
-    const params = new URL(request.url).searchParams
-    const warehouse = findMockWarehouse(Number(params.get('warehouseId')))
-    if (!warehouse || warehouse.type !== 'HQ' || !warehouse.active) {
-      return errorResponse(400, 'INVALID_WAREHOUSE', '활성 권역 창고를 선택해 주세요')
-    }
-    return ok(toItemOptionPage(params, warehouse.id))
   }),
 
   // 구매 주문 등록 (항상 DRAFT로 등록, 확정은 상세에서)

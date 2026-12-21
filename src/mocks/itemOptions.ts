@@ -1,8 +1,7 @@
 import { findMockCategory, mockItems } from '@/mocks/data/items'
 import { mockStocks } from '@/mocks/data/stocks'
 
-// 부품 선택 목록 (활성 부품 + 지정 창고 현재고). 재고 행이 없으면 현재고 0
-// PO-08(/purchase-orders/item-options)과 IV 공용 API(/stocks/item-options)가 같은 결과를 쓴다
+// 부품 선택 목록 (활성 부품 + 지정 창고 현재고). 재고 행이 없으면 미취급(현재고 0, 부족 아님)
 export function toItemOptionPage(params: URLSearchParams, warehouseId: number) {
   const keyword = (params.get('keyword') ?? '').trim().toLowerCase()
   const rootCategoryId = Number(params.get('rootCategoryId') ?? 0)
@@ -30,9 +29,10 @@ export function toItemOptionPage(params: URLSearchParams, warehouseId: number) {
       const category = findMockCategory(item.categoryId)
       const parent =
         category?.parentCategoryId == null ? undefined : findMockCategory(category.parentCategoryId)
-      const currentQuantity =
-        mockStocks.find((stock) => stock.itemId === item.id && stock.warehouseId === warehouseId)
-          ?.quantity ?? 0
+      const stock = mockStocks.find(
+        (candidate) => candidate.itemId === item.id && candidate.warehouseId === warehouseId,
+      )
+      const currentQuantity = stock?.quantity ?? 0
       return {
         itemId: item.id,
         sku: item.sku,
@@ -42,25 +42,24 @@ export function toItemOptionPage(params: URLSearchParams, warehouseId: number) {
           Boolean(name),
         ),
         unit: item.unit,
+        stocked: stock !== undefined,
         currentQuantity,
         safetyQuantity: item.safetyQuantity,
-        shortage: currentQuantity < item.safetyQuantity,
+        shortage: stock !== undefined && currentQuantity < item.safetyQuantity,
         unitPrice: item.unitPrice,
       }
     })
 
-  // 현재고/안전재고 비율 정렬. 안전재고 0은 항상 마지막, 동률은 itemId ASC
+  // 미취급은 정렬 방향과 관계없이 뒤로, 그 안에서 안전재고 0은 마지막, 현재고/안전재고 비율, 동률은 itemId ASC
   const sorted = matched
     .filter((option) => !shortageOnly || option.shortage)
-    .sort((a, b) => {
-      if (a.safetyQuantity === 0 || b.safetyQuantity === 0) {
-        return (
-          (a.safetyQuantity === 0 ? 1 : 0) - (b.safetyQuantity === 0 ? 1 : 0) || a.itemId - b.itemId
-        )
-      }
-      const ratio = a.currentQuantity / a.safetyQuantity - b.currentQuantity / b.safetyQuantity
-      return direction * ratio || a.itemId - b.itemId
-    })
+    .sort(
+      (a, b) =>
+        Number(!a.stocked) - Number(!b.stocked) ||
+        Number(a.safetyQuantity === 0) - Number(b.safetyQuantity === 0) ||
+        direction * (a.currentQuantity * b.safetyQuantity - b.currentQuantity * a.safetyQuantity) ||
+        a.itemId - b.itemId,
+    )
 
   const totalPages = Math.ceil(sorted.length / size)
   return {

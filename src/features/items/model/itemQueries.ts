@@ -123,5 +123,7 @@ export function usePartOptions(request: Omit<PartOptionsRequest, 'page'>) {
     initialPageParam: 0,
     getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.page + 1 : undefined),
     placeholderData: keepPreviousData,
+    // 현재고가 자주 바뀌므로 모달을 열 때마다 새로 받는다
+    staleTime: 0,
   })
 }

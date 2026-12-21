@@ -94,6 +94,7 @@ export function useBranchSalesOrderCreateViewModel() {
   const location = useLocation()
   const userName = useAuthStore((state) => state.user?.name ?? '')
   const branchName = useAuthStore((state) => state.user?.tenancy.name ?? '')
+  const branchWarehouseId = useAuthStore((state) => state.user?.tenancy.warehouseId ?? null)
   const [picker, setPicker] = useState<PickerTarget | null>(null)
   // 검증을 통과해 제출 확인 창에 올라간 값
   const [pendingValues, setPendingValues] = useState<SalesOrderCreateFormValues | null>(null)
@@ -275,12 +276,13 @@ export function useBranchSalesOrderCreateViewModel() {
     totalQuantityText: formatNumber(totalQuantity),
     urgentCountText: formatNumber(urgentCount),
 
-    // 부품 검색 모달 (지점 창고는 서버가 토큰으로 정하므로 넘기지 않음)
+    // 부품 검색 모달 (현재고는 내 지점 창고 기준)
     picker:
-      picker === null
+      picker === null || branchWarehouseId === null
         ? null
         : {
             mode: picker.mode,
+            warehouseId: branchWarehouseId,
             // 이미 담은 부품은 고를 수 없다 (바꾸는 중인 줄의 부품은 제외)
             excludeItemIds: lines
               .filter((_, index) => index !== picker.index)

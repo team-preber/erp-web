@@ -3,15 +3,13 @@ import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { useBlocker, useNavigate } from 'react-router'
+import type { PartOption, PartPickerMode } from '@/features/items'
 import {
   PURCHASE_ORDER_ETA_MAX_DAYS,
   PURCHASE_ORDER_LINE_MAX,
   PURCHASE_ORDER_MEMO_MAX_LENGTH,
 } from '@/features/purchaseOrders/model/purchaseOrder.constants'
-import type {
-  PurchaseOrderItemOption,
-  PurchaseOrderSummary,
-} from '@/features/purchaseOrders/model/purchaseOrder.types'
+import type { PurchaseOrderSummary } from '@/features/purchaseOrders/model/purchaseOrder.types'
 import {
   PURCHASE_ORDER_CREATE_FORM_DEFAULT_VALUES,
   purchaseOrderCreateFormSchema,
@@ -19,7 +17,6 @@ import {
   type PurchaseOrderCreateLine,
 } from '@/features/purchaseOrders/model/purchaseOrderCreateForm.schema'
 import { useCreatePurchaseOrder } from '@/features/purchaseOrders/model/purchaseOrderQueries'
-import type { PurchaseOrderPickerMode } from '@/features/purchaseOrders/viewmodel/usePurchaseOrderItemPickerViewModel'
 import { useVendorOptions } from '@/features/vendors/model/vendorQueries'
 import { WAREHOUSE_TYPE } from '@/features/warehouses/model/warehouse.constants'
 import { useAllWarehouses } from '@/features/warehouses/model/warehouseQueries'
@@ -47,7 +44,7 @@ export type PurchaseOrderCreateRow = {
   unitPriceError: string
 }
 
-type PickerTarget = { mode: PurchaseOrderPickerMode; index: number | null }
+type PickerTarget = { mode: PartPickerMode; index: number | null }
 
 const DATE_FORMAT = 'YYYY-MM-DD'
 const SUBMIT_ERROR_FALLBACK = '구매 주문을 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.'
@@ -58,7 +55,7 @@ const SERVER_FIELD_MAP: Record<string, 'warehouseId' | 'vendorId' | 'expectedArr
   expectedArrivalDate: 'expectedArrivalDate',
 }
 
-function toLine(option: PurchaseOrderItemOption, quantity = ''): PurchaseOrderCreateLine {
+function toLine(option: PartOption, quantity = ''): PurchaseOrderCreateLine {
   return {
     itemId: option.itemId,
     sku: option.sku,
@@ -304,7 +301,7 @@ export function usePurchaseOrderCreateViewModel() {
               .map((line) => line.itemId),
           },
     closePicker: () => setPicker(null),
-    pickItems: (options: PurchaseOrderItemOption[]) => {
+    pickItems: (options: PartOption[]) => {
       if (picker?.mode === 'single' && picker.index !== null) {
         const current = lines[picker.index]
         const [option] = options

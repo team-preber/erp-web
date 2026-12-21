@@ -1,5 +1,4 @@
 import type {
-  PurchaseOrderItemOptionsRequest,
   PurchaseOrderListRequest,
   PurchaseOrderOverviewRequest,
 } from '@/features/purchaseOrders/model/purchaseOrder.types'
@@ -11,8 +10,6 @@ export const purchaseOrderKeys = {
   overviews: () => [...purchaseOrderKeys.all, 'overview'] as const,
   overview: (request: PurchaseOrderOverviewRequest) =>
     [...purchaseOrderKeys.overviews(), request] as const,
-  itemOptions: (request: Omit<PurchaseOrderItemOptionsRequest, 'page'>) =>
-    [...purchaseOrderKeys.all, 'itemOptions', request] as const,
   detail: (purchaseOrderId: number) =>
     [...purchaseOrderKeys.all, 'detail', purchaseOrderId] as const,
 }
