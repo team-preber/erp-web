@@ -105,19 +105,46 @@
   color: var(--color-text-muted);
 }
 
+/* 새 스캔 결과: 테두리 빛이 퍼졌다 사라진다 (색은 결과 종류별 --flash-color) */
+.flash {
+  animation: scanFlash 0.6s ease-out;
+}
+
+@keyframes scanFlash {
+  from {
+    box-shadow: 0 0 0 var(--space-1) var(--flash-color);
+  }
+
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    animation: none;
+  }
+}
+
 .success {
+  --flash-color: var(--color-success-border);
+
   border-color: var(--color-success-border);
   background: var(--color-success-subtle);
   color: var(--color-success);
 }
 
 .warning {
+  --flash-color: var(--color-warning-border);
+
   border-color: var(--color-warning-border);
   background: var(--color-warning-subtle);
   color: var(--color-warning);
 }
 
 .danger {
+  --flash-color: var(--color-danger-border);
+
   border-color: var(--color-danger-border);
   background: var(--color-danger-subtle);
   color: var(--color-danger);

@@ -46,13 +46,18 @@ type CameraViewProps = {
 }
 
 function CameraView({ className, onTurnOff, onRetry, onDetect }: CameraViewProps) {
-  const { videoRef, status, isMirrored } = useBarcodeCamera(onDetect)
+  // 읽을 때마다 늘어나는 번호. 프레임을 새로 그려 초록 반짝임을 다시 재생한다
+  const [detectCount, setDetectCount] = useState(0)
+  const { videoRef, status, isMirrored } = useBarcodeCamera((value) => {
+    setDetectCount((count) => count + 1)
+    onDetect(value)
+  })
 
   if (status === 'denied' || status === 'unavailable') {
     return (
       <CameraPanel
         className={className}
-        text="이 브라우저에서 카메라를 사용할 수 없습니다 (권한 거부, 미지원). USB, 블루투스 스캐너나 부품코드 직접 입력을 사용하세요."
+        text="이 브라우저에서 카메라를 사용할 수 없습니다 (권한 거부, 미지원)."
         buttonLabel="카메라 권한 다시 요청"
         onClick={onRetry}
       />
@@ -67,7 +72,11 @@ function CameraView({ className, onTurnOff, onRetry, onDetect }: CameraViewProps
       <button type="button" className={styles.offButton} onClick={onTurnOff}>
         카메라 끄기
       </button>
-      <div className={styles.frame} aria-hidden />
+      <div
+        key={detectCount}
+        className={clsx(styles.frame, detectCount > 0 && styles.frameFlash)}
+        aria-hidden
+      />
       <span className={styles.caption}>바코드를 프레임 안에 맞추면 자동 인식됩니다</span>
     </div>
   )

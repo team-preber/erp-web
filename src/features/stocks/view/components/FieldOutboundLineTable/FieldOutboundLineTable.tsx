@@ -11,6 +11,7 @@ type FieldOutboundLineTableProps = {
   totalAmountText: string
   isBusy: boolean
   onQuantityChange: (itemId: number, value: string) => void
+  onQuantityBlur: (itemId: number) => void
   onStep: (itemId: number, delta: 1 | -1) => void
   onRemove: (itemId: number) => void
 }
@@ -24,6 +25,7 @@ export function FieldOutboundLineTable({
   totalAmountText,
   isBusy,
   onQuantityChange,
+  onQuantityBlur,
   onStep,
   onRemove,
 }: FieldOutboundLineTableProps) {
@@ -101,6 +103,8 @@ export function FieldOutboundLineTable({
                     <input
                       aria-label={`${row.name} 출고 수량`}
                       aria-invalid={Boolean(row.error)}
+                      // 줄 높이가 바뀌지 않게 문구는 칸 아래에 쓰지 않고, 칸을 빨갛게 + 마우스를 올리면 보이게
+                      title={row.error || undefined}
                       className={clsx(styles.quantity, row.error && styles.quantityInvalid)}
                       inputMode="numeric"
                       maxLength={7}
@@ -110,6 +114,7 @@ export function FieldOutboundLineTable({
                       onChange={(event) =>
                         onQuantityChange(row.itemId, event.target.value.replace(/\D/g, ''))
                       }
+                      onBlur={() => onQuantityBlur(row.itemId)}
                     />
                     <button
                       type="button"
@@ -121,7 +126,6 @@ export function FieldOutboundLineTable({
                       <Plus aria-hidden />
                     </button>
                   </div>
-                  {row.error && <p className={styles.cellError}>{row.error}</p>}
                 </td>
                 <td className={clsx(styles.td, styles.right)}>
                   <span className={clsx(styles.after, styles[row.afterTone])}>

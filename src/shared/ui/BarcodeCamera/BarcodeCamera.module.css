@@ -64,6 +64,30 @@
   transform: translate(-50%, -50%);
 }
 
+/* 바코드를 읽은 순간: 프레임이 잠깐 초록으로 */
+.frameFlash {
+  animation: frameFlash 0.6s ease-out;
+}
+
+@keyframes frameFlash {
+  from {
+    border-style: solid;
+    border-color: var(--color-success-border);
+    background: color-mix(in srgb, var(--color-success-border) 25%, transparent);
+  }
+
+  to {
+    border-color: var(--color-border);
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frameFlash {
+    animation: none;
+  }
+}
+
 .caption {
   position: absolute;
   right: 0;

@@ -1,6 +1,6 @@
 // src/features/stocks/viewmodel/useFieldOutboundViewModel.ts (새 파일 전체)
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useFindPartBySku, type PartOption } from '@/features/items'
 import {
@@ -11,6 +11,7 @@ import {
   FIELD_OUTBOUND_REASON,
   FIELD_OUTBOUND_REASON_OPTIONS,
   SCAN_DUPLICATE_IGNORE_MS,
+  SCAN_MESSAGE_HIDE_MS,
   STOCK_INPUT_METHOD,
 } from '@/features/stocks/model/fieldOutbound.constants'
 import type {
@@ -30,6 +31,7 @@ import { isApiError } from '@/shared/api/apiError'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { ROUTES } from '@/shared/constants/routes'
 import { formatNumber, formatWon } from '@/shared/lib/format/number'
+import { playScanSound } from '@/shared/lib/sound/scanSound'
 
 // 출고 목록 한 줄 (스캔한 부품)
 export type FieldOutboundLine = {
@@ -62,6 +64,8 @@ export type FieldOutboundRow = FieldOutboundLine & {
 }
 
 export type ScanMessage = {
+  // 스캔할 때마다 바뀌는 번호. 같은 문구가 다시 떠도 화면이 '새로 찍혔다'고 알 수 있게 한다
+  id: number
   tone: 'success' | 'warning' | 'danger'
   text: string
 }
@@ -145,6 +149,18 @@ export function useFieldOutboundViewModel() {
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
   // 마지막으로 읽은 코드와 시각 (1초 안 중복 무시). 화면에 안 그리는 값이라 ref
   const lastScanRef = useRef<{ code: string; at: number } | null>(null)
+  // 스캔 결과 번호 (ScanMessage.id)
+  const scanCountRef = useRef(0)
+
+  // 스캔 결과 문구는 잠시 뒤 사라진다. 새로 스캔하면 타이머를 처음부터 다시 잰다
+  useEffect(() => {
+    if (!scanMessage) return
+    const timer = window.setTimeout(
+      () => setScanMessage(null),
+      SCAN_MESSAGE_HIDE_MS[scanMessage.tone],
+    )
+    return () => window.clearTimeout(timer)
+  }, [scanMessage])
 
   // 2. 계산값
   const warehouseId = myWarehouse.data?.id
@@ -183,6 +199,13 @@ export function useFieldOutboundViewModel() {
     resetSubmission()
   }
 
+  // 스캔 결과 문구 + 소리 (화면을 안 보고 연달아 찍어도 결과를 알 수 있게)
+  const showScanMessage = (tone: ScanMessage['tone'], text: string) => {
+    scanCountRef.current += 1
+    setScanMessage({ id: scanCountRef.current, tone, text })
+    playScanSound(tone === 'success' ? 'success' : 'error')
+  }
+
   const clearLineError = (itemId: number) => {
     setServerLineErrors((previous) => {
       const next = { ...previous }
@@ -194,10 +217,10 @@ export function useFieldOutboundViewModel() {
   // 이미 목록에 있는 부품을 다시 스캔 → 수량 +1 (현재고를 넘으면 막는다)
   const increase = (line: FieldOutboundLine) => {
     if (line.quantity + 1 > line.currentQuantity) {
-      setScanMessage({
-        tone: 'warning',
-        text: `${line.name}, 현재고(${formatNumber(line.currentQuantity)}) 이상 추가할 수 없습니다`,
-      })
+      showScanMessage(
+        'warning',
+        `재고 부족 - ${partText(line.name, line.sku)} · 현재고 ${formatNumber(line.currentQuantity)}개까지 출고할 수 있습니다`,
+      )
       return
     }
     updateLines((previous) =>
@@ -206,7 +229,11 @@ export function useFieldOutboundViewModel() {
       ),
     )
     clearLineError(line.itemId)
-    setScanMessage({ tone: 'success', text: `추가, ${partText(line.name, line.sku)}` })
+    // 같은 부품을 다시 찍으면 문구가 같아지므로 바뀐 수량을 붙인다
+    showScanMessage(
+      'success',
+      `추가 - ${partText(line.name, line.sku)} · 수량 ${formatNumber(line.quantity + 1)}`,
+    )
   }
 
   const scan = async (rawCode: string, inputMethod: StockInputMethod) => {
@@ -225,10 +252,7 @@ export function useFieldOutboundViewModel() {
       return
     }
     if (lines.length >= FIELD_OUTBOUND_LINE_MAX) {
-      setScanMessage({
-        tone: 'danger',
-        text: `한 번에 ${FIELD_OUTBOUND_LINE_MAX}개 부품까지 출고할 수 있습니다`,
-      })
+      showScanMessage('danger', `한 번에 ${FIELD_OUTBOUND_LINE_MAX}개 부품까지 출고할 수 있습니다`)
       return
     }
 
@@ -237,14 +261,11 @@ export function useFieldOutboundViewModel() {
       const part = await findPartBySku(warehouseId, code)
       // 검색 API는 활성 부품만 주므로 미등록과 비활성이 구분되지 않는다
       if (!part) {
-        setScanMessage({
-          tone: 'danger',
-          text: `등록되지 않았거나 사용 중지된 부품입니다 (${code})`,
-        })
+        showScanMessage('danger', `미등록 - 등록되지 않았거나 사용 중지된 부품입니다 (${code})`)
         return
       }
       if (part.currentQuantity <= 0) {
-        setScanMessage({ tone: 'danger', text: `재고 부족, ${partText(part.name, part.sku)}` })
+        showScanMessage('danger', `재고 없음 - ${partText(part.name, part.sku)}`)
         return
       }
       // 조회하는 사이 같은 부품이 먼저 들어왔을 수 있어 이전 값 기준으로 합친다
@@ -255,12 +276,9 @@ export function useFieldOutboundViewModel() {
             )
           : [...previous, toLine(part, inputMethod)],
       )
-      setScanMessage({ tone: 'success', text: `추가, ${partText(part.name, part.sku)}` })
+      showScanMessage('success', `추가 - ${partText(part.name, part.sku)}`)
     } catch {
-      setScanMessage({
-        tone: 'danger',
-        text: `부품을 조회하지 못했습니다. 다시 스캔해 주세요 (${code})`,
-      })
+      showScanMessage('danger', `부품을 조회하지 못했습니다. 다시 스캔해 주세요 (${code})`)
     } finally {
       setIsScanning(false)
     }
@@ -279,6 +297,15 @@ export function useFieldOutboundViewModel() {
       previous.map((line) => (line.itemId === itemId ? { ...line, quantity } : line)),
     )
     clearLineError(itemId)
+  }
+
+  // 수량 칸에서 포커스가 빠질 때: 비었거나 1 미만이면 1로 되돌린다
+  const fixQuantity = (itemId: number) => {
+    const line = lines.find((item) => item.itemId === itemId)
+    if (!line || line.quantity >= 1) return
+    updateLines((previous) =>
+      previous.map((item) => (item.itemId === itemId ? { ...item, quantity: 1 } : item)),
+    )
   }
 
   // − · + 버튼. 1 아래, 현재고 위로는 가지 않는다
@@ -463,6 +490,7 @@ export function useFieldOutboundViewModel() {
     isEmpty: rows.length === 0,
     linesError: hasOverLine ? '현재고를 초과한 품목이 있습니다' : '',
     changeQuantity,
+    fixQuantity,
     stepQuantity,
     removeLine,
     itemCountText: formatNumber(lines.length),

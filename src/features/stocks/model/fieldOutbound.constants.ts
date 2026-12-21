@@ -28,6 +28,13 @@ export const FIELD_OUTBOUND_QUANTITY_MAX = 1_000_000
 // 같은 코드를 1초 안에 다시 읽으면 무시한다 (스캐너가 한 번에 두 번 읽는 경우)
 export const SCAN_DUPLICATE_IGNORE_MS = 1000
 
+// 스캔 결과 문구를 보여 주는 시간. 실패 · 경고는 읽고 확인할 시간이 더 필요해 길게
+export const SCAN_MESSAGE_HIDE_MS = {
+  success: 3000,
+  warning: 5000,
+  danger: 5000,
+} as const
+
 // 화면에서 따로 처리하는 서버 오류 코드
 export const FIELD_OUTBOUND_ERROR_CODE = {
   MEMO_REQUIRED: 'FIELD_OUTBOUND_MEMO_REQUIRED',

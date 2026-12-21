@@ -115,6 +115,7 @@ export function FieldOutboundPage() {
         totalAmountText={vm.totalAmountText}
         isBusy={vm.isBusy}
         onQuantityChange={vm.changeQuantity}
+        onQuantityBlur={vm.fixQuantity}
         onStep={vm.stepQuantity}
         onRemove={vm.removeLine}
       />

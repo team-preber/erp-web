@@ -70,10 +70,12 @@ export function FieldOutboundScanCard({
           </div>
         </form>
         {/* 스캔 결과는 화면 읽기 프로그램도 읽도록 status 영역에 */}
+        {/* key가 스캔마다 바뀌어 박스를 새로 그리므로, 같은 문구여도 반짝임이 다시 재생된다 */}
         <p
+          key={message?.id ?? 0}
           role="status"
           aria-live="polite"
-          className={clsx(styles.message, message && styles[message.tone])}
+          className={clsx(styles.message, message && [styles[message.tone], styles.flash])}
         >
           {message?.text ?? '스캔 결과가 여기에 표시됩니다'}
         </p>

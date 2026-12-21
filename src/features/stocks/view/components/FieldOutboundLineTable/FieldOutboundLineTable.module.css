@@ -209,13 +209,6 @@
   border-color: var(--color-danger);
 }
 
-.cellError {
-  margin-top: var(--space-1);
-  font-size: var(--font-size-xs);
-  color: var(--color-danger);
-  text-align: center;
-}
-
 /* 출고 후 재고: 숫자(줄 높이 22) + 아래 작은 안내 */
 .after {
   display: block;
