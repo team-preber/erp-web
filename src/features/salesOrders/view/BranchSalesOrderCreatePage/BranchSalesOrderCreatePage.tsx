@@ -220,7 +220,7 @@ export function BranchSalesOrderCreatePage() {
           </p>
         )}
         <div className={styles.actionButtons}>
-          <Link to={vm.listHref} className={styles.cancelLink}>
+          <Link to={vm.cancelHref} className={styles.cancelLink}>
             취소
           </Link>
           <Button type="button" size="lg" isLoading={vm.isBusy} onClick={vm.requestSubmit}>

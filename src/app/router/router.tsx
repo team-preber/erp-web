@@ -4,6 +4,7 @@ import { RequireAuth } from '@/app/guards/RequireAuth/RequireAuth'
 import { RoleGuard } from '@/app/guards/RoleGuard/RoleGuard'
 import { RoleHomeRedirect } from '@/app/guards/RoleHomeRedirect/RoleHomeRedirect'
 import { AppLayout } from '@/app/layouts/AppLayout/AppLayout'
+import { DashboardPage } from '@/app/pages/DashboardPage/DashboardPage'
 import { ErrorPage } from '@/app/pages/ErrorPage/ErrorPage'
 import { NotFoundPage } from '@/app/pages/NotFoundPage/NotFoundPage'
 import { PlaceholderPage } from '@/app/pages/PlaceholderPage/PlaceholderPage'
@@ -68,7 +69,7 @@ export const router = createBrowserRouter(
                     {
                       path: ROUTES.dashboard,
                       handle: { screenId: 'DA', title: '대시보드' } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <DashboardPage />,
                     },
                     {
                       path: ROUTES.myPage,

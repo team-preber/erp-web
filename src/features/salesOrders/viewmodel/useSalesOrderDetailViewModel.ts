@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 import {
   SALES_ORDER_ACTION,
   SALES_ORDER_LINE_STATE_LABEL,
@@ -20,6 +20,7 @@ import { useAuthStore } from '@/shared/auth/authStore'
 import { ROLE_LABEL } from '@/shared/auth/permissions'
 import { TENANCY_TYPE } from '@/shared/auth/types'
 import { ROUTES } from '@/shared/constants/routes'
+import { readBackTo } from '@/shared/lib/navigation/backTo'
 import { formatDateTime } from '@/shared/lib/format/date'
 import { formatNumber } from '@/shared/lib/format/number'
 
@@ -201,9 +202,12 @@ function toHistoryRow(history: SalesOrderHistory, order: SalesOrderDetail): Sale
 export function useSalesOrderDetailViewModel() {
   // 1. 훅
   const { salesOrderId: idParam = '' } = useParams()
+  const location = useLocation()
   // 숫자가 아니면 0 → 서버 404 → 본문 404 화면 (useSalesOrderDetail의 throwOnError)
   const salesOrderId = /^[1-9]\d*$/.test(idParam) ? Number(idParam) : 0
   const isBranch = useAuthStore((state) => state.user?.tenancy.type === TENANCY_TYPE.BRANCH)
+  // 다른 화면(대시보드 등)이 넘긴 돌아갈 곳
+  const backTo = readBackTo(location.state)
   const [dialog, setDialog] = useState<SalesOrderDialog>(null)
   const detail = useSalesOrderDetail(salesOrderId)
   const order = detail.data
@@ -266,8 +270,9 @@ export function useSalesOrderDetailViewModel() {
     order,
 
     // 상단
-    backHref: isBranch ? ROUTES.branchOrders : ROUTES.salesOrders,
-    backLabel: isBranch ? '내 지점 발주 목록으로' : '발주 요청 목록으로',
+    // 대시보드 등에서 들어왔으면 '←'는 그 화면으로, 아니면 목록으로
+    backHref: backTo ?? (isBranch ? ROUTES.branchOrders : ROUTES.salesOrders),
+    backLabel: backTo ? '이전 화면으로' : isBranch ? '내 지점 발주 목록으로' : '발주 요청 목록으로',
     breadcrumb: isBranch ? '발주 › 내 지점 발주 요청' : '발주 › 발주 요청',
     orderNumber: order?.orderNumber ?? '',
     status: order?.status,

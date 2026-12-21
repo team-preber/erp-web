@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
-import { useBlocker, useNavigate } from 'react-router'
+import { useBlocker, useLocation, useNavigate } from 'react-router'
 import type { PartOption, PartPickerMode } from '@/features/items'
 import {
   SALES_ORDER_ERROR_CODE,
@@ -11,6 +11,7 @@ import {
   SALES_ORDER_MEMO_MAX_LENGTH,
   URGENCY,
 } from '@/features/salesOrders/model/salesOrder.constants'
+import type { BranchOrderCreateState } from '@/features/salesOrders/model/salesOrder.types'
 import {
   SALES_ORDER_CREATE_FORM_DEFAULT_VALUES,
   salesOrderCreateFormSchema,
@@ -21,6 +22,7 @@ import { useCreateSalesOrder } from '@/features/salesOrders/model/salesOrderQuer
 import { isApiError } from '@/shared/api/apiError'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { ROUTES } from '@/shared/constants/routes'
+import { readBackTo } from '@/shared/lib/navigation/backTo'
 import { formatNumber } from '@/shared/lib/format/number'
 import { toast } from '@/shared/ui'
 
@@ -64,6 +66,23 @@ function toNumber(value: string): number {
   return /^\d+$/.test(value) ? Number(value) : 0
 }
 
+// DA-02 부족 재고에서 '발주 요청'으로 넘어온 부품 (라우터 state). 없거나 형식이 틀리면 빈 목록
+function toPrefillLines(state: unknown): SalesOrderCreateLine[] {
+  if (typeof state !== 'object' || state === null || !('prefillItems' in state)) return []
+  const { prefillItems } = state as BranchOrderCreateState
+  if (!Array.isArray(prefillItems)) return []
+  return prefillItems.slice(0, SALES_ORDER_MAX_LINES).map((item) => ({
+    itemId: item.itemId,
+    sku: item.sku,
+    name: item.name,
+    unit: item.unit,
+    currentQuantity: item.currentQuantity,
+    safetyQuantity: item.safetyQuantity,
+    quantity: '',
+    isUrgent: false,
+  }))
+}
+
 // 등록 성공 후 목록 이동은 나가기 확인을 띄우지 않는다
 function isSubmittedNavigation(state: unknown): boolean {
   return typeof state === 'object' && state !== null && 'isSubmitted' in state
@@ -72,6 +91,7 @@ function isSubmittedNavigation(state: unknown): boolean {
 export function useBranchSalesOrderCreateViewModel() {
   // 1. 훅
   const navigate = useNavigate()
+  const location = useLocation()
   const userName = useAuthStore((state) => state.user?.name ?? '')
   const branchName = useAuthStore((state) => state.user?.tenancy.name ?? '')
   const [picker, setPicker] = useState<PickerTarget | null>(null)
@@ -82,7 +102,11 @@ export function useBranchSalesOrderCreateViewModel() {
 
   const form = useForm<SalesOrderCreateFormValues>({
     resolver: zodResolver(salesOrderCreateFormSchema),
-    defaultValues: SALES_ORDER_CREATE_FORM_DEFAULT_VALUES,
+    // 대시보드에서 고른 부품이 있으면 품목에 미리 채운다 (처음 한 번만 읽힘)
+    defaultValues: {
+      ...SALES_ORDER_CREATE_FORM_DEFAULT_VALUES,
+      lines: toPrefillLines(location.state),
+    },
   })
   const { control, formState, setValue, setError, clearErrors, register } = form
   const { fields, append, update, remove } = useFieldArray({ control, name: 'lines' })
@@ -215,6 +239,8 @@ export function useBranchSalesOrderCreateViewModel() {
     userName,
     branchName,
     listHref: ROUTES.branchOrders,
+    // 대시보드 등에서 들어왔으면 '취소'는 그 화면으로, 아니면 목록으로
+    cancelHref: readBackTo(location.state) ?? ROUTES.branchOrders,
     isBusy,
 
     // 요청 정보

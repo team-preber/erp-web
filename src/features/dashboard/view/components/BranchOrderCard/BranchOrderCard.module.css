@@ -1,0 +1,145 @@
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardHeader {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--table-row-height);
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cardTitle {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.titleNote {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+.headerLink {
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.tableScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-size-sm);
+}
+
+.th {
+  position: sticky;
+  top: 0;
+  height: var(--table-row-height-sm);
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.row {
+  height: var(--table-row-height);
+}
+
+.cell {
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  color: var(--color-text-secondary);
+}
+
+.firstCell {
+  padding-left: calc(var(--space-4) + var(--space-1));
+}
+
+.lastCell {
+  padding-right: var(--space-4);
+}
+
+/* 고정 열 폭(안쪽 여백 포함)은 내용에 맞춰, 최소 창 폭(1280)에서도 요청번호가 잘리지 않게
+   상태 배지 37 + 여백, 품목 · 수량 두 자리 + 여백, 도착 희망일 '2026-12-17' 72 + 여백 */
+.colStatus {
+  width: calc(var(--space-8) * 1.75);
+}
+
+.colCount {
+  width: calc(var(--space-8) + var(--space-3));
+}
+
+.colDate {
+  width: calc(var(--space-8) * 3 + var(--space-1));
+}
+
+/* 도착 희망일: 수량과 간격을 더 두고, 날짜 아래 줄에 D-day */
+.dateCell {
+  padding-left: var(--space-3);
+}
+
+.alignRight {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.orderNumber {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.orderNumber:hover {
+  text-decoration: underline;
+}
+
+.twoLine {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.dday {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+}
+
+.late {
+  color: var(--color-danger);
+}
+
+.empty {
+  padding: var(--space-6) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
