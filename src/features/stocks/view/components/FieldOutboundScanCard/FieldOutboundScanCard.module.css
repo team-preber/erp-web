@@ -1,0 +1,80 @@
+.card {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--control-height-md) + var(--space-3));
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cardTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-2) + var(--border-width) * 2);
+  padding: var(--space-4) calc(var(--space-4) + var(--space-1));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+}
+
+.label {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.inputRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 스캔 결과 한 줄. 결과가 없어도 높이를 유지해 아래 영역이 들썩이지 않게 한다 */
+.message {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  min-height: var(--control-height-md);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.success {
+  border-color: var(--color-success-border);
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.warning {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+.danger {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}

@@ -38,17 +38,27 @@ export type FieldOutboundLine = {
   name: string
   unit: string
   currentQuantity: number
+  safetyQuantity: number
   unitPrice: number
   quantity: number
   inputMethod: StockInputMethod
 }
 
+// 출고 후 재고 표시: 충분 · 안전재고 미만 · 재고 부족(현재고 초과)
+export type AfterStockTone = 'normal' | 'low' | 'over'
+
 // 화면에 그릴 한 줄 (계산값까지)
 export type FieldOutboundRow = FieldOutboundLine & {
+  currentQuantityText: string
+  safetyQuantityText: string
   quantityText: string
   afterQuantityText: string
+  afterTone: AfterStockTone
+  afterNoteText: string
   amountText: string
   error: string
+  canDecrease: boolean
+  canIncrease: boolean
 }
 
 export type ScanMessage = {
@@ -57,6 +67,12 @@ export type ScanMessage = {
 }
 
 const SUBMIT_ERROR_FALLBACK = '현장 출고를 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+
+const AFTER_NOTE_TEXT: Record<AfterStockTone, string> = {
+  normal: '충분',
+  low: '안전재고 미만',
+  over: '재고 부족',
+}
 
 // "브레이크 패드 (BRK-PAD-FR-001)"
 function partText(name: string, sku: string): string {
@@ -70,6 +86,7 @@ function toLine(part: PartOption, inputMethod: StockInputMethod): FieldOutboundL
     name: part.name,
     unit: part.unit,
     currentQuantity: part.currentQuantity,
+    safetyQuantity: part.safetyQuantity,
     unitPrice: part.unitPrice,
     quantity: 1,
     inputMethod,
@@ -78,14 +95,20 @@ function toLine(part: PartOption, inputMethod: StockInputMethod): FieldOutboundL
 
 // 줄 수량 검사. 문제가 없으면 ''
 function quantityError(line: FieldOutboundLine): string {
-  if (!Number.isInteger(line.quantity) || line.quantity < 1) return '수량은 1 이상이어야 합니다'
+  if (!Number.isInteger(line.quantity) || line.quantity < 1) return '1 이상 정수를 입력하세요'
   if (line.quantity > FIELD_OUTBOUND_QUANTITY_MAX) {
     return `수량은 ${formatNumber(FIELD_OUTBOUND_QUANTITY_MAX)} 이하여야 합니다`
   }
   if (line.quantity > line.currentQuantity) {
-    return `현재고(${formatNumber(line.currentQuantity)})보다 많이 출고할 수 없습니다`
+    return `현재고(${formatNumber(line.currentQuantity)})를 초과할 수 없습니다`
   }
   return ''
+}
+
+function afterToneOf(line: FieldOutboundLine): AfterStockTone {
+  const after = line.currentQuantity - line.quantity
+  if (after < 0) return 'over'
+  return after < line.safetyQuantity ? 'low' : 'normal'
 }
 
 // 서버 오류 field "lines[2].quantity" → 2
@@ -105,7 +128,7 @@ export function useFieldOutboundViewModel() {
     resolver: zodResolver(fieldOutboundFormSchema),
     defaultValues: FIELD_OUTBOUND_FORM_DEFAULT_VALUES,
   })
-  const reason = useWatch({ control: form.control, name: 'reason' })
+  const [reason, memo] = useWatch({ control: form.control, name: ['reason', 'memo'] })
   const [lines, setLines] = useState<FieldOutboundLine[]>([])
   const [scanCode, setScanCode] = useState('')
   const [scanMessage, setScanMessage] = useState<ScanMessage | null>(null)
@@ -114,6 +137,7 @@ export function useFieldOutboundViewModel() {
   const [serverLineErrors, setServerLineErrors] = useState<Record<number, string>>({})
   const [submitError, setSubmitError] = useState('')
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+  const [isResetOpen, setIsResetOpen] = useState(false)
   const [result, setResult] = useState<FieldOutboundResult | null>(null)
   // 같은 제출의 재시도(응답 없음, 5xx)는 같은 키로. 입력을 바꾸거나 4xx면 새 키
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
@@ -122,16 +146,28 @@ export function useFieldOutboundViewModel() {
 
   // 2. 계산값
   const warehouseId = myWarehouse.data?.id
-  const rows: FieldOutboundRow[] = lines.map((line) => ({
-    ...line,
-    quantityText: line.quantity > 0 ? String(line.quantity) : '',
-    afterQuantityText: formatNumber(line.currentQuantity - line.quantity),
-    amountText: formatWon(line.unitPrice * line.quantity),
-    error: serverLineErrors[line.itemId] || quantityError(line),
-  }))
+  const isBusy = registerOutbound.isPending
+  const rows: FieldOutboundRow[] = lines.map((line) => {
+    const afterTone = afterToneOf(line)
+    return {
+      ...line,
+      currentQuantityText: formatNumber(line.currentQuantity),
+      safetyQuantityText: formatNumber(line.safetyQuantity),
+      quantityText: line.quantity > 0 ? String(line.quantity) : '',
+      afterQuantityText:
+        afterTone === 'over' ? '—' : formatNumber(line.currentQuantity - line.quantity),
+      afterTone,
+      afterNoteText: AFTER_NOTE_TEXT[afterTone],
+      amountText: formatWon(line.unitPrice * line.quantity),
+      error: serverLineErrors[line.itemId] || quantityError(line),
+      canDecrease: !isBusy && line.quantity > 1,
+      canIncrease: !isBusy && line.quantity < line.currentQuantity,
+    }
+  })
   const totalQuantity = lines.reduce((sum, line) => sum + line.quantity, 0)
   const totalAmount = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0)
   const hasLineError = rows.some((row) => row.error !== '')
+  const hasOverLine = rows.some((row) => row.afterTone === 'over')
 
   // 3. 동작
   // 입력이 바뀌면 다른 제출이므로 멱등 키와 저장 오류를 비운다
@@ -240,15 +276,33 @@ export function useFieldOutboundViewModel() {
     clearLineError(itemId)
   }
 
+  // − · + 버튼. 1 아래, 현재고 위로는 가지 않는다
+  const stepQuantity = (itemId: number, delta: 1 | -1) => {
+    updateLines((previous) =>
+      previous.map((line) =>
+        line.itemId === itemId
+          ? {
+              ...line,
+              quantity: Math.min(Math.max(line.quantity + delta, 1), line.currentQuantity),
+            }
+          : line,
+      ),
+    )
+    clearLineError(itemId)
+  }
+
   const removeLine = (itemId: number) => {
     updateLines((previous) => previous.filter((line) => line.itemId !== itemId))
     clearLineError(itemId)
   }
 
-  const clearLines = () => {
+  // 초기화 확인 → 품목과 출고 정보(사유 · 메모)를 모두 비운다
+  const confirmReset = () => {
     updateLines(() => [])
     setServerLineErrors({})
     setScanMessage(null)
+    form.reset(FIELD_OUTBOUND_FORM_DEFAULT_VALUES)
+    setIsResetOpen(false)
   }
 
   // 다른 사람이 먼저 출고해 현재고가 바뀐 경우: 목록 부품의 현재고를 다시 받는다
@@ -263,7 +317,14 @@ export function useFieldOutboundViewModel() {
         const part = partById.get(line.itemId)
         if (part === undefined) return [line] // 조회 실패: 그대로 둔다
         if (part === null) return [] // 그사이 비활성: 목록에서 뺀다
-        return [{ ...line, currentQuantity: part.currentQuantity, unitPrice: part.unitPrice }]
+        return [
+          {
+            ...line,
+            currentQuantity: part.currentQuantity,
+            safetyQuantity: part.safetyQuantity,
+            unitPrice: part.unitPrice,
+          },
+        ]
       }),
     )
   }
@@ -367,6 +428,11 @@ export function useFieldOutboundViewModel() {
     memoField: form.register('memo', { onChange: resetSubmission }),
     memoError: form.formState.errors.memo?.message ?? '',
     memoMaxLength: FIELD_OUTBOUND_MEMO_MAX_LENGTH,
+    memoCounter: `${memo.length}/${FIELD_OUTBOUND_MEMO_MAX_LENGTH}`,
+    memoPlaceholder:
+      reason === FIELD_OUTBOUND_REASON.OTHER
+        ? '기타 사유를 입력하세요 (필수)'
+        : '특이사항, 고객 요청 등',
     isMemoRequired: reason === FIELD_OUTBOUND_REASON.OTHER,
 
     // 스캔
@@ -382,9 +448,10 @@ export function useFieldOutboundViewModel() {
     // 출고 목록
     rows,
     isEmpty: rows.length === 0,
+    linesError: hasOverLine ? '현재고를 초과한 품목이 있습니다' : '',
     changeQuantity,
+    stepQuantity,
     removeLine,
-    clearLines,
     itemCountText: formatNumber(lines.length),
     totalQuantityText: formatNumber(totalQuantity),
     totalAmountText: formatWon(totalAmount),
@@ -394,12 +461,27 @@ export function useFieldOutboundViewModel() {
     isConfirmOpen,
     closeConfirm: () => setIsConfirmOpen(false),
     confirm,
-    isSubmitting: registerOutbound.isPending,
+    isBusy,
     submitError,
+
+    // 초기화 (품목 · 출고 정보 모두)
+    isResetDisabled: isBusy || (lines.length === 0 && memo === ''),
+    isResetOpen,
+    openReset: () => setIsResetOpen(true),
+    closeReset: () => setIsResetOpen(false),
+    confirmReset,
 
     // 완료
     result,
-    resultAmountText: result?.totalAmount == null ? '' : formatWon(result.totalAmount),
+    // 지점 직원은 응답에 금액이 없어 품목 · 수량만
+    resultSummaryText: result
+      ? [
+          `${formatNumber(result.itemCount)}종, 합계 ${formatNumber(result.totalQuantity)}개 출고`,
+          result.totalAmount === null ? '' : `출고 금액 ${formatWon(result.totalAmount)}`,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : '',
     continueScan: () => setResult(null),
     movementHistoryHref: `${ROUTES.inventoryMovements}?${new URLSearchParams({
       type: STOCK_MOVEMENT_TYPE.FIELD_OUTBOUND,

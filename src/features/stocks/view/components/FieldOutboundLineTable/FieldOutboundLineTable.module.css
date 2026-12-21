@@ -1,0 +1,269 @@
+/* 남는 높이를 채우고, 작은 화면에서도 품목 4줄 정도는 보이게 최소 높이 유지 */
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: calc(var(--space-8) * 10);
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardHeader {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: calc(var(--space-2) + var(--border-width) * 2);
+  min-height: calc(var(--control-height-md) + var(--space-3));
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cardTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.linesError {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+}
+
+.tableScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-size-sm);
+}
+
+.th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+.th:first-child,
+.td:first-child {
+  padding-left: calc(var(--space-4) + var(--space-1));
+}
+
+/* 열 폭: 단위 56 · 현재고 · 안전재고 84 · 출고 수량 170 · 출고 후 재고 · 금액 120 · 삭제 52 */
+.colUnit {
+  width: calc(var(--space-8) * 1.75);
+}
+
+.colNumber {
+  width: calc(var(--space-8) * 2.625);
+}
+
+.colQuantity {
+  width: calc(var(--space-8) * 5.3125);
+}
+
+.colAfter,
+.colAmount {
+  width: calc(var(--space-8) * 3.75);
+}
+
+.colRemove {
+  width: calc(var(--space-8) * 1.625);
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.td {
+  padding: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-bg);
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 한 줄 칸은 수량 입력칸(40px) 높이 가운데에 맞춘다 */
+.cellLine {
+  line-height: var(--control-height-md);
+}
+
+.right {
+  text-align: right;
+}
+
+.center {
+  text-align: center;
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}
+
+.strong {
+  font-weight: var(--font-weight-bold);
+}
+
+/* 현재고를 넘긴 줄 */
+.overRow {
+  background: var(--color-danger-subtle);
+}
+
+.itemName {
+  display: block;
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  line-height: calc(var(--space-4) + var(--space-1) + var(--border-width) * 2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemSku {
+  display: block;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* − 입력 + */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.stepButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.stepButton:disabled {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+
+.stepButton:focus-visible,
+.removeButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.stepButton svg,
+.removeButton svg {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+.quantity {
+  width: calc(var(--space-8) * 2);
+}
+
+.cellError {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  text-align: center;
+}
+
+/* 출고 후 재고: 숫자 + 아래 작은 안내 */
+.after {
+  display: block;
+  font-weight: var(--font-weight-bold);
+  line-height: calc(var(--space-4) + var(--space-1) + var(--border-width) * 2);
+  color: var(--color-text);
+}
+
+.afterNote {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.after.low,
+.afterNote.low {
+  color: var(--color-warning);
+}
+
+.after.over {
+  color: var(--color-text-disabled);
+}
+
+.afterNote.over {
+  color: var(--color-danger);
+}
+
+.removeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  background: var(--color-bg);
+  color: var(--color-danger);
+}
+
+.empty {
+  padding: var(--space-8) 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.totals {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: calc(var(--space-4) + var(--space-2));
+  height: calc(var(--control-height-lg) + var(--space-3));
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.totalValue {
+  color: var(--color-text);
+}
+
+.totalAmount {
+  margin-left: auto;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

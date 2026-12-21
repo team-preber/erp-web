@@ -7,7 +7,6 @@ import { AppLayout } from '@/app/layouts/AppLayout/AppLayout'
 import { DashboardPage } from '@/app/pages/DashboardPage/DashboardPage'
 import { ErrorPage } from '@/app/pages/ErrorPage/ErrorPage'
 import { NotFoundPage } from '@/app/pages/NotFoundPage/NotFoundPage'
-import { PlaceholderPage } from '@/app/pages/PlaceholderPage/PlaceholderPage'
 import type { RouteHandle } from '@/app/routeHandle'
 import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
@@ -18,7 +17,7 @@ import {
   PurchaseOrderDetailPage,
   PurchaseOrderListPage,
 } from '@/features/purchaseOrders'
-import { StockListPage, StockMovementListPage } from '@/features/stocks'
+import { FieldOutboundPage, StockListPage, StockMovementListPage } from '@/features/stocks'
 import { VendorDetailPage, VendorListPage } from '@/features/vendors'
 import { WarehouseListPage } from '@/features/warehouses'
 import { UserDetailPage, UserListPage } from '@/features/users'
@@ -230,7 +229,7 @@ export const router = createBrowserRouter(
                         title: '현장 출고',
                         roles: BRANCH_ROLES,
                       } satisfies RouteHandle,
-                      element: <PlaceholderPage />,
+                      element: <FieldOutboundPage />,
                     },
 
                     {

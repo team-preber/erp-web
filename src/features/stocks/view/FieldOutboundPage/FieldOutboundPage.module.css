@@ -1,0 +1,180 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* 화면 높이에 맞춘다. 출고 품목 카드가 남는 높이를 채우고 그 안에서 스크롤 */
+  height: 100%;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-1) + var(--border-width) * 2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+/* 스캔 카드 460 : 출고 정보 나머지 */
+.topGrid {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: calc(var(--space-8) * 14 + var(--space-3)) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.card {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--control-height-md) + var(--space-3));
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cardTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-4) calc(var(--space-4) + var(--space-1));
+}
+
+/* 읽기 전용 칸 오른쪽 작은 설명 */
+.suffix {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.memoField {
+  grid-column: 1 / -1;
+}
+
+.memo {
+  height: var(--layout-memo-box-height);
+  resize: none;
+}
+
+/* 하단 버튼 줄 */
+.actionBar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) calc(var(--space-4) + var(--space-1));
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.submitError {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+.actionButtons {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* 등록 확인: 총 품목 · 합계 두 칸 */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+}
+
+.summaryItem + .summaryItem {
+  border-left: var(--border-width) solid var(--color-border);
+}
+
+.summaryLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.summaryValue {
+  font-size: var(--font-size-lg);
+  color: var(--color-text);
+}
+
+/* 완료 모달 본문: 체크 아이콘 + 작업번호 가운데 */
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  text-align: center;
+}
+
+.doneIcon {
+  width: var(--result-icon-size);
+  height: var(--result-icon-size);
+  color: var(--color-success);
+}
+
+.doneTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.doneText {
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+}
+
+.historyLink {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height-lg);
+  padding: 0 calc(var(--space-4) + var(--space-1));
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.historyLink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
