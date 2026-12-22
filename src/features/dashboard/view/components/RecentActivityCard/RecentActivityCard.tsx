@@ -1,5 +1,5 @@
+import { lazy, Suspense } from 'react'
 import { TrendingUp } from 'lucide-react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { ActivityBar } from '@/features/dashboard/viewmodel/useHqDashboardViewModel'
 import { ErrorState } from '@/shared/ui'
 import styles from './RecentActivityCard.module.css'
@@ -14,28 +14,12 @@ type RecentActivityCardProps = {
   onRetry: () => void
 }
 
-// 차트 색은 SVG 속성이라 CSS 변수를 그대로 넘긴다
-const INBOUND_COLOR = 'var(--color-primary)'
-const OUTBOUND_COLOR = 'var(--color-text-disabled)'
-const AXIS_COLOR = 'var(--color-text-muted)'
-const GRID_COLOR = 'var(--color-bg)'
-
-type ActivityTooltipProps = {
-  active?: boolean
-  payload?: readonly { payload?: unknown }[]
-}
-
-function ActivityTooltip({ active, payload }: ActivityTooltipProps) {
-  const bar = payload?.[0]?.payload as ActivityBar | undefined
-  if (!active || !bar) return null
-  return (
-    <div className={styles.tooltip}>
-      <span className={styles.tooltipDate}>{bar.date}</span>
-      <span>입고 {bar.inbound}건</span>
-      <span>출고 {bar.outbound}건</span>
-    </div>
-  )
-}
+// 차트 라이브러리(recharts)가 커서 차트를 그릴 때만 받는다
+const ActivityBarChart = lazy(() =>
+  import('@/features/dashboard/view/components/ActivityBarChart/ActivityBarChart').then(
+    (module) => ({ default: module.ActivityBarChart }),
+  ),
+)
 
 // 최근 7일 본사 권역 창고 입고(PO), 출고(SO) 주문 건수
 export function RecentActivityCard({
@@ -82,24 +66,10 @@ export function RecentActivityCard({
             role="img"
             aria-label={`최근 7일 일별 입고, 출고 주문 건수. 입고 ${inboundTotalText}건, 출고 ${outboundTotalText}건`}
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={[...bars]} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
-                <CartesianGrid vertical={false} stroke={GRID_COLOR} />
-                <XAxis
-                  dataKey="dayLabel"
-                  tickLine={false}
-                  axisLine={{ stroke: 'var(--color-border)' }}
-                  tick={{ fill: AXIS_COLOR, fontSize: 12 }}
-                />
-                <YAxis hide allowDecimals={false} />
-                <Tooltip
-                  cursor={{ fill: 'var(--color-bg-subtle)' }}
-                  content={(props) => <ActivityTooltip {...props} />}
-                />
-                <Bar dataKey="inbound" name="입고" fill={INBOUND_COLOR} maxBarSize={20} />
-                <Bar dataKey="outbound" name="출고" fill={OUTBOUND_COLOR} maxBarSize={20} />
-              </BarChart>
-            </ResponsiveContainer>
+            {/* 차트를 받는 동안에도 제목과 합계는 먼저 보인다 */}
+            <Suspense fallback={null}>
+              <ActivityBarChart bars={bars} />
+            </Suspense>
           </div>
           <div className={styles.stats}>
             <div className={styles.stat}>

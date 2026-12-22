@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { isBranchRole } from '@/shared/auth/permissions'
 import { BranchDashboardPage, HqDashboardPage } from '@/features/dashboard'
@@ -8,9 +7,5 @@ export function DashboardPage() {
   const role = useAuthStore((state) => state.user?.role)
 
   if (role !== undefined && isBranchRole(role)) return <BranchDashboardPage />
-  return (
-    <Suspense fallback={null}>
-      <HqDashboardPage />
-    </Suspense>
-  )
+  return <HqDashboardPage />
 }
