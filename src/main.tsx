@@ -7,6 +7,10 @@ import '@/shared/styles/global.css'
 import { AppProviders } from '@/app/providers/AppProviders'
 import { router } from '@/app/router/router'
 import { refreshSession } from '@/shared/auth/sessionApi'
+import { preloadPages } from '@/app/router/pageLoaders'
+
+// 첫 화면이 다 뜬 뒤에 받기 시작하도록 기다리는 시간
+const PRELOAD_DELAY_MS = 5000
 
 async function enableMocking() {
   if (import.meta.env.VITE_USE_MOCK !== 'true') return
@@ -33,4 +37,5 @@ enableMocking().then(() => {
       </AppProviders>
     </StrictMode>,
   )
+  setTimeout(preloadPages, PRELOAD_DELAY_MS)
 })
