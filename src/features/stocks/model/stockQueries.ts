@@ -8,6 +8,7 @@ import {
 import type { StockAdjustmentRequest, StockListRequest } from '@/features/stocks/model/stock.types'
 import { stockKeys } from '@/features/stocks/model/stockKeys'
 import { stockRepository } from '@/features/stocks/model/stockRepository'
+import { isApiError } from '@/shared/api/apiError'
 
 // 재고 목록. 페이지 번호로 이동
 export function useStockList(request: StockListRequest) {
@@ -65,6 +66,7 @@ export function useCurrentStocks(
 }
 
 // 재고 조정 -> 목록,KPI,상세 패널을 다시 받는다. 오류는 모달에서 직접 보여 준다
+// 버전 충돌(409)도 다른 사람이 바꾼 재고를 보여 주도록 모달의 현재고와 목록,이력을 다시 받는다
 export function useAdjustStock() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -76,6 +78,11 @@ export function useAdjustStock() {
       idempotencyKey: string
     }) => stockRepository.adjust(request, idempotencyKey),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: stockKeys.all }),
+    onError: (error) => {
+      if (isApiError(error) && error.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: stockKeys.all })
+      }
+    },
     meta: { skipErrorToast: true },
   })
 }

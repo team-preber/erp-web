@@ -84,8 +84,10 @@ export function useStockAdjustModalViewModel({
 }: UseStockAdjustModalViewModelParams) {
   // 1. 훅
   const [isDiscardOpen, setIsDiscardOpen] = useState(false)
-  // 모달 안에 보여 줄 저장 오류 (버전 충돌 등)
+  // 모달 안에 보여 줄 저장 오류
   const [submitError, setSubmitError] = useState('')
+  // 버전 충돌: 다른 사용자가 먼저 조정함. 충돌 전에 보던 현재고를 남겨 바뀐 수량을 안내한다
+  const [conflict, setConflict] = useState<{ previousQuantity: number | undefined } | null>(null)
   // 같은 제출의 재시도(응답 없음,5xx)는 같은 키로 보낸다. 입력을 바꾸거나 4xx 응답이면 새 키
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
 
@@ -113,6 +115,13 @@ export function useStockAdjustModalViewModel({
   // 실사 보정 값이 현재고와 같으면 바뀌는 게 없다
   const isNoChange = isSet && expected !== null && expected === currentQuantity
   const isMemoRequired = values.reason === STOCK_ADJUSTMENT_REASON.OTHER
+  // 충돌 뒤 최신 현재고(version)를 다시 받는 중이면 옛 버전으로 또 보내지 않게 저장을 막는다
+  const isRefreshingCurrent = conflict !== null && current.isFetching
+  const isCurrentChanged =
+    conflict !== null &&
+    !isRefreshingCurrent &&
+    currentQuantity !== undefined &&
+    conflict.previousQuantity !== currentQuantity
 
   const quantityHint = isNegative
     ? '감소 결과가 음수입니다. 저장할 수 없습니다.'
@@ -139,6 +148,17 @@ export function useStockAdjustModalViewModel({
           ? `${formatNumber(currentQuantity)} − ${formatNumber(Number(values.quantity))}`
           : '실측값 그대로'
 
+  const conflictText =
+    conflict === null
+      ? ''
+      : isRefreshingCurrent
+        ? '다른 사용자가 먼저 재고를 조정했습니다. 최신 재고를 불러오는 중입니다.'
+        : current.isError
+          ? '다른 사용자가 먼저 재고를 조정했는데 최신 재고를 불러오지 못했습니다. 현재 재고의 다시 시도를 눌러 주세요.'
+          : isCurrentChanged && conflict.previousQuantity !== undefined
+            ? `다른 사용자가 먼저 재고를 조정해 현재고가 바뀌었습니다 (${formatNumber(conflict.previousQuantity)} → ${formatNumber(currentQuantity ?? 0)}${unit ? ` ${unit}` : ''}). 조정 후 예상 재고를 확인하고 다시 저장하세요.`
+            : '다른 사용자가 먼저 재고를 저장했습니다. 최신 재고를 다시 불러왔으니 확인하고 다시 저장하세요.'
+
   // 3. 동작
   // 입력이 바뀌면 다른 제출이므로 키와 저장 오류를 비운다
   const onInputChange = () => {
@@ -154,10 +174,11 @@ export function useStockAdjustModalViewModel({
     // 응답이 없거나 서버 오류면 저장됐을 수도 있어 같은 키로 다시 보내게 둔다
     if (error.status !== 0 && error.status < 500) setIdempotencyKey(null)
 
-    // 다른 사용자가 먼저 조정함 → 현재고를 다시 받고 입력은 유지
+    // 다른 사용자가 먼저 조정함 → 입력은 유지하고, 다시 받은 현재고와 함께 바뀐 수량을 안내한다
+    // (현재고, 목록, 이력은 useAdjustStock이 409에서 다시 받는다)
     if (error.code === STOCK_ERROR_CODE.VERSION_CONFLICT) {
-      setSubmitError(error.message)
-      void current.refetch()
+      // 이 콜백은 저장을 누른 시점의 화면 값으로 만들어져, currentQuantity가 곧 '이전 수량'이다
+      setConflict({ previousQuantity: currentQuantity })
       return
     }
     if (QUANTITY_ERROR_CODES.includes(error.code)) {
@@ -190,6 +211,7 @@ export function useStockAdjustModalViewModel({
     const key = idempotencyKey ?? crypto.randomUUID()
     setIdempotencyKey(key)
     setSubmitError('')
+    setConflict(null)
     adjustStock.mutate(
       {
         request: {
@@ -239,6 +261,7 @@ export function useStockAdjustModalViewModel({
     // 현재고
     currentText: currentQuantity === undefined ? '—' : formatNumber(currentQuantity),
     currentNote,
+    isCurrentChanged,
     isCurrentError: current.isError,
     retryCurrent: () => void current.refetch(),
 
@@ -293,9 +316,10 @@ export function useStockAdjustModalViewModel({
 
     // 저장
     submitError,
+    conflictText,
     isBusy,
-    // 현재고(version)를 받기 전에는 저장할 수 없다
-    isSubmitDisabled: isBusy || current.data === undefined,
+    // 현재고(version)를 받기 전, 충돌 뒤 최신 현재고를 다시 받는 중에는 저장할 수 없다
+    isSubmitDisabled: isBusy || current.data === undefined || isRefreshingCurrent,
     submit,
 
     // 닫기 (작성 중이면 폐기 확인)

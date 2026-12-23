@@ -64,6 +64,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 버전 충돌 뒤 다시 받은 현재고가 바뀌었을 때 */
+.readoutChanged {
+  border: var(--border-width) solid var(--color-warning-border);
+  background: var(--color-warning-subtle);
+}
+
+.changedBadge {
+  margin-left: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-warning);
+}
+
 .unit {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
@@ -207,6 +220,16 @@
   width: var(--space-4);
   height: var(--space-4);
   color: var(--color-text-muted);
+}
+
+.conflict {
+  padding: calc(var(--space-2) + var(--border-width) * 2) var(--space-3);
+  border: var(--border-width) solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-subtle);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-base);
+  color: var(--color-warning);
 }
 
 .submitError {
