@@ -52,6 +52,11 @@ export function HqDashboardPage() {
           badgeLabel={vm.pendingBadgeLabel}
           emptyText={vm.pendingEmptyText}
           allHref={vm.pendingAllHref}
+          page={vm.pendingPage}
+          totalPages={vm.pendingTotalPages}
+          onPageChange={vm.changePendingPage}
+          pageSize={vm.pendingPageSize}
+          onPageSizeChange={vm.changePendingPageSize}
           isLoading={vm.isPendingLoading}
           isError={vm.isPendingError}
           onRetry={vm.retryPending}

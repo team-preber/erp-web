@@ -1,5 +1,6 @@
 import dayjs from 'dayjs'
 import { useState } from 'react'
+import { PENDING_ORDER_DEFAULT_PAGE_SIZE } from '@/features/dashboard/model/dashboard.constants'
 import type {
   DashboardOverview,
   PendingOrder,
@@ -199,16 +200,22 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
   ]
 }
 
+const FIRST_PENDING_PAGES: Record<PendingOrderType, number> = { REQUESTED: 1, OVERDUE: 1 }
+
 export function useHqDashboardViewModel() {
   // 1. 상태
   const [pendingType, setPendingType] = useState<PendingOrderType>('REQUESTED')
+  // 탭마다 보던 페이지를 따로 기억
+  const [pendingPages, setPendingPages] = useState(FIRST_PENDING_PAGES)
+  // 페이지당 건수는 두 탭이 같이 쓴다
+  const [pendingPageSize, setPendingPageSize] = useState(PENDING_ORDER_DEFAULT_PAGE_SIZE)
   const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(null)
 
   // 2. 데이터
   const overview = useDashboardOverview()
   // 탭을 바꿀 때 기다리거나 이전 탭 목록이 비치지 않게 두 탭을 함께 받는다
-  const requestedOrders = usePendingOrders('REQUESTED')
-  const overdueOrders = usePendingOrders('OVERDUE')
+  const requestedOrders = usePendingOrders('REQUESTED', pendingPages.REQUESTED - 1, pendingPageSize)
+  const overdueOrders = usePendingOrders('OVERDUE', pendingPages.OVERDUE - 1, pendingPageSize)
   const pending = pendingType === 'REQUESTED' ? requestedOrders : overdueOrders
   const activity = useRecentActivity()
   const canApprove = usePermission('so.approve')
@@ -216,17 +223,13 @@ export function useHqDashboardViewModel() {
   // 3. 계산값
   const today = dayjs()
 
-  // 세 API가 모두 정상이고 KPI에 빈 값이 없을 때만 마지막 갱신 시각을 바꾼다
+  // 세 API가 모두 정상이고 KPI에 빈 값이 없을 때만 마지막 갱신 시각을 바꾼다.
+  // 처리 대기의 페이지만 넘겨도 시각이 바뀌지 않게 처리 대기 시각은 넣지 않는다
   const isOverviewComplete =
     overview.isSuccess && OVERVIEW_FIELDS.every((field) => overview.data[field] !== null)
   const completedAt =
     isOverviewComplete && requestedOrders.isSuccess && overdueOrders.isSuccess && activity.isSuccess
-      ? Math.max(
-          overview.dataUpdatedAt,
-          requestedOrders.dataUpdatedAt,
-          overdueOrders.dataUpdatedAt,
-          activity.dataUpdatedAt,
-        )
+      ? Math.max(overview.dataUpdatedAt, activity.dataUpdatedAt)
       : null
   if (completedAt !== null && completedAt !== lastUpdatedAt) setLastUpdatedAt(completedAt)
 
@@ -240,7 +243,7 @@ export function useHqDashboardViewModel() {
     countText: countText(pendingCount[type]),
     isSelected: type === pendingType,
   }))
-  const pendingRows = (pending.data ?? []).map((order) =>
+  const pendingRows = (pending.data?.content ?? []).map((order) =>
     toPendingRow(order, pendingType, today, canApprove),
   )
 
@@ -261,6 +264,11 @@ export function useHqDashboardViewModel() {
     activity.isFetching
 
   // 4. 동작
+  // 건수가 바뀌면 보던 페이지 번호가 맞지 않으므로 두 탭 모두 1페이지로
+  const changePendingPageSize = (size: number) => {
+    setPendingPageSize(size)
+    setPendingPages(FIRST_PENDING_PAGES)
+  }
   const refresh = () => {
     void overview.refetch()
     void requestedOrders.refetch()
@@ -284,6 +292,12 @@ export function useHqDashboardViewModel() {
     pendingType,
     pendingTabs,
     selectPendingType: setPendingType,
+    pendingPage: pendingPages[pendingType],
+    pendingTotalPages: pending.data?.totalPages ?? 0,
+    changePendingPage: (page: number) =>
+      setPendingPages((prev) => ({ ...prev, [pendingType]: page })),
+    pendingPageSize,
+    changePendingPageSize,
     pendingRows,
     // 발주 상세의 '←'가 대시보드로 돌아오게
     pendingLinkState: withBackTo(ROUTES.dashboard),

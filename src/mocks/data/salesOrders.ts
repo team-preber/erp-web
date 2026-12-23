@@ -351,6 +351,39 @@ const ORDER_SEEDS: OrderSeed[] = [
   },
 ]
 
+// 처리 대기 목록의 페이지 이동 확인용. 지점과 부품을 돌아가며 채운다
+const BULK_ORDER_COUNT = 30
+const BULK_BRANCHES = [
+  '서울 강남지점',
+  '부산 광안리지점',
+  '대구 수성지점',
+  '광주 상무지점',
+  '대전 둔산지점',
+]
+const BULK_SKUS = ['OIL-FLT-001', 'AIR-FLT-002', 'WPR-BLD-24', 'CAB-FLT-003']
+
+function bulkSeed(index: number): Pick<OrderSeed, 'branch' | 'requester' | 'lines'> {
+  return {
+    branch: BULK_BRANCHES[index % BULK_BRANCHES.length],
+    requester: index % 2 === 0 ? 'manager' : 'staff',
+    lines: [[BULK_SKUS[index % BULK_SKUS.length], 2 + (index % 5)]],
+  }
+}
+
+// 승인 대기: 1~10일 전에 요청, 도착 희망일은 모레
+const BULK_REQUESTED_SEEDS = Array.from({ length: BULK_ORDER_COUNT }, (_, index): OrderSeed => {
+  const requestedDaysAgo = 1 + (index % 10)
+  return { ...bulkSeed(index), requestedDaysAgo, desiredAfterDays: requestedDaysAgo + 2 }
+})
+
+// 도착 지연: 승인됐지만 도착 희망일이 1~15일 지남
+const BULK_OVERDUE_SEEDS = Array.from({ length: BULK_ORDER_COUNT }, (_, index): OrderSeed => ({
+  ...bulkSeed(index),
+  requestedDaysAgo: 4 + (index % 15),
+  desiredAfterDays: 3,
+  approve: { afterDays: 1 },
+}))
+
 function buildOrder(seed: OrderSeed, index: number): MockSalesOrder {
   const id = FIRST_ORDER_ID + index
   const branchId = branchWarehouseId(seed.branch)
@@ -438,7 +471,11 @@ function buildOrder(seed: OrderSeed, index: number): MockSalesOrder {
 }
 
 // 새로고침하면 처음 상태로 돌아간다
-export const mockSalesOrders: MockSalesOrder[] = ORDER_SEEDS.map(buildOrder)
+export const mockSalesOrders: MockSalesOrder[] = [
+  ...ORDER_SEEDS,
+  ...BULK_REQUESTED_SEEDS,
+  ...BULK_OVERDUE_SEEDS,
+].map(buildOrder)
 
 export function findMockSalesOrder(id: number): MockSalesOrder | undefined {
   return mockSalesOrders.find((order) => order.id === id)

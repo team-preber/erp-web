@@ -34,11 +34,12 @@ export function useDashboardOverview() {
   })
 }
 
-export function usePendingOrders(type: PendingOrderType) {
+export function usePendingOrders(type: PendingOrderType, page: number, size: number) {
   return useQuery({
-    queryKey: dashboardKeys.pending(type),
-    queryFn: ({ signal }) => dashboardRepository.getPendingOrders(type, signal),
+    queryKey: dashboardKeys.pending(type, page, size),
+    queryFn: ({ signal }) => dashboardRepository.getPendingOrders(type, page, size, signal),
     staleTime: DASHBOARD_STALE_TIME,
+    placeholderData: keepPreviousData,
   })
 }
 
