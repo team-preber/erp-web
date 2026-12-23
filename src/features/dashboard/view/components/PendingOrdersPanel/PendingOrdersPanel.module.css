@@ -1,8 +1,9 @@
-/* 최소 높이: 머리 + 표 머리 + 5행 + 안내문. 화면이 크면 아래까지 늘어나고, 탭을 바꿔도 크기 유지 */
+/* 최소 높이: 머리 + 표 머리 + 10행 + 하단 줄. 화면이 크면 아래까지 늘어나고, 탭을 바꿔도 크기 유지.
+   10행이 넘으면 카드는 그대로 두고 표 안에서 스크롤한다 */
 .panel {
   display: flex;
   flex-direction: column;
-  min-height: calc(var(--table-row-height-sm) * 8 + var(--space-2));
+  min-height: calc(var(--table-row-height-sm) * 13 + var(--space-6));
   overflow: hidden;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -84,14 +85,24 @@
   min-height: 0;
 }
 
+.scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   table-layout: fixed;
   font-size: var(--font-size-sm);
 }
 
 .table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   padding: var(--space-2) var(--space-2);
   border-bottom: var(--border-width) solid var(--color-border);
   background: var(--color-bg-subtle);
@@ -197,9 +208,29 @@
   text-align: center;
 }
 
-.note {
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--control-height-lg) + var(--space-4));
   margin-top: auto;
-  padding: var(--space-3) var(--space-6);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  padding: 0 var(--space-4) 0 var(--space-6);
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.footer nav {
+  margin-left: auto;
+}
+
+.pageSizeLabel {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.pageSize {
+  flex-shrink: 0;
+  width: calc(var(--space-8) * 2.5);
 }

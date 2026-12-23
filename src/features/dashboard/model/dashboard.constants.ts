@@ -1,3 +1,6 @@
+// 본사 대시보드 처리 대기 목록의 페이지당 기본 건수
+export const PENDING_ORDER_DEFAULT_PAGE_SIZE = 10
+
 // DA-04 조회 기간 (서울 날짜, 최근 7일은 오늘 포함)
 export const FIELD_OUTBOUND_PERIOD = {
   TODAY: 'TODAY',
