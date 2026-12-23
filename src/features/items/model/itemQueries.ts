@@ -62,9 +62,10 @@ function applyUpdatedItem(queryClient: QueryClient, updated: Item) {
   queryClient.setQueriesData<ItemPage>({ queryKey: itemKeys.lists() }, (data) =>
     replaceItemInPage(data, updated),
   )
-  queryClient.setQueryData(itemKeys.detail(updated.id), updated)
   // 다른 조건의 목록(예: 상태 필터)은 다음에 볼 때 새로 받도록 표시만 한다
   void queryClient.invalidateQueries({ queryKey: itemKeys.lists(), refetchType: 'none' })
+  // 응답에 설명이 없어 상세 캐시에 넣지 않고 다시 받는다. return해야 다시 받을 때까지 저장 중으로 남는다
+  return queryClient.invalidateQueries({ queryKey: itemKeys.detail(updated.id) })
 }
 
 // 부품 활성 상태 변경
@@ -93,8 +94,7 @@ export function useCreateItem() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (request: CreateItemRequest) => itemRepository.create(request),
-    onSuccess: (created) => {
-      queryClient.setQueryData(itemKeys.detail(created.id), created)
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: itemKeys.lists() })
     },
     meta: { skipErrorToast: true },

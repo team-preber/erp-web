@@ -7,14 +7,10 @@ export type ItemDto = {
   sku: string
   name: string
   categoryId: number
-  categoryCode: string
-  categoryName: string
-  rootCategoryId: number
-  rootCategoryCode: string
-  rootCategoryName: string
   categoryPath: string[]
   barcode: string | null
-  description: string | null
+  // 상세 조회에만 있다. 목록, 등록, 수정, 상태 변경 응답에는 없다
+  description?: string | null
   unit: ItemUnit
   safetyQuantity: number
   unitPrice: number
@@ -70,7 +66,6 @@ export type Item = {
   sku: string
   name: string
   categoryId: number
-  rootCategoryId: number
   categoryPath: string[]
   barcode: string
   description: string
