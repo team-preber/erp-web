@@ -10,7 +10,12 @@ import {
   itemStatusChangedText,
   type ItemUnit,
 } from '@/features/items/model/item.constants'
-import type { CreateItemRequest, Item, UpdateItemRequest } from '@/features/items/model/item.types'
+import type {
+  Category,
+  CreateItemRequest,
+  Item,
+  UpdateItemRequest,
+} from '@/features/items/model/item.types'
 import {
   ITEM_FORM_DEFAULT_VALUES,
   ITEM_FORM_FIELD_LABEL,
@@ -61,13 +66,16 @@ const NEGATIVE_WARNING: Record<NumberField, string> = {
 
 const EMPTY_WARNINGS: Record<NumberField, string> = { safetyQuantity: '', unitPrice: '' }
 
-function toFormValues(item: Item): ItemFormValues {
-  // 중분류 없이 등록한 부품은 categoryId가 대분류 ID와 같다
-  const hasSubCategory = item.categoryId !== item.rootCategoryId
+function toFormValues(item: Item, rootCategories: Category[]): ItemFormValues {
+  // 응답에 대분류 ID가 없다. 경로가 [대분류, 중분류]면 대분류는 이름으로 찾고, 하나뿐이면 categoryId가 대분류다
+  const hasSubCategory = item.categoryPath.length > 1
+  const rootCategoryId = hasSubCategory
+    ? rootCategories.find((category) => category.name === item.categoryPath[0])?.id
+    : item.categoryId
   return {
     code: item.sku,
     name: item.name,
-    rootCategoryId: String(item.rootCategoryId),
+    rootCategoryId: rootCategoryId === undefined ? '' : String(rootCategoryId),
     subCategoryId: hasSubCategory ? String(item.categoryId) : '',
     unit: item.unit,
     safetyQuantity: String(item.safetyQuantity),
@@ -144,7 +152,9 @@ export function useItemFormViewModel({ target, onClose, onCreated }: UseItemForm
   const isView = effectiveMode === 'view'
   const isEdit = effectiveMode === 'edit'
   const isBusy = createItem.isPending || updateItem.isPending || changeStatus.isPending
-  const savedValues = item ? toFormValues(item) : ITEM_FORM_DEFAULT_VALUES
+  const savedValues = item
+    ? toFormValues(item, rootCategories.data ?? [])
+    : ITEM_FORM_DEFAULT_VALUES
   const changedFields = isEdit
     ? FORM_FIELDS.filter((field) => !isSameValue(field, values, savedValues))
     : []
@@ -359,7 +369,9 @@ export function useItemFormViewModel({ target, onClose, onCreated }: UseItemForm
     // 하단 버튼
     isNoChange,
     primaryLabel: { create: '등록', view: '편집하기', edit: '수정' }[effectiveMode],
-    isPrimaryLoading: createItem.isPending || updateItem.isPending,
+    // 대분류 목록이 와야 편집 칸을 채울 수 있다
+    isPrimaryLoading:
+      createItem.isPending || updateItem.isPending || (isView && rootCategories.isPending),
     submit: () => {
       if (isCreate) void submitCreate()
       else if (isView) {
