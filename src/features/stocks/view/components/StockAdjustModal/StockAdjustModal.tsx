@@ -52,14 +52,23 @@ export function StockAdjustModal({ target, onClose }: StockAdjustModalProps) {
             <InputBox id="iv-adjust-item" value={vm.itemText} disabled isMonospace={false} />
           </FormField>
 
+          {vm.conflictText && (
+            <p className={styles.conflict} role="alert">
+              {vm.conflictText}
+            </p>
+          )}
+
           <div className={styles.row}>
             <FormField label="창고" htmlFor="iv-adjust-warehouse">
               <InputBox id="iv-adjust-warehouse" value={vm.warehouseName} disabled />
             </FormField>
             <div className={styles.field}>
               <span className={styles.label}>현재 재고</span>
-              <div className={styles.readout}>
-                <strong className={styles.readoutValue}>{vm.currentText}</strong>
+              <div className={clsx(styles.readout, vm.isCurrentChanged && styles.readoutChanged)}>
+                <strong className={styles.readoutValue}>
+                  {vm.currentText}
+                  {vm.isCurrentChanged && <span className={styles.changedBadge}>방금 바뀜</span>}
+                </strong>
                 <span className={styles.unit}>{vm.unit}</span>
               </div>
               <p className={clsx(styles.note, vm.isCurrentError && styles.noteDanger)}>
