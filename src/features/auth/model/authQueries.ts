@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { authKeys } from '@/features/auth/model/authKeys'
+import { AUTH_EVENT, notifyOtherTabs } from '@/shared/auth/authChannel'
 import { authRepository } from '@/features/auth/model/authRepository'
 import { getSessionVersion, useAuthStore } from '@/shared/auth/authStore'
 import { LOGIN_HISTORY_SIZE } from '@/shared/auth/loginHistory'
@@ -15,6 +16,7 @@ export function useLogin() {
       // refresh 실패 등으로 남은 이전 세션의 조회 결과가 새 사용자에게 보이지 않게 한다
       queryClient.clear()
       startSession(session)
+      notifyOtherTabs(AUTH_EVENT.LOGIN)
     },
   })
 }
@@ -30,6 +32,7 @@ export function useLogout() {
       clearSession()
       // 다음에 로그인한 사람에게 이전 사용자의 데이터가 보이지 않게 한다
       queryClient.clear()
+      notifyOtherTabs(AUTH_EVENT.LOGOUT)
     },
   })
 }
@@ -48,6 +51,7 @@ export function useChangePassword() {
       if (onMutateResult?.sessionVersion !== getSessionVersion()) return
       // 서버가 refresh 계열을 새로 만들었으므로 새 세션으로 시작한다 (진행 중이던 옛 refresh 결과는 버려진다)
       startSession(session)
+      notifyOtherTabs(AUTH_EVENT.PASSWORD_CHANGED)
       await queryClient.invalidateQueries({ queryKey: authKeys.me() })
     },
   })
