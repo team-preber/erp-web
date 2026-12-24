@@ -32,3 +32,26 @@ export async function readOrderNumber(page: Page, pattern: RegExp) {
   expect(orderNumber, '알림에 주문 번호가 보여야 한다').toBeTruthy()
   return orderNumber
 }
+
+// "1,234", "−5" 같은 화면 숫자를 number로
+export function toNumber(text: string | null) {
+  const value = (text ?? '').replace(/[−–]/g, '-').replace(/[^\d-]/g, '')
+  return Number(value)
+}
+
+type MovementQuery = {
+  itemName: string
+  warehouseName?: string
+  typeLabel: string
+  quantityText: string
+}
+
+// 재고 이력 화면에서 부품, 창고, 유형, 수량이 맞는 가장 최근 행을 찾는다
+export function movementRow(
+  page: Page,
+  { itemName, warehouseName, typeLabel, quantityText }: MovementQuery,
+) {
+  let row = page.getByRole('row').filter({ hasText: itemName })
+  if (warehouseName) row = row.filter({ hasText: warehouseName })
+  return row.filter({ hasText: typeLabel }).filter({ hasText: quantityText }).first()
+}
