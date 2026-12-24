@@ -167,3 +167,10 @@
   border-radius: var(--radius-sm);
   background: var(--color-bg);
 }
+
+/* 빈 날짜(-)는 날짜 글자 폭의 가운데에 둔다. 칸 전체 가운데가 아니라 날짜들 바로 아래에 오게 */
+.emptyDate {
+  display: inline-block;
+  width: 10ch;
+  text-align: center;
+}

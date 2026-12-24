@@ -6,6 +6,7 @@ import {
 } from '@/features/purchaseOrders/model/purchaseOrder.constants'
 import { PurchaseOrderStatusBadge } from '@/features/purchaseOrders/view/components/PurchaseOrderStatusBadge/PurchaseOrderStatusBadge'
 import type { PurchaseOrderListRow } from '@/features/purchaseOrders/viewmodel/usePurchaseOrderListViewModel'
+import { isEmptyText } from '@/shared/lib/format/empty'
 import styles from './PurchaseOrderTable.module.css'
 
 type Column = {
@@ -151,7 +152,11 @@ export function PurchaseOrderTable({
                 <td className={clsx(styles.td, styles.date)}>{row.createdText}</td>
                 <td className={styles.td}>
                   <span className={styles.eta}>
-                    <span className={styles.date}>{row.etaText}</span>
+                    <span
+                      className={clsx(styles.date, isEmptyText(row.etaText) && styles.emptyDate)}
+                    >
+                      {row.etaText}
+                    </span>
                     {row.etaBadge && (
                       <span className={clsx(styles.dday, row.etaBadge.isLate && styles.ddayLate)}>
                         {row.etaBadge.text}
