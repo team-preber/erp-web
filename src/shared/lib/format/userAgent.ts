@@ -13,8 +13,8 @@ const BROWSERS = [
   { token: 'Safari/', label: 'Safari' },
 ] as const
 
-/** User-Agent → 브라우저 이름. 값이 없으면 '—', 모르는 브라우저면 '기타' */
+/** User-Agent → 브라우저 이름. 값이 없으면 '-', 모르는 브라우저면 '기타' */
 export function toBrowserLabel(userAgent: string): string {
-  if (!userAgent) return '—'
+  if (!userAgent) return '-'
   return BROWSERS.find(({ token }) => userAgent.includes(token))?.label ?? '기타'
 }

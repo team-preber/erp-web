@@ -169,10 +169,13 @@ export function usePurchaseOrderDetailViewModel() {
   const isNotFound =
     purchaseOrderId === 0 || (isApiError(detail.error) && detail.error.status === 404)
   const receiptMemo = order ? toReceiptMemo(order) : { text: '', isEmpty: true }
+  // 단위가 섞여 서버 합계가 없으면(null) 라인 수량을 더해 보여 준다
   const totalQuantityText =
-    order?.totalQuantity === null || order === undefined
-      ? '— (단위 혼합)'
-      : formatNumber(order.totalQuantity)
+    order === undefined
+      ? '-'
+      : formatNumber(
+          order.totalQuantity ?? order.lines.reduce((sum, line) => sum + line.quantity, 0),
+        )
 
   // 3. 동작
   const closeDialog = () => setDialog(null)

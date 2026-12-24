@@ -142,10 +142,10 @@ function toRow(order: PurchaseOrderSummary, today: string): PurchaseOrderListRow
     warehouseName: order.warehouseName,
     createdText: formatDate(order.createdAt),
     // 취소된 주문의 예정일은 표시하지 않는다
-    etaText: isCanceled ? '—' : order.expectedArrivalDate,
+    etaText: isCanceled ? '-' : order.expectedArrivalDate,
     etaBadge: isCanceled ? null : toEtaBadge(order, today),
     lineCountText: formatNumber(order.lineCount),
-    quantityText: order.totalQuantity === null ? '—' : formatNumber(order.totalQuantity),
+    quantityText: order.totalQuantity === null ? '-' : formatNumber(order.totalQuantity),
     amountText: formatWon(order.totalAmount),
     status: order.status,
     isCanceled,

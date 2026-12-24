@@ -28,7 +28,7 @@ import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { toast } from '@/shared/ui'
 
-const EMPTY_TEXT = '—'
+const EMPTY_TEXT = '-'
 
 export type VendorListRow = {
   id: number

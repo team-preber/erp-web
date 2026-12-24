@@ -25,7 +25,7 @@ import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { type SearchSelectOption, toast } from '@/shared/ui'
 
-const EMPTY_VALUE = '—'
+const EMPTY_VALUE = '-'
 
 export type UserListRow = {
   id: number

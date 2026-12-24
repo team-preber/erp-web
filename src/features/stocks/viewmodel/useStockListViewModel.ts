@@ -98,7 +98,7 @@ function toRow(stock: Stock): StockListRow {
     status: stock.status,
     statusLabel: STOCK_STATUS_LABEL[stock.status],
     isShort: stock.status === STOCK_STATUS.LOW || stock.status === STOCK_STATUS.OUT_OF_STOCK,
-    lastAdjustedText: stock.lastAdjustedAt ? formatDate(stock.lastAdjustedAt) : '—',
+    lastAdjustedText: stock.lastAdjustedAt ? formatDate(stock.lastAdjustedAt) : '-',
   }
 }
 

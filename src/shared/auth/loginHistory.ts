@@ -28,7 +28,7 @@ export function toLoginHistory(dto: LoginHistoryDto): LoginHistory {
   }
 }
 
-const EMPTY_VALUE = '—'
+const EMPTY_VALUE = '-'
 
 export function toLoginHistoryRows(histories: LoginHistory[]): LoginHistoryRow[] {
   return histories.map((history, index) => ({
