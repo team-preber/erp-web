@@ -33,3 +33,4 @@ CLAUDE.local.md
 /playwright-report/
 /blob-report/
 /e2e/.auth/
+/e2e/.env
