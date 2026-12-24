@@ -5,6 +5,7 @@ import '@/shared/styles/reset.css'
 import '@/shared/styles/tokens.css'
 import '@/shared/styles/global.css'
 import { AppProviders } from '@/app/providers/AppProviders'
+import { startAuthSync } from '@/app/providers/authSync'
 import { router } from '@/app/router/router'
 import { refreshSession } from '@/shared/auth/sessionApi'
 import { preloadPages } from '@/app/router/pageLoaders'
@@ -29,6 +30,7 @@ function restoreSession() {
 }
 
 enableMocking().then(() => {
+  startAuthSync()
   restoreSession()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
