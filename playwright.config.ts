@@ -1,9 +1,12 @@
+import { existsSync } from 'node:fs'
 import { defineConfig, devices } from '@playwright/test'
+
+// 실서버 주소, 계정은 e2e/.env에 적어 두면 읽는다 (커밋 안 함, 형식은 e2e/.env.example)
+if (existsSync('e2e/.env')) process.loadEnvFile('e2e/.env')
 
 // E2E_BASE_URL이 없으면 목 모드 개발 서버(5173)로 테스트한다 (백엔드 불필요)
 // 이미 npm run dev를 켜 두었으면 그 서버를 쓰고, 없으면 새로 띄운다
 // (Vite는 같은 프로젝트에 개발 서버를 하나만 허용한다)
-// 실서버로 돌릴 때: E2E_BASE_URL=https://dev.hyundaiparts.org E2E_PASSWORD=… npm run e2e
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5173'
 const usesMockServer = !process.env.E2E_BASE_URL
 
