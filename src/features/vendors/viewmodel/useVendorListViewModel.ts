@@ -27,8 +27,7 @@ import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { toast } from '@/shared/ui'
-
-const EMPTY_TEXT = '-'
+import { EMPTY_TEXT } from '@/shared/lib/format/empty'
 
 export type VendorListRow = {
   id: number

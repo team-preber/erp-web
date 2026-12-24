@@ -33,6 +33,7 @@ import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { formatNumber } from '@/shared/lib/format/number'
 import type { SearchSelectOption } from '@/shared/ui'
+import { EMPTY_TEXT } from '@/shared/lib/format/empty'
 
 export type StockListRow = {
   id: number
@@ -98,7 +99,7 @@ function toRow(stock: Stock): StockListRow {
     status: stock.status,
     statusLabel: STOCK_STATUS_LABEL[stock.status],
     isShort: stock.status === STOCK_STATUS.LOW || stock.status === STOCK_STATUS.OUT_OF_STOCK,
-    lastAdjustedText: stock.lastAdjustedAt ? formatDate(stock.lastAdjustedAt) : '-',
+    lastAdjustedText: stock.lastAdjustedAt ? formatDate(stock.lastAdjustedAt) : EMPTY_TEXT,
   }
 }
 

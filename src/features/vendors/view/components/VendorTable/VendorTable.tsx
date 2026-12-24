@@ -8,6 +8,7 @@ import {
 } from '@/features/vendors/model/vendor.constants'
 import type { VendorListRow } from '@/features/vendors/viewmodel/useVendorListViewModel'
 import { Badge, DropdownMenu, type DropdownMenuItem } from '@/shared/ui'
+import { isEmptyText } from '@/shared/lib/format/empty'
 import styles from './VendorTable.module.css'
 
 type Column = {
@@ -159,7 +160,13 @@ export function VendorTable({
                     </span>
                   </td>
                   <td className={clsx(styles.td, styles.secondary)}>{row.paymentTermsText}</td>
-                  <td className={clsx(styles.td, styles.secondary)}>{row.lastConfirmedText}</td>
+                  <td className={clsx(styles.td, styles.secondary)}>
+                    {isEmptyText(row.lastConfirmedText) ? (
+                      <span className={styles.emptyDate}>{row.lastConfirmedText}</span>
+                    ) : (
+                      row.lastConfirmedText
+                    )}
+                  </td>
                   <td className={styles.td}>
                     <Badge tone={row.isActive ? 'success' : 'neutral'}>{row.statusLabel}</Badge>
                   </td>

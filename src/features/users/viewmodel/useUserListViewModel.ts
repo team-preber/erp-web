@@ -24,8 +24,7 @@ import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { type SearchSelectOption, toast } from '@/shared/ui'
-
-const EMPTY_VALUE = '-'
+import { EMPTY_TEXT } from '@/shared/lib/format/empty'
 
 export type UserListRow = {
   id: number
@@ -85,7 +84,7 @@ function toRow(user: User, myId: number | undefined): UserListRow {
     name: user.name,
     tenancyName: user.tenancy.name,
     roleLabel: ROLE_LABEL[user.role],
-    positionText: user.position || EMPTY_VALUE,
+    positionText: user.position || EMPTY_TEXT,
     statusLabel: USER_STATUS_LABEL[user.status],
     statusTone: USER_STATUS_TONE[user.status],
     joinedAt: formatDate(user.createdAt),

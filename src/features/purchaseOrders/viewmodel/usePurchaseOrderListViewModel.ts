@@ -38,6 +38,7 @@ import { useListParams } from '@/shared/hooks/useListParams'
 import { formatDate } from '@/shared/lib/format/date'
 import { formatNumber, formatWon } from '@/shared/lib/format/number'
 import type { SearchSelectOption } from '@/shared/ui'
+import { EMPTY_TEXT } from '@/shared/lib/format/empty'
 
 type SortDirection = 'asc' | 'desc'
 
@@ -142,10 +143,10 @@ function toRow(order: PurchaseOrderSummary, today: string): PurchaseOrderListRow
     warehouseName: order.warehouseName,
     createdText: formatDate(order.createdAt),
     // 취소된 주문의 예정일은 표시하지 않는다
-    etaText: isCanceled ? '-' : order.expectedArrivalDate,
+    etaText: isCanceled ? EMPTY_TEXT : order.expectedArrivalDate,
     etaBadge: isCanceled ? null : toEtaBadge(order, today),
     lineCountText: formatNumber(order.lineCount),
-    quantityText: order.totalQuantity === null ? '-' : formatNumber(order.totalQuantity),
+    quantityText: order.totalQuantity === null ? EMPTY_TEXT : formatNumber(order.totalQuantity),
     amountText: formatWon(order.totalAmount),
     status: order.status,
     isCanceled,

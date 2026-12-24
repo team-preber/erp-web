@@ -28,6 +28,7 @@ import { usePermission } from '@/shared/auth/usePermission'
 import { toListPageSize } from '@/shared/constants/pagination'
 import { useListParams } from '@/shared/hooks/useListParams'
 import { toast } from '@/shared/ui'
+import { EMPTY_TEXT } from '@/shared/lib/format/empty'
 
 export type WarehouseListRow = {
   id: number
@@ -83,8 +84,8 @@ function toRow(warehouse: Warehouse): WarehouseListRow {
     name: warehouse.name,
     isHq,
     typeLabel: WAREHOUSE_TYPE_LABEL[warehouse.type],
-    supplyWarehouseText: isHq ? '-' : warehouse.supplyWarehouseName || '-',
-    addressText: warehouse.address || '-',
+    supplyWarehouseText: isHq ? EMPTY_TEXT : warehouse.supplyWarehouseName || EMPTY_TEXT,
+    addressText: warehouse.address || EMPTY_TEXT,
     isActive: warehouse.isActive,
     statusLabel: warehouse.isActive ? '활성' : '비활성',
   }

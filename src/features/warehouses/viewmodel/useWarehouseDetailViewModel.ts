@@ -13,6 +13,7 @@ import {
 import { isApiError } from '@/shared/api/apiError'
 import { usePermission } from '@/shared/auth/usePermission'
 import { toast } from '@/shared/ui'
+import { EMPTY_TEXT } from '@/shared/lib/format/empty'
 
 export type WarehouseInfoField = {
   label: string
@@ -55,7 +56,7 @@ function toBranchRow(branch: Warehouse): WarehouseBranchRow {
     id: branch.id,
     code: branch.code,
     name: branch.name,
-    addressText: branch.address || '-',
+    addressText: branch.address || EMPTY_TEXT,
     isActive: branch.isActive,
     statusLabel: branch.isActive ? '활성' : '비활성',
   }
