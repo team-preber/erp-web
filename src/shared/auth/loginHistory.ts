@@ -1,6 +1,7 @@
 import { formatDateTime } from '@/shared/lib/format/date'
 import { toBrowserLabel } from '@/shared/lib/format/userAgent'
 import type { LoginHistoryRow } from '@/shared/ui'
+import { EMPTY_TEXT } from '@/shared/lib/format/empty'
 
 // US-02 내 기록(MY-01, auth) · US-06 사용자 기록(US-03, users) 공통.
 // 두 도메인이 같은 단계라 서로 import할 수 없어서 shared에 둔다
@@ -28,14 +29,12 @@ export function toLoginHistory(dto: LoginHistoryDto): LoginHistory {
   }
 }
 
-const EMPTY_VALUE = '—'
-
 export function toLoginHistoryRows(histories: LoginHistory[]): LoginHistoryRow[] {
   return histories.map((history, index) => ({
     // 서버가 기록 ID를 주지 않는다. 최신순으로 고정된 목록이라 일시 + 순서로 구분한다
     key: `${history.loggedInAt}-${index}`,
     loggedInAt: formatDateTime(history.loggedInAt),
-    ipAddress: history.ipAddress || EMPTY_VALUE,
+    ipAddress: history.ipAddress || EMPTY_TEXT,
     browser: toBrowserLabel(history.userAgent),
     userAgent: history.userAgent,
   }))

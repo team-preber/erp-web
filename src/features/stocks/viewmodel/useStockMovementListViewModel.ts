@@ -33,6 +33,7 @@ import { LIST_DEFAULT_PAGE_SIZE, toListPageSize } from '@/shared/constants/pagin
 import { useListParams } from '@/shared/hooks/useListParams'
 import { formatNumber } from '@/shared/lib/format/number'
 import type { SearchSelectOption } from '@/shared/ui'
+import { EMPTY_TEXT } from '@/shared/lib/format/empty'
 
 // 목록 한 줄: 날짜 묶음 줄 또는 이력 행
 export type StockMovementListItem =
@@ -107,7 +108,7 @@ function toRow(movement: StockMovement, isGrouped: boolean): StockMovementListIt
     typeLabel: STOCK_MOVEMENT_TYPE_LABEL[movement.movementType],
     quantityText: `${isDecrease ? '−' : '+'}${formatNumber(Math.abs(movement.deltaQuantity))}`,
     isDecrease,
-    referenceText: movement.referenceNumber ?? '',
+    referenceText: movement.referenceNumber || EMPTY_TEXT,
   }
 }
 

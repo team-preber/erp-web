@@ -28,7 +28,6 @@ function toItem(dto: ItemDto): Item {
     sku: dto.sku,
     name: dto.name,
     categoryId: dto.categoryId,
-    rootCategoryId: dto.rootCategoryId,
     categoryPath: dto.categoryPath,
     barcode: dto.barcode ?? '',
     description: dto.description ?? '',

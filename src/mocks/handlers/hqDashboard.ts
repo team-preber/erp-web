@@ -15,7 +15,8 @@ import { findMockWarehouse } from '@/mocks/data/warehouses'
 import { API_URL, errorResponse, getRequestUser, ok } from '@/mocks/mockUtils'
 
 const ACTIVITY_DAYS = 7
-const PENDING_LIMIT = 5
+const PENDING_DEFAULT_SIZE = 10
+const PENDING_MAX_SIZE = 50
 const PENDING_TYPES = ['REQUESTED', 'OVERDUE'] as const
 
 // 본사 역할만. 지점은 403
@@ -124,14 +125,26 @@ export const hqDashboardHandlers: AnyHandler[] = [
     })
   }),
 
-  // API DA-02 처리 대기 발주 (상위 5건). /sales-orders/:id 보다 먼저 등록해야 한다
+  // API DA-02 처리 대기 발주 (페이지 조회). /sales-orders/:id 보다 먼저 등록해야 한다
   http.get(`${API_URL}/sales-orders/pending`, async ({ request }) => {
     await delay()
     const user = authorizeHq(request)
     if (user instanceof Response) return user
-    const type = new URL(request.url).searchParams.get('type') ?? 'REQUESTED'
+    const params = new URL(request.url).searchParams
+    const type = params.get('type') ?? 'REQUESTED'
     if (!isPendingType(type)) {
       return errorResponse(400, 'INVALID_INPUT_VALUE', '조회 유형이 올바르지 않습니다')
+    }
+    const page = Number(params.get('page') ?? 0)
+    const size = Number(params.get('size') ?? PENDING_DEFAULT_SIZE)
+    if (
+      !Number.isInteger(page) ||
+      page < 0 ||
+      !Number.isInteger(size) ||
+      size < 1 ||
+      size > PENDING_MAX_SIZE
+    ) {
+      return errorResponse(400, 'INVALID_INPUT_VALUE', '페이지 조건이 올바르지 않습니다')
     }
 
     const byRequestedAt = (a: { requestedAt: string; id: number }, b: typeof a) =>
@@ -145,8 +158,9 @@ export const hqDashboardHandlers: AnyHandler[] = [
               (a, b) =>
                 a.desiredArrivalDate.localeCompare(b.desiredArrivalDate) || byRequestedAt(a, b),
             )
-    return ok(
-      orders.slice(0, PENDING_LIMIT).map((order) => ({
+    const totalPages = Math.ceil(orders.length / size)
+    return ok({
+      content: orders.slice(page * size, (page + 1) * size).map((order) => ({
         id: order.id,
         orderNumber: order.orderNumber,
         branchName: order.branchWarehouseName,
@@ -154,6 +168,11 @@ export const hqDashboardHandlers: AnyHandler[] = [
         requestedAt: order.requestedAt,
         desiredArrivalDate: order.desiredArrivalDate,
       })),
-    )
+      page,
+      size,
+      totalElements: orders.length,
+      totalPages,
+      hasNext: page + 1 < totalPages,
+    })
   }),
 ]

@@ -27,3 +27,10 @@ dist-ssr
 .claude-local/
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Playwright 결과물과 로그인 상태
+/test-results/
+/playwright-report/
+/blob-report/
+/e2e/.auth/
+/e2e/.env

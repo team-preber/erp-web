@@ -53,6 +53,12 @@ async function requestRefresh(version: number): Promise<string> {
       throw new ApiError(401, SESSION_CHANGED_CODE, '세션이 바뀌어 요청을 취소했습니다')
     }
     const session = toAuthSession(unwrap(response))
+    // 다른 탭이 계정을 바꿨는데 알림보다 이 응답이 먼저 왔으면, 기다리던 요청이 새 계정으로 나가지 않게 막는다.
+    // 세션은 아래 catch에서 비워지고, 곧 도착할 LOGIN 알림이 새 세션을 받는다
+    const currentUser = useAuthStore.getState().user
+    if (currentUser && currentUser.employeeNo !== session.user.employeeNo) {
+      throw new ApiError(401, SESSION_CHANGED_CODE, '세션이 바뀌어 요청을 취소했습니다')
+    }
     useAuthStore.getState().updateSession(session)
     return session.accessToken
   } catch (error) {

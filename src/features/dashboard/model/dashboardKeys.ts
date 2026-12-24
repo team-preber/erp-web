@@ -9,6 +9,7 @@ export const dashboardKeys = {
   branchLowStocks: () => [...dashboardKeys.branch(), 'lowStocks'] as const,
   hq: () => [...dashboardKeys.all, 'hq'] as const,
   overview: () => [...dashboardKeys.hq(), 'overview'] as const,
-  pending: (type: PendingOrderType) => [...dashboardKeys.hq(), 'pending', type] as const,
+  pending: (type: PendingOrderType, page: number, size: number) =>
+    [...dashboardKeys.hq(), 'pending', type, page, size] as const,
   recentActivity: () => [...dashboardKeys.hq(), 'recentActivity'] as const,
 }

@@ -7,13 +7,12 @@ import type {
   DashboardOverview,
   DashboardOverviewDto,
   PendingOrder,
-  PendingOrderDto,
   PendingOrderType,
   RecentActivity,
   RecentActivityDto,
 } from '@/features/dashboard/model/dashboard.types'
 import { client } from '@/shared/api/client'
-import type { ApiResponse } from '@/shared/api/types'
+import type { PageResponse, ApiResponse } from '@/shared/api/types'
 import { unwrap } from '@/shared/api/unwrap'
 
 const BASE_URL = '/dashboard/branch'
@@ -71,16 +70,28 @@ async function getOverview(signal?: AbortSignal): Promise<DashboardOverview> {
   return unwrap(response)
 }
 
-// 처리 대기 발주 (최대 5건, 오래 기다린 순)
+// 페이징 처리
 async function getPendingOrders(
   type: PendingOrderType,
+  page: number,
+  size: number,
   signal?: AbortSignal,
-): Promise<PendingOrder[]> {
-  const response = await client.get<ApiResponse<PendingOrderDto[]>>('/sales-orders/pending', {
-    params: { type },
-    signal,
-  })
-  return unwrap(response)
+): Promise<PageResponse<PendingOrder>> {
+  const response = await client.get<ApiResponse<PageResponse<PendingOrder>>>(
+    '/sales-orders/pending',
+    {
+      params: {
+        type,
+        page,
+        size,
+      },
+      signal,
+    },
+  )
+  const result = unwrap(response)
+  // 응답 모양이 다르면 여기서 오류를 던짐, 화면 전체가 아니라 처리 대기 카드에만 표시
+  if (!Array.isArray(result.content)) throw new Error('처리 대기 발주 응답 형식이 다릅니다')
+  return result
 }
 
 // 최근 7일 입출고 주문 건수

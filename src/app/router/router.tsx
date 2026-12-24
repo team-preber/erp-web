@@ -4,38 +4,22 @@ import { RequireAuth } from '@/app/guards/RequireAuth/RequireAuth'
 import { RoleGuard } from '@/app/guards/RoleGuard/RoleGuard'
 import { RoleHomeRedirect } from '@/app/guards/RoleHomeRedirect/RoleHomeRedirect'
 import { AppLayout } from '@/app/layouts/AppLayout/AppLayout'
-import { DashboardPage } from '@/app/pages/DashboardPage/DashboardPage'
 import { ErrorPage } from '@/app/pages/ErrorPage/ErrorPage'
 import { NotFoundPage } from '@/app/pages/NotFoundPage/NotFoundPage'
 import type { RouteHandle } from '@/app/routeHandle'
 import { BRANCH_ROLES, PERMISSIONS } from '@/shared/auth/permissions'
 import { ROUTES } from '@/shared/constants/routes'
 import { ChangePasswordPage, LoginPage, MyPage } from '@/features/auth'
-import { ItemListPage } from '@/features/items'
-import {
-  PurchaseOrderCreatePage,
-  PurchaseOrderDetailPage,
-  PurchaseOrderListPage,
-} from '@/features/purchaseOrders'
-import { FieldOutboundPage, StockListPage, StockMovementListPage } from '@/features/stocks'
-import { VendorDetailPage, VendorListPage } from '@/features/vendors'
-import { WarehouseListPage } from '@/features/warehouses'
-import { UserDetailPage, UserListPage } from '@/features/users'
-import {
-  BranchSalesOrderCreatePage,
-  BranchSalesOrderListPage,
-  BranchSalesOrderReceivePage,
-  SalesOrderDetailPage,
-  SalesOrderListPage,
-} from '@/features/salesOrders'
+import { pageLoaders } from './pageLoaders'
 
 // handle.roles를 생략한 화면은 로그인한 모든 역할이 볼 수 있다 (부품 · 창고 · 재고 조회 등)
-// 화면을 구현하면 element의 PlaceholderPage를 해당 도메인의 Page로 바꾼다
+// 화면 코드는 pageLoaders에서 나눠 받는다. 로그인 전후에 바로 쓰는 auth 화면만 처음부터 받는다
 export const router = createBrowserRouter(
   [
     {
       path: '/',
       errorElement: <ErrorPage />,
+      hydrateFallbackElement: <></>,
       children: [
         {
           // 이미 로그인한 사용자(다른 탭 로그인 포함)는 로그인 화면 대신 원래 가려던 곳으로
@@ -68,7 +52,7 @@ export const router = createBrowserRouter(
                     {
                       path: ROUTES.dashboard,
                       handle: { screenId: 'DA', title: '대시보드' } satisfies RouteHandle,
-                      element: <DashboardPage />,
+                      lazy: pageLoaders.dashboardPage,
                     },
                     {
                       path: ROUTES.myPage,
@@ -84,7 +68,7 @@ export const router = createBrowserRouter(
                         title: '사용자 관리',
                         roles: PERMISSIONS['user.manage'],
                       } satisfies RouteHandle,
-                      element: <UserListPage />,
+                      lazy: pageLoaders.userListPage,
                     },
                     {
                       path: ROUTES.userDetail(':userId'),
@@ -93,29 +77,29 @@ export const router = createBrowserRouter(
                         title: '사용자 상세',
                         roles: PERMISSIONS['user.manage'],
                       } satisfies RouteHandle,
-                      element: <UserDetailPage />,
+                      lazy: pageLoaders.userDetailPage,
                     },
 
                     // items · warehouses · inventory
                     {
                       path: ROUTES.items,
                       handle: { screenId: 'IM-01', title: '부품 마스터' } satisfies RouteHandle,
-                      element: <ItemListPage />,
+                      lazy: pageLoaders.itemListPage,
                     },
                     {
                       path: ROUTES.warehouses,
                       handle: { screenId: 'WH-01', title: '창고 관리' } satisfies RouteHandle,
-                      element: <WarehouseListPage />,
+                      lazy: pageLoaders.warehouseListPage,
                     },
                     {
                       path: ROUTES.inventory,
                       handle: { screenId: 'IV-01', title: '재고 조회' } satisfies RouteHandle,
-                      element: <StockListPage />,
+                      lazy: pageLoaders.stockListPage,
                     },
                     {
                       path: ROUTES.inventoryMovements,
                       handle: { screenId: 'IV-03', title: '재고 이력' } satisfies RouteHandle,
-                      element: <StockMovementListPage />,
+                      lazy: pageLoaders.stockMovementListPage,
                     },
 
                     // purchase-orders · vendors
@@ -126,7 +110,7 @@ export const router = createBrowserRouter(
                         title: '구매 주문',
                         roles: PERMISSIONS['po.view'],
                       } satisfies RouteHandle,
-                      element: <PurchaseOrderListPage />,
+                      lazy: pageLoaders.purchaseOrderListPage,
                     },
                     {
                       path: ROUTES.poCreate,
@@ -135,7 +119,7 @@ export const router = createBrowserRouter(
                         title: '구매 주문 등록',
                         roles: PERMISSIONS['po.create'],
                       } satisfies RouteHandle,
-                      element: <PurchaseOrderCreatePage />,
+                      lazy: pageLoaders.purchaseOrderCreatePage,
                     },
                     {
                       path: ROUTES.poDetail(':purchaseOrderId'),
@@ -144,7 +128,7 @@ export const router = createBrowserRouter(
                         title: '구매 주문 상세',
                         roles: PERMISSIONS['po.view'],
                       } satisfies RouteHandle,
-                      element: <PurchaseOrderDetailPage />,
+                      lazy: pageLoaders.purchaseOrderDetailPage,
                     },
                     {
                       path: ROUTES.vendors,
@@ -153,7 +137,7 @@ export const router = createBrowserRouter(
                         title: '공급사 관리',
                         roles: PERMISSIONS['vendor.manage'],
                       } satisfies RouteHandle,
-                      element: <VendorListPage />,
+                      lazy: pageLoaders.vendorListPage,
                     },
                     {
                       path: ROUTES.vendorDetail(':vendorId'),
@@ -162,7 +146,7 @@ export const router = createBrowserRouter(
                         title: '공급사 상세',
                         roles: PERMISSIONS['vendor.manage'],
                       } satisfies RouteHandle,
-                      element: <VendorDetailPage />,
+                      lazy: pageLoaders.vendorDetailPage,
                     },
 
                     // sales-orders (본사)
@@ -173,7 +157,7 @@ export const router = createBrowserRouter(
                         title: '발주 요청',
                         roles: PERMISSIONS['so.view'],
                       } satisfies RouteHandle,
-                      element: <SalesOrderListPage />,
+                      lazy: pageLoaders.salesOrderListPage,
                     },
                     {
                       path: ROUTES.soDetail(':salesOrderId'),
@@ -182,7 +166,7 @@ export const router = createBrowserRouter(
                         title: '발주 상세',
                         roles: PERMISSIONS['so.view'],
                       } satisfies RouteHandle,
-                      element: <SalesOrderDetailPage />,
+                      lazy: pageLoaders.salesOrderDetailPage,
                     },
 
                     // sales-orders (지점)
@@ -193,7 +177,7 @@ export const router = createBrowserRouter(
                         title: '내 지점 발주',
                         roles: BRANCH_ROLES,
                       } satisfies RouteHandle,
-                      element: <BranchSalesOrderListPage />,
+                      lazy: pageLoaders.branchSalesOrderListPage,
                     },
                     {
                       path: ROUTES.branchOrderCreate,
@@ -202,7 +186,7 @@ export const router = createBrowserRouter(
                         title: '발주 요청 등록',
                         roles: PERMISSIONS['branchOrder.create'],
                       } satisfies RouteHandle,
-                      element: <BranchSalesOrderCreatePage />,
+                      lazy: pageLoaders.branchSalesOrderCreatePage,
                     },
                     {
                       path: ROUTES.branchOrderDetail(':salesOrderId'),
@@ -211,7 +195,7 @@ export const router = createBrowserRouter(
                         title: '발주 상세',
                         roles: BRANCH_ROLES,
                       } satisfies RouteHandle,
-                      element: <SalesOrderDetailPage />,
+                      lazy: pageLoaders.salesOrderDetailPage,
                     },
                     {
                       path: ROUTES.branchOrderReceive(':salesOrderId'),
@@ -220,7 +204,7 @@ export const router = createBrowserRouter(
                         title: '입고 확인',
                         roles: PERMISSIONS['branchOrder.receive'],
                       } satisfies RouteHandle,
-                      element: <BranchSalesOrderReceivePage />,
+                      lazy: pageLoaders.branchSalesOrderReceivePage,
                     },
                     {
                       path: ROUTES.fieldOutbound,
@@ -229,7 +213,7 @@ export const router = createBrowserRouter(
                         title: '현장 출고',
                         roles: BRANCH_ROLES,
                       } satisfies RouteHandle,
-                      element: <FieldOutboundPage />,
+                      lazy: pageLoaders.fieldOutboundPage,
                     },
 
                     {

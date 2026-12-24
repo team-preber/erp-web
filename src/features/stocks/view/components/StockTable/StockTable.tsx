@@ -7,6 +7,7 @@ import {
 } from '@/features/stocks/model/stock.constants'
 import { StockToneBadge } from '@/features/stocks/view/components/StockToneBadge/StockToneBadge'
 import type { StockListRow } from '@/features/stocks/viewmodel/useStockListViewModel'
+import { isEmptyText } from '@/shared/lib/format/empty'
 import styles from './StockTable.module.css'
 
 type Column = {
@@ -146,7 +147,13 @@ export function StockTable({
                     <td className={styles.td}>
                       <StockToneBadge kind="status" value={row.status} label={row.statusLabel} />
                     </td>
-                    <td className={clsx(styles.td, styles.secondary)}>{row.lastAdjustedText}</td>
+                    <td className={clsx(styles.td, styles.secondary)}>
+                      {isEmptyText(row.lastAdjustedText) ? (
+                        <span className={styles.emptyDate}>{row.lastAdjustedText}</span>
+                      ) : (
+                        row.lastAdjustedText
+                      )}
+                    </td>
                   </tr>
                 )
               })}
