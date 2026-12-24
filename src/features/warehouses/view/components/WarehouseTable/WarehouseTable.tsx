@@ -8,6 +8,7 @@ import {
 import type { WarehouseListRow } from '@/features/warehouses/viewmodel/useWarehouseListViewModel'
 import { WarehouseTypeTag } from '@/features/warehouses/view/components/WarehouseTypeTag/WarehouseTypeTag'
 import { Badge, DropdownMenu, type DropdownMenuItem } from '@/shared/ui'
+import { isEmptyText } from '@/shared/lib/format/empty'
 import styles from './WarehouseTable.module.css'
 
 type Column = {
@@ -158,7 +159,13 @@ export function WarehouseTable({
                   <td className={styles.td}>
                     <WarehouseTypeTag isHq={row.isHq} label={row.typeLabel} />
                   </td>
-                  <td className={clsx(styles.td, styles.secondary)}>{row.supplyWarehouseText}</td>
+                  <td className={clsx(styles.td, styles.secondary)}>
+                    {isEmptyText(row.supplyWarehouseText) ? (
+                      <span className={styles.emptyRegion}>{row.supplyWarehouseText}</span>
+                    ) : (
+                      row.supplyWarehouseText
+                    )}
+                  </td>
                   <td className={clsx(styles.td, styles.muted)}>
                     {/* 긴 주소는 두 줄까지만 보이고 마우스를 올리면 전체를 보여준다 */}
                     <span className={styles.address} title={row.addressText}>

@@ -180,3 +180,10 @@
   width: calc(var(--space-8) * 2.5);
   text-align: center;
 }
+
+/* 권역 창고는 소속 권역이 없어 '-'. 왼쪽에 붙으면 떠 보여서 권역 이름(예: 서울 창고) 폭의 가운데에 둔다 */
+.emptyRegion {
+  display: inline-block;
+  width: 4.25em;
+  text-align: center;
+}
