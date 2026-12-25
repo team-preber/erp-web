@@ -1,8 +1,11 @@
 // 판매 주문(지점 주문) 상태. 승인 = 본사 출고, APPROVED = 지점 도착 대기
+// APPROVING, RECEIVING = 서버가 재고 반영을 비동기로 처리하는 중 (실패하면 이전 상태로 돌아간다)
 // 순서 = 상태 칩 순서 (진행 → 완료 → 반려 · 취소)
 export const SALES_ORDER_STATUS = {
   REQUESTED: 'REQUESTED',
+  APPROVING: 'APPROVING',
   APPROVED: 'APPROVED',
+  RECEIVING: 'RECEIVING',
   RECEIVED: 'RECEIVED',
   REJECTED: 'REJECTED',
   CANCELED: 'CANCELED',
@@ -15,11 +18,28 @@ export const SALES_ORDER_STATUSES: readonly SalesOrderStatus[] = Object.values(S
 // 화면 표시 이름 (상태 배지 · 상태 칩 · 안내 문구)
 export const SALES_ORDER_STATUS_LABEL: Record<SalesOrderStatus, string> = {
   REQUESTED: '요청',
+  APPROVING: '승인 처리 중',
   APPROVED: '승인',
+  RECEIVING: '도착 처리 중',
   RECEIVED: '수령',
   REJECTED: '거절',
   CANCELED: '취소',
 }
+
+// 처리 중 상태 (상세를 자동으로 다시 조회한다. 서버가 동작 버튼도 비워 준다)
+export function isSalesOrderProcessing(status: SalesOrderStatus): boolean {
+  return status === SALES_ORDER_STATUS.APPROVING || status === SALES_ORDER_STATUS.RECEIVING
+}
+
+// KPI 카드 필터: 서버가 처리 중을 이전 상태에 합쳐 센다
+export const SALES_ORDER_REQUESTED_GROUP: readonly SalesOrderStatus[] = [
+  SALES_ORDER_STATUS.REQUESTED,
+  SALES_ORDER_STATUS.APPROVING,
+]
+export const SALES_ORDER_APPROVED_GROUP: readonly SalesOrderStatus[] = [
+  SALES_ORDER_STATUS.APPROVED,
+  SALES_ORDER_STATUS.RECEIVING,
+]
 
 // 라인 긴급도, 주문의 긴급은 서버가 "긴급 라인이 하나라도 있으면 URGENT" 계산해줌
 export const URGENCY = {
@@ -93,13 +113,13 @@ export const SALES_ORDER_REASON_LABEL: Record<RejectReason | CancelReason, strin
 // 본사 화면의 REQUESTED(승인 가능 · 재고 부족)는 가용 재고가 필요해서 본사 쪽에서 따로 계산한다
 export const SALES_ORDER_LINE_STATE_LABEL: Record<SalesOrderStatus, string> = {
   REQUESTED: '요청됨',
+  APPROVING: '출고 처리 중',
   APPROVED: '출고 완료',
+  RECEIVING: '입고 처리 중',
   RECEIVED: '입고 완료',
   REJECTED: '거절',
   CANCELED: '취소',
 }
-
-// 목록 정렬 (서버가 허용하는 3가지)
 
 // 목록 정렬 (서버가 허용하는 3가지)
 export const SALES_ORDER_SORT_OPTIONS = [
@@ -135,7 +155,9 @@ export const SALES_ORDER_MAX_ARRIVAL_DAYS = 60
 // 목록 상태 기본값 = 서버 기본값 (반려 · 취소 제외)
 export const SALES_ORDER_DEFAULT_STATUSES: readonly SalesOrderStatus[] = [
   SALES_ORDER_STATUS.REQUESTED,
+  SALES_ORDER_STATUS.APPROVING,
   SALES_ORDER_STATUS.APPROVED,
+  SALES_ORDER_STATUS.RECEIVING,
   SALES_ORDER_STATUS.RECEIVED,
 ]
 

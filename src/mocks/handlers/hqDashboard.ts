@@ -74,10 +74,17 @@ export const hqDashboardHandlers: AnyHandler[] = [
           toKstDate(movement.createdAt) >= recentFrom,
       ).length,
       poDraftCount: mockPurchaseOrders.filter((order) => order.status === 'DRAFT').length,
-      poConfirmedCount: mockPurchaseOrders.filter((order) => order.status === 'CONFIRMED').length,
+      // 처리 중은 이전 상태에 합쳐 센다
+      poConfirmedCount: mockPurchaseOrders.filter(
+        (order) => order.status === 'CONFIRMED' || order.status === 'RECEIVING',
+      ).length,
       poOverdueCount: mockPurchaseOrders.filter(isPurchaseOrderOverdue).length,
-      soRequestedCount: salesOrders.filter((order) => order.status === 'REQUESTED').length,
-      soApprovedCount: salesOrders.filter((order) => order.status === 'APPROVED').length,
+      soRequestedCount: salesOrders.filter(
+        (order) => order.status === 'REQUESTED' || order.status === 'APPROVING',
+      ).length,
+      soApprovedCount: salesOrders.filter(
+        (order) => order.status === 'APPROVED' || order.status === 'RECEIVING',
+      ).length,
       soOverdueCount: salesOrders.filter(
         (order) => order.status === 'APPROVED' && overdueDaysOf(order) > 0,
       ).length,

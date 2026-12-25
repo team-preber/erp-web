@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { authFile } from '../fixtures/accounts'
+import { PROCESSING_TIMEOUT } from '../fixtures/ui'
 
 test.use({ storageState: authFile('HQ_STAFF') })
 
@@ -89,9 +90,13 @@ test.describe('TC-PO-01, TC-PO-03 구매 주문 등록부터 입고까지', () =
     await receive.getByLabel(/메모/).fill('E2E 입고 테스트')
     await receive.getByRole('button', { name: '입고 확인' }).click()
 
-    await expect(page.getByText(`${orderNumber} 입고 완료`)).toBeVisible()
+    // 비동기 서버는 접수(202) 후 재고를 반영하고, 상세가 자동으로 다시 조회해 완료를 알린다
     await expect(receive).toBeHidden()
     await expect(page.getByRole('button', { name: '입고 처리' })).toBeHidden()
+    await expect(page.getByText(`${orderNumber} 입고 완료`)).toBeVisible({
+      timeout: PROCESSING_TIMEOUT,
+    })
+    await expect(page.getByText('입고를 처리하고 있습니다', { exact: false })).toBeHidden()
 
     // 재고 이력에 입고 기록이 남는다
     await page.getByRole('link', { name: '재고 이력' }).click()

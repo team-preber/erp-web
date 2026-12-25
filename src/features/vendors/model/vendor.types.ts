@@ -56,6 +56,7 @@ export type VendorDetailDto = {
     statusCounts: {
       draft: number
       confirmed: number
+      receiving: number
       received: number
       canceled: number
     }

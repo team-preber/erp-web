@@ -9,7 +9,8 @@ import { USER_STATUS } from '@/shared/auth/types'
 // 판매 주문(SO) 목. 명세: .claude-local/api-spec/sales-service (API SO-01~08)
 // features 타입을 import하지 않고 명세 모양만 따른다
 
-export type MockSalesOrderStatus = 'REQUESTED' | 'APPROVED' | 'REJECTED' | 'CANCELED' | 'RECEIVED'
+export type MockSalesOrderStatus =
+  'REQUESTED' | 'APPROVING' | 'APPROVED' | 'RECEIVING' | 'REJECTED' | 'CANCELED' | 'RECEIVED'
 export type MockUrgency = 'NORMAL' | 'URGENT'
 type MockHistoryAction = 'REQUEST' | 'APPROVE' | 'REJECT' | 'CANCEL' | 'RECEIVE'
 export type MockSalesOrderAction = 'APPROVE' | 'REJECT' | 'CANCEL' | 'RECEIVE'
@@ -487,9 +488,14 @@ export function nextMockSalesOrderId(): number {
 
 // --- 계산값 ---
 
-/** 지연: REQUESTED · APPROVED이고 도착 희망일이 KST 오늘보다 이전. 지연 아니면 0 */
+/** 진행 중: 요청, 승인과 각 처리 중 (APPROVING, RECEIVING) */
+export function isActiveSalesOrder(order: MockSalesOrder): boolean {
+  return ['REQUESTED', 'APPROVING', 'APPROVED', 'RECEIVING'].includes(order.status)
+}
+
+/** 지연: 진행 중이고 도착 희망일이 KST 오늘보다 이전. 지연 아니면 0 */
 export function overdueDaysOf(order: MockSalesOrder): number {
-  if (order.status !== 'REQUESTED' && order.status !== 'APPROVED') return 0
+  if (!isActiveSalesOrder(order)) return 0
   const days = Math.round((Date.parse(todayKst()) - Date.parse(order.desiredArrivalDate)) / DAY_MS)
   return Math.max(0, days)
 }
@@ -515,7 +521,7 @@ export function isApprover(user: MockUser): boolean {
   return user.role === ROLE.ADMIN || user.role === ROLE.HQ_MANAGER
 }
 
-/** 지금 이 사용자가 할 수 있는 동작 (서버 계산값). 화면은 이 값으로 버튼을 보여 준다 */
+/** 지금 이 사용자가 할 수 있는 동작 (서버 계산값). 화면은 이 값으로 버튼을 보여 준다. 처리 중이면 없음 */
 export function availableActionsOf(order: MockSalesOrder, user: MockUser): MockSalesOrderAction[] {
   const actions: MockSalesOrderAction[] = []
   if (order.status === 'REQUESTED') {

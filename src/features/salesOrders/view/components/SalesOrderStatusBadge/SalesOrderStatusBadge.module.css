@@ -5,6 +5,7 @@
   align-items: center;
   height: var(--space-6);
   padding: 0 var(--space-2);
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
@@ -19,6 +20,21 @@
 .APPROVED {
   background: var(--color-primary-subtle);
   color: var(--color-primary);
+}
+
+/* 처리 중: 다음 상태 색의 점선 (승인 처리 중 = 승인, 도착 처리 중 = 수령) */
+.APPROVING {
+  border-style: dashed;
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.RECEIVING {
+  border-style: dashed;
+  border-color: var(--color-success);
+  background: var(--color-surface);
+  color: var(--color-success);
 }
 
 .RECEIVED {

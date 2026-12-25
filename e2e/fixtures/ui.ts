@@ -24,9 +24,12 @@ export async function pickItem(page: Page, sku = ITEM_SKU) {
 }
 
 // 알림(Toast)에서 주문 번호를 읽는다. 예: "SO-2026-0012 발주 요청을 등록했습니다"
-export async function readOrderNumber(page: Page, pattern: RegExp) {
+// 비동기 처리(접수 후 완료)를 기다릴 때 쓰는 대기 시간
+export const PROCESSING_TIMEOUT = 30_000
+
+export async function readOrderNumber(page: Page, pattern: RegExp, timeout?: number) {
   const toast = page.getByRole('region', { name: 'Notifications' }).getByText(pattern).first()
-  await expect(toast).toBeVisible()
+  await expect(toast).toBeVisible({ timeout })
   const text = (await toast.textContent()) ?? ''
   const orderNumber = text.split(' ')[0]
   expect(orderNumber, '알림에 주문 번호가 보여야 한다').toBeTruthy()

@@ -65,6 +65,7 @@ function toVendorDetail(dto: VendorDetailDto): VendorDetail {
     statusCounts: {
       DRAFT: summary.statusCounts.draft,
       CONFIRMED: summary.statusCounts.confirmed,
+      RECEIVING: summary.statusCounts.receiving ?? 0,
       RECEIVED: summary.statusCounts.received,
       CANCELED: summary.statusCounts.canceled,
     },

@@ -30,7 +30,7 @@ export type SalesOrderListRow = {
   isUrgent: boolean
   lineCountText: string
   status: SalesOrderStatus
-  // 도착 대기(APPROVED) 행은 옅은 배경, 반려 · 취소 행은 흐린 글자
+  // 도착 대기(APPROVED, RECEIVING) 행은 옅은 배경, 반려 · 취소 행은 흐린 글자
   isAwaitingArrival: boolean
   isMuted: boolean
 }
@@ -56,10 +56,12 @@ export type SalesOrderStatusChip = {
 const DATE_FORMAT = 'YYYY-MM-DD'
 export const SALES_ORDER_DEFAULT_STATUS_PARAM = SALES_ORDER_DEFAULT_STATUSES.join(',')
 
-// '진행 중' KPI · 지연 기준 = 요청 + 승인 (overview activeCount와 같은 기준)
+// '진행 중' KPI · 지연 기준 = 요청 + 승인과 각 처리 중 (overview activeCount와 같은 기준)
 export const SALES_ORDER_ACTIVE_STATUSES: readonly SalesOrderStatus[] = [
   SALES_ORDER_STATUS.REQUESTED,
+  SALES_ORDER_STATUS.APPROVING,
   SALES_ORDER_STATUS.APPROVED,
+  SALES_ORDER_STATUS.RECEIVING,
 ]
 
 function isDate(value: string): boolean {
@@ -108,13 +110,6 @@ export function isSameStatuses(
   return statuses.length === target.length && target.every((status) => statuses.includes(status))
 }
 
-export function isOnlyStatus(
-  statuses: readonly SalesOrderStatus[],
-  status: SalesOrderStatus,
-): boolean {
-  return statuses.length === 1 && statuses[0] === status
-}
-
 export function isSalesOrderSortOption(value: string): boolean {
   return SALES_ORDER_SORT_OPTIONS.some((option) => option.value === value)
 }
@@ -150,7 +145,8 @@ export function toSalesOrderListRow(
     isUrgent: order.isUrgent,
     lineCountText: formatNumber(order.lineCount),
     status: order.status,
-    isAwaitingArrival: order.status === SALES_ORDER_STATUS.APPROVED,
+    isAwaitingArrival:
+      order.status === SALES_ORDER_STATUS.APPROVED || order.status === SALES_ORDER_STATUS.RECEIVING,
     isMuted:
       order.status === SALES_ORDER_STATUS.REJECTED || order.status === SALES_ORDER_STATUS.CANCELED,
   }
