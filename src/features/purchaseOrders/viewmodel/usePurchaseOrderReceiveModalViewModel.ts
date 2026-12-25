@@ -1,7 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import dayjs from 'dayjs'
 import { useForm, useWatch } from 'react-hook-form'
-import { PURCHASE_ORDER_MEMO_MAX_LENGTH } from '@/features/purchaseOrders/model/purchaseOrder.constants'
+import {
+  isPurchaseOrderProcessing,
+  PURCHASE_ORDER_MEMO_MAX_LENGTH,
+} from '@/features/purchaseOrders/model/purchaseOrder.constants'
 import type { PurchaseOrderDetail } from '@/features/purchaseOrders/model/purchaseOrder.types'
 import {
   purchaseOrderReceiveFormSchema,
@@ -70,8 +73,13 @@ export function usePurchaseOrderReceiveModalViewModel({
         },
       },
       {
+        // 응답 코드(202, 200)가 아니라 상태로 판단한다. 처리 중이면 접수만 알리고, 완료는 상세가 알린다
         onSuccess: (received) => {
-          toast.success(`${received.orderNumber} 입고 완료`)
+          toast.success(
+            isPurchaseOrderProcessing(received.status)
+              ? `${received.orderNumber} 입고 요청을 접수했습니다`
+              : `${received.orderNumber} 입고 완료`,
+          )
           onClose()
         },
         onError: (error) => {

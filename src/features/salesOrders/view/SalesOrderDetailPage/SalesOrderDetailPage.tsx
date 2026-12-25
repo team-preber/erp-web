@@ -68,6 +68,17 @@ export function SalesOrderDetailPage() {
         </div>
       </div>
 
+      {vm.processingNotice && (
+        <p className={clsx(styles.statusNotice, styles.processing)} role="status">
+          {vm.processingNotice}
+        </p>
+      )}
+      {vm.stockApplyFailedNotice && (
+        <p className={clsx(styles.statusNotice, styles.failure)} role="alert">
+          {vm.stockApplyFailedNotice}
+        </p>
+      )}
+
       <div className={styles.body}>
         <div className={styles.main}>
           <section className={styles.card} aria-labelledby="so-detail-info">

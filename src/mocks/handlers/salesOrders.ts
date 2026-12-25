@@ -34,12 +34,22 @@ import { API_URL, errorResponse, getRequestUser, ok } from '@/mocks/mockUtils'
 
 const STATUSES: MockSalesOrderStatus[] = [
   'REQUESTED',
+  'APPROVING',
   'APPROVED',
+  'RECEIVING',
   'REJECTED',
   'CANCELED',
   'RECEIVED',
 ]
-const DEFAULT_STATUSES: MockSalesOrderStatus[] = ['REQUESTED', 'APPROVED', 'RECEIVED']
+const DEFAULT_STATUSES: MockSalesOrderStatus[] = [
+  'REQUESTED',
+  'APPROVING',
+  'APPROVED',
+  'RECEIVING',
+  'RECEIVED',
+]
+// 비동기 승인, 도착: 접수(202) 후 재고 반영까지 걸리는 시간
+const PROCESSING_MS = 1500
 const SORT_FIELDS = ['requestedAt', 'desiredArrivalDate', 'urgency'] as const
 const REJECT_REASONS = ['OUT_OF_STOCK', 'POLICY_VIOLATION', 'DUPLICATE_REQUEST', 'OTHER']
 const CANCEL_REASONS = [
@@ -197,6 +207,56 @@ function applyStock(
   })
 }
 
+// --- 비동기 처리 (실서버는 Kafka saga). 시작, 실패에는 이력이 남지 않는다 ---
+
+function startProcessing(order: MockSalesOrder, status: 'APPROVING' | 'RECEIVING') {
+  order.status = status
+  order.version += 1
+}
+
+function revertProcessing(order: MockSalesOrder, status: 'REQUESTED' | 'APPROVED') {
+  order.status = status
+  order.version += 1
+}
+
+function finishApprove(order: MockSalesOrder, user: MockUser) {
+  if (order.status !== 'APPROVING') return
+  const isShort = order.lines.some(
+    (line) => (findStock(line.itemId, order.shippingWarehouseId)?.quantity ?? 0) < line.quantity,
+  )
+  if (isShort) {
+    revertProcessing(order, 'REQUESTED')
+    return
+  }
+  const approvedAt = nowKst()
+  applyStock(order, order.shippingWarehouseId, 'OUTBOUND', user, approvedAt)
+  transition(order, 'APPROVE', 'APPROVED', user, approvedAt)
+  order.approvedByUserId = user.id
+  order.approvedByName = user.name
+  order.approvedAt = approvedAt
+}
+
+function finishReceive(
+  order: MockSalesOrder,
+  user: MockUser,
+  arrivalDate: string,
+  arrivalMemo: string | null,
+) {
+  if (order.status !== 'RECEIVING') return
+  if (findMockWarehouse(order.branchWarehouseId)?.active === false) {
+    revertProcessing(order, 'APPROVED')
+    return
+  }
+  const receivedAt = nowKst()
+  applyStock(order, order.branchWarehouseId, 'INBOUND', user, receivedAt)
+  transition(order, 'RECEIVE', 'RECEIVED', user, receivedAt)
+  order.arrivalDate = arrivalDate
+  order.arrivalMemo = arrivalMemo
+  order.receivedByUserId = user.id
+  order.receivedByName = user.name
+  order.receivedAt = receivedAt
+}
+
 // --- 목록 조건 ---
 
 type ListQuery = {
@@ -319,8 +379,13 @@ export const salesOrderHandlers: AnyHandler[] = [
     )
 
     const recentFrom = addDays(todayKst(), -RECENT_DAYS)
-    const requested = orders.filter((order) => order.status === 'REQUESTED')
-    const approved = orders.filter((order) => order.status === 'APPROVED')
+    // 처리 중은 이전 상태에 합쳐 센다 (요청 = 요청 + 승인 처리 중, 승인 = 승인 + 도착 처리 중)
+    const requested = orders.filter(
+      (order) => order.status === 'REQUESTED' || order.status === 'APPROVING',
+    )
+    const approved = orders.filter(
+      (order) => order.status === 'APPROVED' || order.status === 'RECEIVING',
+    )
     return ok({
       activeCount: requested.length + approved.length,
       requestedCount: requested.length,
@@ -515,7 +580,8 @@ export const salesOrderHandlers: AnyHandler[] = [
     return ok(toSalesOrderSummaryDto(order, user), 201)
   }),
 
-  // API SO-05 승인 = 출고 (ADMIN, HQ_MANAGER). 부분 승인 없음: 한 라인이라도 부족하면 409
+  // API SO-05 승인 = 출고 (ADMIN, HQ_MANAGER). 비동기: 202 APPROVING으로 접수하고 잠시 뒤 재고를 반영한다
+  // 부분 승인 없음: 한 라인이라도 부족하면 REQUESTED로 되돌린다 (사유는 내려가지 않는다)
   http.post(`${API_URL}/sales-orders/:salesOrderId/approve`, async ({ request, params }) => {
     await delay()
     const user = authorize(request)
@@ -527,33 +593,9 @@ export const salesOrderHandlers: AnyHandler[] = [
     const invalid = checkTransition(order, body.version, 'REQUESTED')
     if (invalid) return invalid
 
-    const shortages = order.lines.flatMap((line, index): FieldError[] => {
-      const available = findStock(line.itemId, order.shippingWarehouseId)?.quantity ?? 0
-      return available >= line.quantity
-        ? []
-        : [
-            {
-              field: `lines[${index}].quantity`,
-              message: `요청 ${line.quantity} · 가용 ${available}`,
-            },
-          ]
-    })
-    if (shortages.length > 0) {
-      return errorResponse(
-        409,
-        'INSUFFICIENT_STOCK',
-        '출고 창고의 가용 재고가 부족한 부품이 있습니다',
-        shortages,
-      )
-    }
-
-    const approvedAt = nowKst()
-    applyStock(order, order.shippingWarehouseId, 'OUTBOUND', user, approvedAt)
-    transition(order, 'APPROVE', 'APPROVED', user, approvedAt)
-    order.approvedByUserId = user.id
-    order.approvedByName = user.name
-    order.approvedAt = approvedAt
-    return ok(toSalesOrderSummaryDto(order, user))
+    startProcessing(order, 'APPROVING')
+    setTimeout(() => finishApprove(order, user), PROCESSING_MS)
+    return ok(toSalesOrderSummaryDto(order, user), 202)
   }),
 
   // API SO-06 반려 (ADMIN, HQ_MANAGER). 재고 변동 없음
@@ -597,6 +639,7 @@ export const salesOrderHandlers: AnyHandler[] = [
   }),
 
   // API SO-08 도착 확인 (지점, 자기 지점). 도착 수량 = 승인 수량 전량
+  // 비동기: 202 RECEIVING으로 접수하고 잠시 뒤 지점 재고를 반영한다 (지점 창고가 비활성이면 APPROVED로 되돌림)
   http.post(`${API_URL}/sales-orders/:salesOrderId/receive`, async ({ request, params }) => {
     await delay()
     const user = authorize(request)
@@ -622,14 +665,8 @@ export const salesOrderHandlers: AnyHandler[] = [
       return invalidInput([{ field: 'arrivalMemo', message: '메모는 500자 이내로 입력해 주세요' }])
     }
 
-    const receivedAt = nowKst()
-    applyStock(order, order.branchWarehouseId, 'INBOUND', user, receivedAt)
-    transition(order, 'RECEIVE', 'RECEIVED', user, receivedAt)
-    order.arrivalDate = arrivalDate
-    order.arrivalMemo = arrivalMemo
-    order.receivedByUserId = user.id
-    order.receivedByName = user.name
-    order.receivedAt = receivedAt
-    return ok(toSalesOrderSummaryDto(order, user))
+    startProcessing(order, 'RECEIVING')
+    setTimeout(() => finishReceive(order, user, arrivalDate, arrivalMemo), PROCESSING_MS)
+    return ok(toSalesOrderSummaryDto(order, user), 202)
   }),
 ]

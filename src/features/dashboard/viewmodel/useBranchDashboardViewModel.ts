@@ -15,7 +15,7 @@ import {
 } from '@/features/dashboard/model/dashboardQueries'
 import {
   SALES_ORDER_ACTIVE_STATUSES,
-  SALES_ORDER_STATUS,
+  SALES_ORDER_APPROVED_GROUP,
   useSalesOrderList,
   useSalesOrderOverview,
   widestSalesOrderRange,
@@ -211,7 +211,8 @@ export function useBranchDashboardViewModel() {
       valueText: countText(overview?.approvedCount),
       unit: '건',
       href: withQuery(ROUTES.branchOrders, {
-        status: SALES_ORDER_STATUS.APPROVED,
+        // 서버가 도착 처리 중을 도착 대기에 합쳐 센다
+        status: SALES_ORDER_APPROVED_GROUP.join(','),
         ...orderRangeQuery,
       }),
       linkText: '도착 대기 보기',

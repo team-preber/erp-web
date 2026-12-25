@@ -2,7 +2,9 @@ import dayjs from 'dayjs'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import {
+  isPurchaseOrderProcessing,
   PURCHASE_ORDER_HISTORY_LABEL,
+  PURCHASE_ORDER_RECEIPT_REJECTED_LABEL,
   PURCHASE_ORDER_SOON_DAYS,
   PURCHASE_ORDER_STATUS,
   PURCHASE_ORDER_STEP_LABEL,
@@ -11,10 +13,12 @@ import {
 import type {
   PurchaseOrderActor,
   PurchaseOrderDetail,
+  PurchaseOrderHistory,
 } from '@/features/purchaseOrders/model/purchaseOrder.types'
 import {
   useConfirmPurchaseOrder,
   usePurchaseOrderDetail,
+  usePurchaseOrderReceiptSettled,
 } from '@/features/purchaseOrders/model/purchaseOrderQueries'
 import { isApiError } from '@/shared/api/apiError'
 import { ROLE_LABEL } from '@/shared/auth/permissions'
@@ -52,7 +56,7 @@ export type PurchaseOrderHistoryRow = {
   label: string
   atText: string
   byText: string
-  // 취소 이력에만 사유 카드
+  // 취소, 입고 거절 이력에만 사유 카드
   memo: string
 }
 
@@ -77,7 +81,9 @@ function toEtaSub(order: PurchaseOrderDetail, today: string): { text: string; is
   const diff = dayjs(order.expectedArrivalDate).diff(dayjs(today), 'day')
   if (order.isOverdue) return { text: `지연 D+${Math.abs(diff)}`, isLate: true }
   const isOpen =
-    order.status === PURCHASE_ORDER_STATUS.DRAFT || order.status === PURCHASE_ORDER_STATUS.CONFIRMED
+    order.status === PURCHASE_ORDER_STATUS.DRAFT ||
+    order.status === PURCHASE_ORDER_STATUS.CONFIRMED ||
+    order.status === PURCHASE_ORDER_STATUS.RECEIVING
   if (isOpen && diff >= 0 && diff <= PURCHASE_ORDER_SOON_DAYS) {
     return { text: diff === 0 ? 'D-Day' : `D-${diff}`, isLate: false }
   }
@@ -145,6 +151,33 @@ function toReceiptMemo(order: PurchaseOrderDetail): { text: string; isEmpty: boo
   return { text: order.receiptMemo, isEmpty: false }
 }
 
+// 변경 이력 (최신순). RECEIVING 바로 다음(더 최근)의 CONFIRMED는 확정이 아니라 입고 거절이다
+// 거절 사유는 서버가 마지막 거절 사유만 주므로 가장 최근 거절에만 붙인다
+function toHistoryRows(order: PurchaseOrderDetail): PurchaseOrderHistoryRow[] {
+  const isRejection = (history: PurchaseOrderHistory, index: number) =>
+    history.status === PURCHASE_ORDER_STATUS.CONFIRMED &&
+    order.histories[index + 1]?.status === PURCHASE_ORDER_STATUS.RECEIVING
+  const latestRejectionIndex = order.histories.findIndex(isRejection)
+  return order.histories.map((history, index): PurchaseOrderHistoryRow => {
+    const isRejected = isRejection(history, index)
+    return {
+      key: history.id,
+      status: history.status,
+      label: isRejected
+        ? PURCHASE_ORDER_RECEIPT_REJECTED_LABEL
+        : PURCHASE_ORDER_HISTORY_LABEL[history.status],
+      atText: formatDateTime(history.createdAt),
+      byText: toActorText(history.actor),
+      memo:
+        history.status === PURCHASE_ORDER_STATUS.CANCELED
+          ? (order.cancelReason ?? '')
+          : isRejected && index === latestRejectionIndex
+            ? (order.receiptFailureReason ?? '')
+            : '',
+    }
+  })
+}
+
 export function usePurchaseOrderDetailViewModel() {
   // 1. 훅
   const navigate = useNavigate()
@@ -160,12 +193,25 @@ export function usePurchaseOrderDetailViewModel() {
   const detail = usePurchaseOrderDetail(purchaseOrderId)
   const confirmOrder = useConfirmPurchaseOrder()
 
+  // 입고 처리 중이던 주문이 끝나면 결과를 알린다 (목록, 재고 갱신은 Query 훅에서)
+  usePurchaseOrderReceiptSettled(detail.data, (settled, isReceived) => {
+    if (isReceived) {
+      toast.success(`${settled.orderNumber} 입고 완료`)
+      return
+    }
+    const reason = settled.receiptFailureReason
+    toast.error(`${settled.orderNumber} 입고가 거절되었습니다${reason ? `. ${reason}` : ''}`)
+  })
+
   // 2. 계산값
   const order = detail.data
   const today = dayjs().format('YYYY-MM-DD')
   const status = order?.status
   const isDraft = status === PURCHASE_ORDER_STATUS.DRAFT
   const isConfirmed = status === PURCHASE_ORDER_STATUS.CONFIRMED
+  const isProcessing = status !== undefined && isPurchaseOrderProcessing(status)
+  // 입고가 거절돼 확정으로 돌아온 주문 (다시 입고 처리할 수 있다)
+  const receiptFailureReason = isConfirmed ? (order?.receiptFailureReason ?? '') : ''
   const isNotFound =
     purchaseOrderId === 0 || (isApiError(detail.error) && detail.error.status === 404)
   const receiptMemo = order ? toReceiptMemo(order) : { text: '', isEmpty: true }
@@ -220,10 +266,18 @@ export function usePurchaseOrderDetailViewModel() {
     // 상단
     orderNumber: order?.orderNumber ?? '',
     status,
-    // DRAFT: 확정,취소 / CONFIRMED: 입고 처리,취소 / 그 외: 없음
+    // DRAFT: 확정,취소 / CONFIRMED: 입고 처리,취소 / 그 외(입고 처리 중 포함): 없음
     canConfirmAction: isDraft && canConfirm,
     canReceiveAction: isConfirmed && canReceive,
     canCancelAction: (isDraft || isConfirmed) && canCancel,
+
+    // 처리 중이면 자동으로 다시 조회한다는 안내, 입고가 거절됐으면 사유
+    processingNotice: isProcessing
+      ? '입고를 처리하고 있습니다. 재고 반영이 끝나면 화면이 자동으로 바뀝니다.'
+      : '',
+    receiptFailureNotice: receiptFailureReason
+      ? `입고가 거절되었습니다. ${receiptFailureReason}`
+      : '',
 
     // 주문 정보
     lastUpdatedText: order ? formatDateTime(order.updatedAt) : '',
@@ -242,14 +296,7 @@ export function usePurchaseOrderDetailViewModel() {
     isReceiptMemoEmpty: receiptMemo.isEmpty,
 
     // 변경 이력 (최신순)
-    historyRows: (order?.histories ?? []).map((history): PurchaseOrderHistoryRow => ({
-      key: history.id,
-      status: history.status,
-      label: PURCHASE_ORDER_HISTORY_LABEL[history.status],
-      atText: formatDateTime(history.createdAt),
-      byText: toActorText(history.actor),
-      memo: history.status === PURCHASE_ORDER_STATUS.CANCELED ? (order?.cancelReason ?? '') : '',
-    })),
+    historyRows: order ? toHistoryRows(order) : [],
 
     // 확인 창,모달
     dialog,

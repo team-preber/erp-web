@@ -179,7 +179,7 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
       label: '도착 예정 구매',
       unit: '건',
       linkText: '도착 예정 보기',
-      href: `${ROUTES.purchaseOrders}?status=CONFIRMED`,
+      href: `${ROUTES.purchaseOrders}?status=CONFIRMED,RECEIVING`,
       flagTone: flagIf(poOverdue, 'danger'),
       extraText: poOverdue ? `지연 ${formatNumber(poOverdue)}건` : '',
     }),
@@ -187,14 +187,14 @@ function toKpiCards(overview: DashboardOverview | undefined, today: dayjs.Dayjs)
       label: '승인 대기 발주',
       unit: '건',
       linkText: '승인 대기 보기',
-      href: `${ROUTES.salesOrders}?status=REQUESTED`,
+      href: `${ROUTES.salesOrders}?status=REQUESTED,APPROVING`,
       flagTone: flagIf(value('soRequestedCount'), 'warning'),
     }),
     card('soApprovedCount', {
       label: '도착 대기 발주',
       unit: '건',
       linkText: '도착 대기 보기',
-      href: `${ROUTES.salesOrders}?status=APPROVED`,
+      href: `${ROUTES.salesOrders}?status=APPROVED,RECEIVING`,
       flagTone: null,
     }),
   ]
@@ -306,7 +306,7 @@ export function useHqDashboardViewModel() {
     pendingEmptyText: PENDING_EMPTY_TEXT[pendingType],
     pendingAllHref:
       pendingType === 'REQUESTED'
-        ? `${ROUTES.salesOrders}?status=REQUESTED`
+        ? `${ROUTES.salesOrders}?status=REQUESTED,APPROVING`
         : `${ROUTES.salesOrders}?status=APPROVED&overdue=true`,
     isPendingLoading: pending.isPending,
     isPendingError: pending.isError && !pending.data,

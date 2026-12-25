@@ -67,13 +67,14 @@ function toDetailDto(vendor: MockVendor) {
     summary: {
       totalOrderCount: orders.length,
       totalTransactionAmount: orders
-        .filter((order) => order.status === 'CONFIRMED' || order.status === 'RECEIVED')
+        .filter((order) => ['CONFIRMED', 'RECEIVING', 'RECEIVED'].includes(order.status))
         .reduce((sum, order) => sum + orderAmount(order), 0),
-      inProgressOrderCount: countOf('DRAFT') + countOf('CONFIRMED'),
+      inProgressOrderCount: countOf('DRAFT') + countOf('CONFIRMED') + countOf('RECEIVING'),
       lastConfirmedAt,
       statusCounts: {
         draft: countOf('DRAFT'),
         confirmed: countOf('CONFIRMED'),
+        receiving: countOf('RECEIVING'),
         received: countOf('RECEIVED'),
         canceled: countOf('CANCELED'),
       },
@@ -105,7 +106,7 @@ function compareByConfirmedAt(a: MockPurchaseOrder, b: MockPurchaseOrder): numbe
   return b.confirmedAt.localeCompare(a.confirmedAt) || b.id - a.id
 }
 
-const PURCHASE_ORDER_STATUSES = ['DRAFT', 'CONFIRMED', 'RECEIVED', 'CANCELED'] as const
+const PURCHASE_ORDER_STATUSES = ['DRAFT', 'CONFIRMED', 'RECEIVING', 'RECEIVED', 'CANCELED'] as const
 
 // 최근 확정 시각이 없는 공급사는 방향과 상관없이 항상 뒤로, 동률이면 id 오름차순
 function compareVendors(field: SortField, direction: 'asc' | 'desc') {

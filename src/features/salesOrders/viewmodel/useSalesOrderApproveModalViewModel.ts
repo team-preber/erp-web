@@ -1,5 +1,8 @@
 import { useState } from 'react'
-import { SALES_ORDER_ERROR_CODE } from '@/features/salesOrders/model/salesOrder.constants'
+import {
+  isSalesOrderProcessing,
+  SALES_ORDER_ERROR_CODE,
+} from '@/features/salesOrders/model/salesOrder.constants'
 import type { SalesOrderDetail } from '@/features/salesOrders/model/salesOrder.types'
 import { useApproveSalesOrder } from '@/features/salesOrders/model/salesOrderQueries'
 import { isApiError } from '@/shared/api/apiError'
@@ -39,8 +42,13 @@ export function useSalesOrderApproveModalViewModel({
     approveOrder.mutate(
       { salesOrderId: order.id, request: { version: order.version } },
       {
+        // 응답 코드가 아니라 상태로 판단한다. 처리 중이면 접수만 알리고, 완료와 실패는 상세가 알린다
         onSuccess: (summary) => {
-          toast.success(`${summary.orderNumber} 승인 완료, 출고 창고 재고를 차감했습니다`)
+          toast.success(
+            isSalesOrderProcessing(summary.status)
+              ? `${summary.orderNumber} 승인 요청을 접수했습니다`
+              : `${summary.orderNumber} 승인 완료, 출고 창고 재고를 차감했습니다`,
+          )
           onClose()
         },
         onError: (error) => {

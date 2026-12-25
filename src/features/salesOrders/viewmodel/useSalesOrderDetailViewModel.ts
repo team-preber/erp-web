@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import { useState } from 'react'
 import { useLocation, useParams } from 'react-router'
 import {
+  isSalesOrderProcessing,
   SALES_ORDER_ACTION,
   SALES_ORDER_LINE_STATE_LABEL,
   SALES_ORDER_REASON_LABEL,
@@ -13,7 +14,10 @@ import type {
   SalesOrderDetail,
   SalesOrderHistory,
 } from '@/features/salesOrders/model/salesOrder.types'
-import { useSalesOrderDetail } from '@/features/salesOrders/model/salesOrderQueries'
+import {
+  useSalesOrderDetail,
+  useSalesOrderProcessingSettled,
+} from '@/features/salesOrders/model/salesOrderQueries'
 import { useCurrentStocks } from '@/features/stocks/model/stockQueries'
 import { isApiError } from '@/shared/api/apiError'
 import { useAuthStore } from '@/shared/auth/authStore'
@@ -23,6 +27,7 @@ import { ROUTES } from '@/shared/constants/routes'
 import { readBackTo } from '@/shared/lib/navigation/backTo'
 import { formatDateTime } from '@/shared/lib/format/date'
 import { formatNumber } from '@/shared/lib/format/number'
+import { toast } from '@/shared/ui'
 
 // 상세에서 여는 모달. 취소 = 지점 · 본사 공용, 승인 · 반려 = 본사
 export type SalesOrderDialog = 'cancel' | 'approve' | 'reject' | null
@@ -133,7 +138,9 @@ function toArrivalSub(order: SalesOrderDetail, today: string): { text: string; i
   }
   if (order.isOverdue) return { text: `지연 D+${order.overdueDays}`, isDanger: true }
   const isOpen =
-    order.status === SALES_ORDER_STATUS.REQUESTED || order.status === SALES_ORDER_STATUS.APPROVED
+    order.status === SALES_ORDER_STATUS.REQUESTED ||
+    order.status === SALES_ORDER_STATUS.APPROVED ||
+    isSalesOrderProcessing(order.status)
   const diff = dayjs(order.desiredArrivalDate).diff(dayjs(today), 'day')
   if (isOpen && diff >= 0) return { text: diff === 0 ? 'D-Day' : `D-${diff}`, isDanger: false }
   return { text: '', isDanger: false }
@@ -199,6 +206,13 @@ function toHistoryRow(history: SalesOrderHistory, order: SalesOrderDetail): Sale
   }
 }
 
+const STOCK_APPLY_FAILED_TEXT = '재고를 반영하지 못했습니다. 재고를 확인하고 다시 시도해 주세요'
+
+const PROCESSING_NOTICE: Partial<Record<SalesOrderStatus, string>> = {
+  APPROVING: '승인을 처리하고 있습니다. 출고 창고 재고 반영이 끝나면 화면이 자동으로 바뀝니다.',
+  RECEIVING: '도착 확인을 처리하고 있습니다. 재고 반영이 끝나면 화면이 자동으로 바뀝니다.',
+}
+
 export function useSalesOrderDetailViewModel() {
   // 1. 훅
   const { salesOrderId: idParam = '' } = useParams()
@@ -211,6 +225,23 @@ export function useSalesOrderDetailViewModel() {
   const [dialog, setDialog] = useState<SalesOrderDialog>(null)
   const detail = useSalesOrderDetail(salesOrderId)
   const order = detail.data
+  // 처리 중이던 주문이 이전 상태로 돌아간 경우 (서버가 사유를 주지 않아 고정 문구)
+  const [failedOrderId, setFailedOrderId] = useState(0)
+
+  // 처리 중이던 주문이 끝나면 결과를 알린다 (목록, 재고 갱신은 Query 훅에서)
+  useSalesOrderProcessingSettled(order, (settled, from, isSucceeded) => {
+    if (!isSucceeded) {
+      setFailedOrderId(settled.id)
+      toast.error(`${settled.orderNumber} ${STOCK_APPLY_FAILED_TEXT}`)
+      return
+    }
+    setFailedOrderId(0)
+    toast.success(
+      from === SALES_ORDER_STATUS.APPROVING
+        ? `${settled.orderNumber} 승인 완료, 출고 창고 재고를 차감했습니다`
+        : `${settled.orderNumber} 도착 확인을 완료했습니다`,
+    )
+  })
 
   // 본사가 승인 대기 주문을 볼 때만 출고 창고 가용 재고(= 현재고, 예약 없음)를 라인마다 조회한다
   const isStockCheck = !isBranch && order?.status === SALES_ORDER_STATUS.REQUESTED
@@ -249,8 +280,14 @@ export function useSalesOrderDetailViewModel() {
     : []
   const canApprove = order?.actions.includes(SALES_ORDER_ACTION.APPROVE) ?? false
   const arrivalMemo = order ? toArrivalMemo(order) : { text: '', isEmpty: true }
+  // 도착 처리 중도 이미 출고된 주문이다
   const isShipped =
-    order?.status === SALES_ORDER_STATUS.APPROVED || order?.status === SALES_ORDER_STATUS.RECEIVED
+    order?.status === SALES_ORDER_STATUS.APPROVED ||
+    order?.status === SALES_ORDER_STATUS.RECEIVING ||
+    order?.status === SALES_ORDER_STATUS.RECEIVED
+  const processingNotice = order ? (PROCESSING_NOTICE[order.status] ?? '') : ''
+  const isStockApplyFailed =
+    order !== undefined && failedOrderId === order.id && !isSalesOrderProcessing(order.status)
 
   // 3. 동작
   const pressAction = (action: SalesOrderAction) => {
@@ -344,6 +381,9 @@ export function useSalesOrderDetailViewModel() {
     // 상단 안내: 승인할 수 있는 사람에게만 (조회 전용 HQ_STAFF는 표만 본다)
     approveBlockedNotice:
       canApprove && shortLineCount > 0 ? '가용 재고 부족 라인이 있어 승인할 수 없습니다' : '',
+    // 처리 중이면 자동 갱신 안내, 처리에 실패해 돌아왔으면 재시도 안내
+    processingNotice,
+    stockApplyFailedNotice: isStockApplyFailed ? STOCK_APPLY_FAILED_TEXT : '',
     requestMemoText: order?.requestMemo || '메모 없음',
     isRequestMemoEmpty: !order?.requestMemo,
     arrivalMemoText: arrivalMemo.text,
