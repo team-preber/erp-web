@@ -23,7 +23,7 @@ function toPurchaseOrderSummary(dto: PurchaseOrderSummaryDto): PurchaseOrderSumm
     id: dto.id,
     orderNumber: dto.orderNumber,
     vendorName: dto.vendorName,
-    warehouseName: dto.warehouseName,
+    warehouseName: dto.warehouseName ?? '',
     status: dto.status,
     expectedArrivalDate: dto.expectedArrivalDate,
     lineCount: dto.lineCount,
@@ -49,6 +49,7 @@ function toPurchaseOrderDetail(dto: PurchaseOrderDetailDto): PurchaseOrderDetail
     confirmedAt: dto.confirmedAt,
     receiptDate: dto.receiptDate,
     receiptMemo: dto.receiptMemo,
+    receiptFailureReason: dto.receiptFailureReason ?? null,
     cancelReason: dto.cancelReason,
     lines: dto.lines.map((line) => ({
       lineNumber: line.lineNumber,

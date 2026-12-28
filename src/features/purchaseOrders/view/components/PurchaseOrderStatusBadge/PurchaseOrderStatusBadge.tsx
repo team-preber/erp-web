@@ -9,7 +9,7 @@ type PurchaseOrderStatusBadgeProps = {
   status: PurchaseOrderStatus
 }
 
-// 한글 상태 이름: 제출 점선, 승인 파랑, 수령 초록, 취소 회색 취소선
+// 한글 상태 이름: 제출 점선, 승인 파랑, 입고 처리 중 초록 점선, 수령 초록, 취소 회색 취소선
 export function PurchaseOrderStatusBadge({ status }: PurchaseOrderStatusBadgeProps) {
   return (
     <span className={clsx(styles.badge, styles[status])}>

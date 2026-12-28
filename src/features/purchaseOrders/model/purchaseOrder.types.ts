@@ -12,7 +12,8 @@ export type PurchaseOrderSummaryDto = {
   vendorName: string
   warehouseId: number
   warehouseCode: string
-  warehouseName: string
+  // Inventory에서 창고를 찾지 못하거나 입고 접수(202) 응답이면 null
+  warehouseName: string | null
   status: PurchaseOrderStatus
   expectedArrivalDate: string
   lineCount: number
@@ -94,7 +95,7 @@ export type PurchaseOrderLineDto = {
 
 export type PurchaseOrderHistoryDto = {
   id: number
-  // 이 이력으로 바뀐 상태 (DRAFT=등록, CONFIRMED=확정, RECEIVED=입고, CANCELED=취소)
+  // 이 이력으로 바뀐 상태 (DRAFT=등록, CONFIRMED=확정 또는 입고 거절, RECEIVING=입고 접수, RECEIVED=입고, CANCELED=취소)
   newStatus: PurchaseOrderStatus
   actorUserId: number
   actorName: string
@@ -122,6 +123,8 @@ export type PurchaseOrderDetailDto = PurchaseOrderSummaryDto & {
   canceledAt: string | null
   receiptDate: string | null
   receiptMemo: string | null
+  // 마지막 입고가 거절된 사유 (거절된 적이 없거나 다시 접수하면 null)
+  receiptFailureReason: string | null
   cancelReason: string | null
   lines: PurchaseOrderLineDto[]
   histories: PurchaseOrderHistoryDto[]
@@ -169,6 +172,7 @@ export type PurchaseOrderDetail = PurchaseOrderSummary & {
   confirmedAt: string | null
   receiptDate: string | null
   receiptMemo: string | null
+  receiptFailureReason: string | null
   cancelReason: string | null
   lines: PurchaseOrderLine[]
   histories: PurchaseOrderHistory[]

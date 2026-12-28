@@ -260,6 +260,25 @@
   color: var(--color-danger);
 }
 
+/* 입고 처리 중 안내, 입고 거절 사유 */
+.statusNotice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.processing {
+  background: var(--color-info-subtle);
+  color: var(--color-info);
+}
+
+.failure {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
 .stockNotice {
   padding: var(--space-2) var(--space-4);
   background: var(--color-danger-subtle);

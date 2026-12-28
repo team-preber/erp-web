@@ -5,6 +5,7 @@ export { BranchSalesOrderCreatePage } from './view/BranchSalesOrderCreatePage/Br
 export { BranchSalesOrderReceivePage } from './view/BranchSalesOrderReceivePage/BranchSalesOrderReceivePage'
 export { useSalesOrderList, useSalesOrderOverview } from './model/salesOrderQueries'
 export {
+  SALES_ORDER_APPROVED_GROUP,
   SALES_ORDER_STATUS,
   SALES_ORDER_STATUS_LABEL,
   SALES_ORDER_DEFAULT_SORT,

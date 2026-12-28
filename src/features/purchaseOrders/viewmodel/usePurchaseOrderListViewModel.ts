@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import {
+  PURCHASE_ORDER_CONFIRMED_GROUP,
   PURCHASE_ORDER_DEFAULT_DAYS,
   PURCHASE_ORDER_DEFAULT_SORT,
   PURCHASE_ORDER_DEFAULT_STATUSES,
@@ -104,6 +105,14 @@ function isOnly(statuses: readonly PurchaseOrderStatus[], status: PurchaseOrderS
   return statuses.length === 1 && statuses[0] === status
 }
 
+// 순서와 상관없이 같은 상태 묶음인지
+function isSameStatuses(
+  statuses: readonly PurchaseOrderStatus[],
+  group: readonly PurchaseOrderStatus[],
+): boolean {
+  return statuses.length === group.length && group.every((status) => statuses.includes(status))
+}
+
 function toId(value: string): number | undefined {
   return /^\d+$/.test(value) ? Number(value) : undefined
 }
@@ -128,7 +137,9 @@ function toEtaBadge(order: PurchaseOrderSummary, today: string): PurchaseOrderLi
   const diff = dayjs(order.expectedArrivalDate).diff(dayjs(today), 'day')
   if (order.isOverdue) return { text: `D+${Math.abs(diff)}`, isLate: true }
   const isOpen =
-    order.status === PURCHASE_ORDER_STATUS.DRAFT || order.status === PURCHASE_ORDER_STATUS.CONFIRMED
+    order.status === PURCHASE_ORDER_STATUS.DRAFT ||
+    order.status === PURCHASE_ORDER_STATUS.CONFIRMED ||
+    order.status === PURCHASE_ORDER_STATUS.RECEIVING
   if (!isOpen || diff < 0 || diff > PURCHASE_ORDER_SOON_DAYS) return null
   return { text: diff === 0 ? 'D-Day' : `D-${diff}`, isLate: false }
 }
@@ -251,7 +262,8 @@ export function usePurchaseOrderListViewModel() {
   const counts = isRangeReversed ? undefined : overview.data
   const kpiValue = (value: number | undefined) => (value === undefined ? '-' : formatNumber(value))
   const isDraftOnly = isOnly(statuses, PURCHASE_ORDER_STATUS.DRAFT) && !isOverdueOnly
-  const isConfirmedOnly = isOnly(statuses, PURCHASE_ORDER_STATUS.CONFIRMED) && !isOverdueOnly
+  // 입고 대기 카드는 서버가 입고 처리 중을 합쳐 세므로 필터도 확정 + 입고 처리 중
+  const isConfirmedOnly = isSameStatuses(statuses, PURCHASE_ORDER_CONFIRMED_GROUP) && !isOverdueOnly
   const kpiCards: PurchaseOrderKpiCard[] = [
     {
       key: 'total',
@@ -318,7 +330,7 @@ export function usePurchaseOrderListViewModel() {
       else if (key === 'draft')
         changeStatuses(isDraftOnly ? defaults : [PURCHASE_ORDER_STATUS.DRAFT], false)
       else if (key === 'confirmed')
-        changeStatuses(isConfirmedOnly ? defaults : [PURCHASE_ORDER_STATUS.CONFIRMED], false)
+        changeStatuses(isConfirmedOnly ? defaults : PURCHASE_ORDER_CONFIRMED_GROUP, false)
       else
         changeStatuses(isOverdueOnly ? defaults : [PURCHASE_ORDER_STATUS.CONFIRMED], !isOverdueOnly)
     },

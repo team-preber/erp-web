@@ -1,5 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  isPurchaseOrderProcessing,
+  PURCHASE_ORDER_STATUS,
+  type PurchaseOrderStatus,
+} from '@/features/purchaseOrders/model/purchaseOrder.constants'
 import type {
+  PurchaseOrderDetail,
   PurchaseOrderCancelRequest,
   PurchaseOrderCreateRequest,
   PurchaseOrderListRequest,
@@ -10,6 +16,7 @@ import { purchaseOrderKeys } from '@/features/purchaseOrders/model/purchaseOrder
 import { purchaseOrderRepository } from '@/features/purchaseOrders/model/purchaseOrderRepository'
 import { stockKeys } from '@/features/stocks/model/stockKeys'
 import { vendorKeys } from '@/features/vendors/model/vendorKeys'
+import { PROCESSING_REFETCH_MS, useProcessingSettled } from '@/shared/hooks/useProcessingSettled'
 
 // 구매 주문 목록
 export function usePurchaseOrderList(request: PurchaseOrderListRequest, isEnabled: boolean) {
@@ -18,6 +25,11 @@ export function usePurchaseOrderList(request: PurchaseOrderListRequest, isEnable
     queryFn: ({ signal }) => purchaseOrderRepository.getList(request, signal),
     placeholderData: keepPreviousData,
     enabled: isEnabled,
+    // 입고 처리 중인 행이 있으면 끝날 때까지 다시 받는다
+    refetchInterval: (query) =>
+      query.state.data?.orders.some((order) => isPurchaseOrderProcessing(order.status))
+        ? PROCESSING_REFETCH_MS
+        : false,
   })
 }
 
@@ -34,11 +46,35 @@ export function usePurchaseOrderOverview(
   })
 }
 
-// 구매 주문 상세
+// 구매 주문 상세. 입고 처리 중이면 서버가 끝낼 때까지 2초마다 다시 받는다
 export function usePurchaseOrderDetail(purchaseOrderId: number) {
   return useQuery({
     queryKey: purchaseOrderKeys.detail(purchaseOrderId),
     queryFn: ({ signal }) => purchaseOrderRepository.getDetail(purchaseOrderId, signal),
+    refetchInterval: (query) => {
+      const status = query.state.data?.status
+      return status && isPurchaseOrderProcessing(status) ? PROCESSING_REFETCH_MS : false
+    },
+  })
+}
+
+// 입고 처리 중이던 상세가 끝나면(입고 완료 또는 거절) 목록, KPI, 재고, 공급사를 다시 받고 결과를 알린다
+export function usePurchaseOrderReceiptSettled(
+  order: PurchaseOrderDetail | undefined,
+  onSettled: (order: PurchaseOrderDetail, isReceived: boolean) => void,
+) {
+  const queryClient = useQueryClient()
+  useProcessingSettled<PurchaseOrderStatus>({
+    key: order?.id,
+    status: order?.status,
+    isProcessing: isPurchaseOrderProcessing,
+    onSettled: (_from, to) => {
+      void queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.lists() })
+      void queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.overviews() })
+      void queryClient.invalidateQueries({ queryKey: stockKeys.all })
+      void queryClient.invalidateQueries({ queryKey: vendorKeys.all })
+      if (order) onSettled(order, to === PURCHASE_ORDER_STATUS.RECEIVED)
+    },
   })
 }
 
@@ -57,7 +93,9 @@ export function useConfirmPurchaseOrder() {
   })
 }
 
-// 입고처리 -> 구매 주문과 재고(조회,이력) 캐시를 다시 받는다
+// 입고처리. 서버가 바로 끝내면(200 RECEIVED) 구매 주문, 재고, 공급사를 다시 받는다
+// 비동기 접수(202 RECEIVING)면 상세를 처리 중으로 바꿔 자동 갱신을 시작하고, 재고는 끝난 뒤에 받는다
+// 202 응답의 창고명, 현재고는 비어 있어 화면에 쓰지 않고 상세를 다시 받는다
 export function useReceivePurchaseOrder() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -68,12 +106,23 @@ export function useReceivePurchaseOrder() {
       purchaseOrderId: number
       request: PurchaseOrderReceiveRequest
     }) => purchaseOrderRepository.receive(purchaseOrderId, request),
-    onSuccess: () =>
-      Promise.all([
+    onSuccess: (result, { purchaseOrderId }) => {
+      if (isPurchaseOrderProcessing(result.status)) {
+        queryClient.setQueryData<PurchaseOrderDetail>(
+          purchaseOrderKeys.detail(purchaseOrderId),
+          (old) => old && { ...old, status: result.status },
+        )
+        return Promise.all([
+          queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
+          queryClient.invalidateQueries({ queryKey: vendorKeys.all }),
+        ])
+      }
+      return Promise.all([
         queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all }),
         queryClient.invalidateQueries({ queryKey: stockKeys.all }),
         queryClient.invalidateQueries({ queryKey: vendorKeys.all }),
-      ]),
+      ])
+    },
     meta: { skipErrorToast: true },
   })
 }

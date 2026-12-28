@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import {
   SALES_ORDER_DEFAULT_SORT,
   SALES_ORDER_SORT_OPTIONS,
-  SALES_ORDER_STATUS,
+  SALES_ORDER_APPROVED_GROUP,
+  SALES_ORDER_REQUESTED_GROUP,
   SALES_ORDER_STATUS_LABEL,
   SALES_ORDER_STATUSES,
   type SalesOrderStatus,
@@ -16,7 +17,6 @@ import {
   SALES_ORDER_ACTIVE_STATUSES,
   SALES_ORDER_DEFAULT_STATUS_PARAM,
   defaultSalesOrderRange,
-  isOnlyStatus,
   isSameStatuses,
   isSalesOrderSortOption,
   kpiValueText,
@@ -86,8 +86,9 @@ export function useBranchSalesOrderListViewModel() {
   const isEmpty = !orderList.isPending && !orderList.isError && totalElements === 0
 
   const counts = overview.data
-  const isRequestedOnly = isOnlyStatus(statuses, SALES_ORDER_STATUS.REQUESTED) && !isOverdueOnly
-  const isApprovedOnly = isOnlyStatus(statuses, SALES_ORDER_STATUS.APPROVED) && !isOverdueOnly
+  // 요청, 승인 카드는 서버가 처리 중을 합쳐 세므로 필터도 처리 중을 함께 켠다
+  const isRequestedOnly = isSameStatuses(statuses, SALES_ORDER_REQUESTED_GROUP) && !isOverdueOnly
+  const isApprovedOnly = isSameStatuses(statuses, SALES_ORDER_APPROVED_GROUP) && !isOverdueOnly
   const isActiveOnly = isSameStatuses(statuses, SALES_ORDER_ACTIVE_STATUSES) && !isOverdueOnly
   const kpiCards: SalesOrderKpiCard[] = [
     {
@@ -169,9 +170,9 @@ export function useBranchSalesOrderListViewModel() {
         else showKpiStatuses(SALES_ORDER_ACTIVE_STATUSES)
       } else if (key === 'requested') {
         if (isRequestedOnly) clearKpi()
-        else showKpiStatuses([SALES_ORDER_STATUS.REQUESTED])
+        else showKpiStatuses(SALES_ORDER_REQUESTED_GROUP)
       } else if (isApprovedOnly) clearKpi()
-      else showKpiStatuses([SALES_ORDER_STATUS.APPROVED])
+      else showKpiStatuses(SALES_ORDER_APPROVED_GROUP)
     },
 
     // 검색 (검색 버튼 · Enter로 적용)

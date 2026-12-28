@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router'
 import {
+  isSalesOrderProcessing,
   SALES_ORDER_ACTION,
   SALES_ORDER_ERROR_CODE,
   SALES_ORDER_MEMO_MAX_LENGTH,
@@ -109,10 +110,15 @@ export function useBranchSalesOrderReceiveViewModel() {
       },
       {
         // 상세 · 목록 · KPI · 재고는 Query 훅이 다시 받는다
+        // 처리 중이면 접수만 알리고 상세로 간다 (완료와 실패는 상세가 자동 갱신하며 알린다)
         onSuccess: (summary) => {
           setIsConfirmOpen(false)
-          toast.success(`${summary.orderNumber} 도착 확인을 완료했습니다`)
-          void navigate(ROUTES.branchOrders)
+          toast.success(
+            isSalesOrderProcessing(summary.status)
+              ? `${summary.orderNumber} 도착 확인 요청을 접수했습니다`
+              : `${summary.orderNumber} 도착 확인을 완료했습니다`,
+          )
+          void navigate(detailHref)
         },
         onError: (error) => {
           setIsConfirmOpen(false)

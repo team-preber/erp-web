@@ -24,6 +24,14 @@
   color: var(--color-info);
 }
 
+/* 처리 중: 다음 상태(수령) 색의 점선 */
+.RECEIVING {
+  border-style: dashed;
+  border-color: var(--color-success);
+  background: var(--color-surface);
+  color: var(--color-success);
+}
+
 .RECEIVED {
   background: var(--color-success-subtle);
   color: var(--color-success);

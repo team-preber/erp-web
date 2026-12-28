@@ -78,6 +78,25 @@
     margin-left: auto;
 }
 
+/* 처리 중 안내, 재고 반영 실패 안내 */
+.statusNotice {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.processing {
+    background: var(--color-info-subtle);
+    color: var(--color-info);
+}
+
+.failure {
+    background: var(--color-danger-subtle);
+    color: var(--color-danger);
+}
+
 .blockedNotice {
     padding: calc(var(--border-width) * 2) var(--space-2);
     border-radius: var(--radius-sm);

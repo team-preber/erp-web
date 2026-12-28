@@ -8,6 +8,7 @@ import {
   mockPurchaseOrders,
   nowKst,
   todayKst,
+  toPurchaseOrderAcceptedDto,
   toPurchaseOrderDetailDto,
   toOrderNumber,
   toPurchaseOrderSummaryDto,
@@ -20,8 +21,21 @@ import { findMockWarehouse } from '@/mocks/data/warehouses'
 import { API_URL, errorResponse, getRequestUser, ok } from '@/mocks/mockUtils'
 import { isBranchRole, ROLE } from '@/shared/auth/permissions'
 
-const STATUSES: readonly MockPurchaseOrderStatus[] = ['DRAFT', 'CONFIRMED', 'RECEIVED', 'CANCELED']
-const DEFAULT_STATUSES: readonly MockPurchaseOrderStatus[] = ['DRAFT', 'CONFIRMED', 'RECEIVED']
+const STATUSES: readonly MockPurchaseOrderStatus[] = [
+  'DRAFT',
+  'CONFIRMED',
+  'RECEIVING',
+  'RECEIVED',
+  'CANCELED',
+]
+const DEFAULT_STATUSES: readonly MockPurchaseOrderStatus[] = [
+  'DRAFT',
+  'CONFIRMED',
+  'RECEIVING',
+  'RECEIVED',
+]
+// 비동기 입고: 접수(202) 후 재고 반영까지 걸리는 시간
+const RECEIVE_PROCESSING_MS = 1500
 const SORTABLE_FIELDS = [
   'orderNumber',
   'vendorName',
@@ -106,6 +120,69 @@ function compareOrders(field: SortField, direction: 'asc' | 'desc') {
   }
 }
 
+// 비동기 입고 마무리: 창고가 비활성이면 거절(CONFIRMED + 사유), 아니면 재고 반영 + 입고 원장(라인마다 한 건)
+function finishReceipt(
+  order: MockPurchaseOrder,
+  userId: number,
+  receiptDate: string,
+  receiptMemo: string | null,
+) {
+  if (order.status !== 'RECEIVING') return
+  if (!findMockWarehouse(order.warehouseId)?.active) {
+    order.status = 'CONFIRMED'
+    order.receiptFailureReason = '비활성 창고로는 입고할 수 없습니다'
+    order.receiptEvents = [
+      ...(order.receiptEvents ?? []),
+      { status: 'CONFIRMED', at: nowKst(), userId },
+    ]
+    return
+  }
+  const receivedAt = nowKst()
+  order.lines.forEach((line) => {
+    let stock = mockStocks.find(
+      (candidate) =>
+        candidate.itemId === line.itemId && candidate.warehouseId === order.warehouseId,
+    )
+    if (!stock) {
+      stock = {
+        id: Math.max(...mockStocks.map((candidate) => candidate.id)) + 1,
+        itemId: line.itemId,
+        warehouseId: order.warehouseId,
+        quantity: 0,
+        version: 0,
+      }
+      mockStocks.push(stock)
+    }
+    const previous = stock.quantity
+    stock.quantity += line.quantity
+    stock.version += 1
+    mockMovements.push({
+      id: Math.max(...mockMovements.map((movement) => movement.id)) + 1,
+      stockId: stock.id,
+      itemId: line.itemId,
+      warehouseId: order.warehouseId,
+      movementType: 'INBOUND',
+      deltaQuantity: line.quantity,
+      previousQuantity: previous,
+      newQuantity: stock.quantity,
+      referenceType: 'PURCHASE_ORDER',
+      referenceId: order.id,
+      referenceNumber: order.orderNumber,
+      reason: '발주 입고',
+      memo: receiptMemo,
+      actorUserId: userId,
+      inputMethod: null,
+      unitPrice: null,
+      createdAt: receivedAt,
+    })
+  })
+  order.status = 'RECEIVED'
+  order.receivedAt = receivedAt
+  order.receivedByUserId = userId
+  order.receiptDate = receiptDate
+  order.receiptMemo = receiptMemo
+}
+
 export const purchaseOrderHandlers: AnyHandler[] = [
   // 구매 주문 KPI (상태,overdue,페이지,정렬과 무관하게 집계)
   http.get(`${API_URL}/purchase-orders/overview`, async ({ request }) => {
@@ -126,7 +203,10 @@ export const purchaseOrderHandlers: AnyHandler[] = [
     return ok({
       totalCount: orders.filter((order) => order.status !== 'CANCELED').length,
       draftCount: orders.filter((order) => order.status === 'DRAFT').length,
-      confirmedCount: orders.filter((order) => order.status === 'CONFIRMED').length,
+      // 입고 처리 중은 확정에 합쳐 센다 (지연은 확정만)
+      confirmedCount: orders.filter(
+        (order) => order.status === 'CONFIRMED' || order.status === 'RECEIVING',
+      ).length,
       overdueCount: orders.filter(isOverdue).length,
     })
   }),
@@ -371,6 +451,8 @@ export const purchaseOrderHandlers: AnyHandler[] = [
   }),
 
   // 전량 입고 (CONFIRMED만). 이미 입고된 주문의 재시도는 현재 상세를 그대로 준다
+  // 비동기: 202 RECEIVING으로 접수하고, 잠시 뒤 재고를 반영해 RECEIVED로 바꾼다
+  // 비활성 창고면 재고 반영이 거절돼 CONFIRMED로 돌아가고 거절 사유가 남는다
   http.post(`${API_URL}/purchase-orders/:purchaseOrderId/receive`, async ({ request, params }) => {
     await delay()
     const user = getRequestUser(request)
@@ -406,56 +488,15 @@ export const purchaseOrderHandlers: AnyHandler[] = [
     if (receiptMemo && receiptMemo.length > MEMO_MAX_LENGTH) {
       return errorResponse(400, 'INVALID_INPUT_VALUE', '메모는 500자 이내로 입력해 주세요')
     }
-    if (!findMockWarehouse(order.warehouseId)?.active) {
-      return errorResponse(400, 'WAREHOUSE_INACTIVE', '비활성 창고로는 입고할 수 없습니다')
-    }
 
-    // 재고 반영 + 입고 원장 (라인마다 한 건)
-    const receivedAt = nowKst()
-    order.lines.forEach((line) => {
-      let stock = mockStocks.find(
-        (candidate) =>
-          candidate.itemId === line.itemId && candidate.warehouseId === order.warehouseId,
-      )
-      if (!stock) {
-        stock = {
-          id: Math.max(...mockStocks.map((candidate) => candidate.id)) + 1,
-          itemId: line.itemId,
-          warehouseId: order.warehouseId,
-          quantity: 0,
-          version: 0,
-        }
-        mockStocks.push(stock)
-      }
-      const previous = stock.quantity
-      stock.quantity += line.quantity
-      stock.version += 1
-      mockMovements.push({
-        id: Math.max(...mockMovements.map((movement) => movement.id)) + 1,
-        stockId: stock.id,
-        itemId: line.itemId,
-        warehouseId: order.warehouseId,
-        movementType: 'INBOUND',
-        deltaQuantity: line.quantity,
-        previousQuantity: previous,
-        newQuantity: stock.quantity,
-        referenceType: 'PURCHASE_ORDER',
-        referenceId: order.id,
-        referenceNumber: order.orderNumber,
-        reason: '발주 입고',
-        memo: receiptMemo,
-        actorUserId: user.id,
-        inputMethod: null,
-        unitPrice: null,
-        createdAt: receivedAt,
-      })
-    })
-    order.status = 'RECEIVED'
-    order.receivedAt = receivedAt
-    order.receivedByUserId = user.id
-    order.receiptDate = receiptDate
-    order.receiptMemo = receiptMemo
-    return ok(toPurchaseOrderDetailDto(order))
+    order.status = 'RECEIVING'
+    order.receiptFailureReason = null
+    order.receiptEvents = [
+      ...(order.receiptEvents ?? []),
+      { status: 'RECEIVING', at: nowKst(), userId: user.id },
+    ]
+    setTimeout(() => finishReceipt(order, user.id, receiptDate, receiptMemo), RECEIVE_PROCESSING_MS)
+    return ok(toPurchaseOrderAcceptedDto(order), 202)
   }),
 
   // 취소 (ADMIN, 본사 매니저). DRAFT, 입고 전 CONFIRMED만

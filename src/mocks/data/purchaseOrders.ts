@@ -4,7 +4,7 @@ import { findMockUserById } from '@/mocks/data/users'
 import { findMockVendor, mockVendors } from '@/mocks/data/vendors'
 import { findMockWarehouse } from '@/mocks/data/warehouses'
 
-export type MockPurchaseOrderStatus = 'DRAFT' | 'CONFIRMED' | 'RECEIVED' | 'CANCELED'
+export type MockPurchaseOrderStatus = 'DRAFT' | 'CONFIRMED' | 'RECEIVING' | 'RECEIVED' | 'CANCELED'
 
 export type MockPurchaseOrderLine = {
   lineNumber: number
@@ -39,6 +39,10 @@ export type MockPurchaseOrder = {
   cancelReason: string | null
   // 상세에서 재고 조회(INT-07) 실패를 흉내 낸다
   isStockUnavailable?: boolean
+  // 비동기 입고의 접수(RECEIVING), 거절(CONFIRMED) 이력
+  receiptEvents?: { status: 'RECEIVING' | 'CONFIRMED'; at: string; userId: number }[]
+  // 마지막 입고 거절 사유 (다시 접수하면 null)
+  receiptFailureReason?: string | null
 }
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000
@@ -368,17 +372,24 @@ function toActor(userId: number | null) {
   return { userId, name: user?.name ?? null, role: user?.role ?? null }
 }
 
-// 상태가 바뀔 때만 한 건씩 남는다. 최신순
+// 상태가 바뀔 때만 한 건씩 남는다. 최신순 (입고 접수, 거절 이력은 시간 순서대로 끼운다)
 function toHistories(order: MockPurchaseOrder) {
   const entries: [MockPurchaseOrderStatus, string | null, number | null][] = [
     ['DRAFT', order.createdAt, order.createdByUserId],
     ['CONFIRMED', order.confirmedAt, order.confirmedByUserId],
+    ...(order.receiptEvents ?? []).map((event): [MockPurchaseOrderStatus, string, number] => [
+      event.status,
+      event.at,
+      event.userId,
+    ]),
     ['RECEIVED', order.receivedAt, order.receivedByUserId],
     ['CANCELED', order.canceledAt, order.canceledByUserId],
   ]
   return entries
     .filter(([, at]) => at !== null)
-    .map(([newStatus, at, userId], index) => {
+    .map((entry, position) => ({ entry, position }))
+    .sort((a, b) => (a.entry[1] ?? '').localeCompare(b.entry[1] ?? '') || a.position - b.position)
+    .map(({ entry: [newStatus, at, userId] }, index) => {
       const actor = toActor(userId)
       return {
         id: order.id * 10 + index,
@@ -390,6 +401,17 @@ function toHistories(order: MockPurchaseOrder) {
       }
     })
     .reverse()
+}
+
+// 입고 접수(202) 응답: 실서버처럼 창고명, 현재고를 비우고 재고 조회 불가로 준다
+export function toPurchaseOrderAcceptedDto(order: MockPurchaseOrder) {
+  const dto = toPurchaseOrderDetailDto(order)
+  return {
+    ...dto,
+    warehouseName: null,
+    lines: dto.lines.map((line) => ({ ...line, currentQuantity: null })),
+    stockUnavailable: true,
+  }
 }
 
 // PurchaseOrderDetail. 현재고는 조회 시점의 납품 창고 재고 (재고 행이 없으면 0)
@@ -420,6 +442,7 @@ export function toPurchaseOrderDetailDto(order: MockPurchaseOrder) {
     canceledAt: order.canceledAt,
     receiptDate: order.receiptDate,
     receiptMemo: order.receiptMemo,
+    receiptFailureReason: order.receiptFailureReason ?? null,
     cancelReason: order.cancelReason,
     lines: order.lines.map((line) => ({
       lineNumber: line.lineNumber,
