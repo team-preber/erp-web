@@ -2,7 +2,7 @@
 
 자동차 부품의 구매, 입고, 지점 발주, 출고, 재고 이력을 한 시스템에서 처리하는 부품 ERP의 본사 · 지점 웹입니다.
 
-- **시연 영상**: https://youtu.be/R9q3-RmnaGw
+- **시연 영상**: https://drive.google.com/drive/folders/1VZmFBgpFU_j5t_ekIr-v5x3PJW7MJihM?usp=sharing
 - 운영: https://hyundaiparts.org
 - BE : https://github.com/team-preber/erp-gateway
 - 기간: 25영업일 (2026.12), Preber(4조) 4명
