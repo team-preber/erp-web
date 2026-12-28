@@ -4,6 +4,7 @@
 
 - **시연 영상**: https://youtu.be/R9q3-RmnaGw
 - 운영: https://hyundaiparts.org
+- BE : https://github.com/team-preber/erp-gateway
 - 기간: 25영업일 (2026.12), Preber(4조) 4명
 - 발표 자료(PDF): 링크 추가 예정
 
